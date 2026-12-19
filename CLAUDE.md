@@ -21,8 +21,10 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 ## Imagens (Nano Banana / Gemini)
 
-- Configuração em `.env` (modelo em `.env.example`): `GEMINI_API_KEY`, `NANO_BANANA_MODEL`, `IMAGE_OUTPUT_DIR`, `IMAGE_STYLE`.
-- As imagens são geradas **offline**, por scripts no computador (pasta `tools/`), e salvas em `assets/`. O jogo só carrega os arquivos prontos.
+- Configuração em `.env` (modelo em `.env.example`): `GEMINI_API_KEY`, `NANO_BANANA_MODEL`, `IMAGE_STYLE`.
+- Modelo: `gemini-nano-banana-3`, o único Nano Banana que gera fundo transparente. Os scripts recusam os outros antes de chamar a API.
+- As imagens são geradas **offline**, por scripts no computador (pasta `tools/`), e salvas em pastas fixas dentro de `assets/` (ex.: `assets/caes/`). O jogo só carrega os arquivos prontos. Não há variável para mudar a pasta.
+- A chave fica só no `.env` do computador do Pedro. Na versão web do Claude Code, não gere imagens: ajuste o script e diga qual comando rodar.
 - Toda imagem usa o `IMAGE_STYLE` como base, para manter uma identidade visual única (animação 3D, fofo, expressivo).
 - Para personagens que precisam se repetir (o mesmo cachorro em poses diferentes), usar uma imagem de referência aprovada e pedir variações a partir dela.
 - Formato final: PNG ou WebP com fundo transparente quando for sprite; manter um `assets/manifest.json` com o prompt e o modelo usados em cada imagem.
