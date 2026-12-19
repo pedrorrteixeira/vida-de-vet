@@ -36,6 +36,22 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 - Para personagens que precisam se repetir (o mesmo cachorro em poses diferentes), usar uma imagem de referência aprovada e pedir variações a partir dela.
 - Formato final: PNG ou WebP com fundo transparente quando for sprite; manter um `assets/manifest.json` com o prompt e o modelo usados em cada imagem.
 
+## Sprites de corpo inteiro (banho e tosa)
+
+- `tools/gerar_sprites.py` gera os pets de lado, virados para a esquerda, em `assets/sprites/<raca>-<cor>-<nivel>-NN.png` (4:3, fundo transparente).
+- Pelo curto: nível `natural`. Pelo longo, cacheado ou volumoso: `comprido` (base) e, a partir dela como referência, `medio` e `curto` na mesma pose.
+- O vira-lata usa o retrato aprovado em `assets/caes/` como referência.
+- `tools/otimizar_retratos.py` cria as versões leves em `assets/sprites/web/` (800 px de largura).
+- Plano de uso no jogo: silhueta e sujeira a partir do canal alfa; na tosa, a versão curta fica por baixo e a comprida por cima, apagada onde a criança corta (a média define o limite da tesoura).
+
+## Vozes (TTS do Gemini)
+
+- `tools/gerar_vozes.py` gera as falas com vozes naturais. O catálogo de falas fica no próprio script e precisa acompanhar os textos do protótipo.
+- Papéis: `narrador`, `tutora`, `tutor`; vozes e modelo no `.env` (`VOZ_NARRADOR`, `VOZ_TUTORA`, `VOZ_TUTOR`, `TTS_MODEL`).
+- Saída em `assets/vozes/<papel>/<id>.mp3` (precisa do ffmpeg) e o índice `assets/vozes/falas.json`. Os WAV e as amostras não vão para o Git.
+- No jogo, a voz falada é feita de frases fixas (sem preços nem contas); os números aparecem só na tela, o que também estimula a leitura. O que não tiver áudio cai na voz do aparelho.
+- Mesma regra das imagens: na versão web, não gere vozes; ajuste o script e diga qual comando rodar.
+
 ## Como testar
 
 Rode o servidor na **raiz** do repositório, para que os protótipos alcancem a pasta `assets/`:
