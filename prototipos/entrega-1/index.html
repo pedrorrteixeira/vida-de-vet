@@ -222,15 +222,42 @@ window.claude?.hot?.snapshot?.(()=>stats);
 
 // ---------- narração ----------
 let narr=true;
-function falar(t){
-  if(!narr||!('speechSynthesis' in window))return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+// Três vozes: narrador, tutora (feminina) e tutor (masculino).
+// Escolhe vozes em português pelo nome; se o aparelho tiver só uma voz, muda o tom (pitch).
+const FEM=/luciana|francisca|maria|thalita|leila|brenda|yara|elza|giovanna|manuela|fernanda|joana|catarina|raquel|vit[oó]ria|camila|let[ií]cia|female|feminin|google portugu/i;
+const MASC=/daniel|ant[oô]nio|felipe|donato|f[aá]bio|j[uú]lio|humberto|val[eé]rio|nicolau|duarte|cristiano|eduardo|male|masculin/i;
+let vozes={fem:null,masc:null,narr:null};
+function carregarVozes(){
+  if(!('speechSynthesis' in window))return;
+  const all=speechSynthesis.getVoices();
+  const pt=all.filter(v=>/^pt[-_]BR/i.test(v.lang));
+  const lista=pt.length?pt:all.filter(v=>/^pt/i.test(v.lang));
+  const fem=lista.filter(v=>FEM.test(v.name)&&!MASC.test(v.name.replace(/female|feminin/i,'')));
+  const masc=lista.filter(v=>MASC.test(v.name)&&!/female|feminin/i.test(v.name));
+  vozes.fem=fem[0]||null;vozes.masc=masc[0]||null;
+  // narrador: uma voz diferente das duas, se existir; senão a segunda feminina; senão a primeira
+  vozes.narr=lista.find(v=>v!==vozes.fem&&v!==vozes.masc)||fem[1]||lista[0]||null;
 }
+try{carregarVozes();speechSynthesis.onvoiceschanged=carregarVozes}catch(e){}
+function falar(t,quem='narr',fila=false){
+  if(!narr||!('speechSynthesis' in window))return;
+  try{
+    if(!fila)speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';
+    let v=null,pitch=1,rate=.95;
+    if(quem==='tutora'){v=vozes.fem;pitch=v?1.1:1.35;rate=1;v=v||vozes.narr}
+    else if(quem==='tutor'){v=vozes.masc;pitch=v?.95:.6;rate=.95;v=v||vozes.narr}
+    else{v=vozes.narr;pitch=1;rate=.92;if(v&&(v===vozes.fem||v===vozes.masc))pitch=v===vozes.fem?.9:1.15}
+    if(v)u.voice=v;u.pitch=pitch;u.rate=rate;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const vozTutor=()=>cli.fem?'tutora':'tutor';
 $('narr').onclick=()=>{narr=!narr;$('narr').textContent='Narração: '+(narr?'ligada':'desligada');$('narr').setAttribute('aria-pressed',narr);if(!narr)try{speechSynthesis.cancel()}catch(e){}};
 
 // ---------- clientes ----------
 const NOMES=['Mel','Luna','Amora','Thor','Bob','Nina','Paçoca','Café','Pipoca','Bolinha','Toddy','Zeus','Pandora','Fred','Pingo'];
-const TUTORES=['Ana','Carlos','Dona Lúcia','Rafael','Márcia','Seu Antônio','Bia','Paulo','Fernanda','Joana'];
+const TUTORES=[['Ana',1],['Carlos',0],['Dona Lúcia',1],['Rafael',0],['Márcia',1],['Seu Antônio',0],['Bia',1],['Paulo',0],['Fernanda',1],['Joana',1],['Marcos',0],['Seu Zé',0]];
 const CORES=[
   {nome:'caramelo',base:'#d79a52',belly:'#f4dab3',ear:'#a8692f'},
   {nome:'preto',base:'#2e2724',belly:'#5d504a',ear:'#1c1715'},
@@ -245,9 +272,9 @@ const SUJ=[
 ];
 let cli=null;
 function novoCliente(){
-  const nome=pick(NOMES),cor=pick(CORES),suj=pick(SUJ),tutor=pick(TUTORES);
+  const nome=pick(NOMES),cor=pick(CORES),suj=pick(SUJ),[tutor,fem]=pick(TUTORES);
   const macho=['Thor','Bob','Paçoca','Café','Toddy','Zeus','Fred','Pingo'].includes(nome);
-  cli={nome,cor,suj,tutor,macho,spots:Array.from({length:4},()=>({x:rnd(300,520),y:rnd(220,300),rx:rnd(22,40),ry:rnd(16,28)}))};
+  cli={nome,cor,suj,tutor,fem:!!fem,macho,spots:Array.from({length:4},()=>({x:rnd(300,520),y:rnd(220,300),rx:rnd(22,40),ry:rnd(16,28)}))};
 }
 
 // ---------- desenho do cachorro ----------
@@ -372,7 +399,7 @@ function abrirRecepcao(){
   $('rFala').innerHTML='';const sm=document.createElement('small');sm.textContent=cli.tutor+' diz:';$('rFala').append(sm,fala);
   $('fNome').value='';$('fOk').textContent='';$('fOk').className='tip';$('pMsg').textContent='';
   preco=60;$('pVal').textContent=brl(preco);check();
-  mostrar('vRec');falar(fala+' Escreva o nome do pet na ficha.');
+  mostrar('vRec');falar(fala,vozTutor());falar('Escreva o nome do pet na ficha.','narr',true);
 }
 function nomeOk(){return norm($('fNome').value)===norm(cli.nome)}
 function check(){
@@ -385,7 +412,7 @@ $('fNome').addEventListener('input',check);
 $('pMenos').onclick=()=>{preco=Math.max(20,preco-5);$('pVal').textContent=brl(preco);$('pMsg').textContent=''};
 $('pMais').onclick=()=>{preco=Math.min(200,preco+5);$('pVal').textContent=brl(preco);$('pMsg').textContent=''};
 $('bCombinar').onclick=()=>{
-  if(preco>120){const m=`${brl(preco)}? Está caro demais! Pode baixar um pouco?`;$('pMsg').textContent=cli.tutor+': '+m;falar(m);return}
+  if(preco>120){const m=`${brl(preco)}? Está caro demais! Pode baixar um pouco?`;$('pMsg').textContent=cli.tutor+': '+m;falar(m,vozTutor());return}
   iniciarBanho();
 };
 
@@ -475,7 +502,7 @@ $('bFim').onclick=()=>{inBanho=false;down=false;irPagamento()};
 function irPagamento(){
   const nota=[50,100,200].find(n=>n>preco)||preco;
   const troco=nota-preco;
-  const fala=`Obrigado! O banho custou ${brl(preco)}. Vou pagar com uma nota de ${brl(nota)}.`;
+  const fala=`${cli.fem?'Obrigada':'Obrigado'}! O banho custou ${brl(preco)}. Vou pagar com uma nota de ${brl(nota)}.`;
   $('pgFala').textContent=fala;$('pgNota').textContent=brl(nota);
   $('pgPerg').textContent=`Quanto de troco você devolve? (${brl(nota)} − ${brl(preco)})`;
   const set=new Set([troco]);const cand=[troco+5,troco-5,troco+10,troco-10,troco+20].filter(v=>v>0);
@@ -484,10 +511,10 @@ function irPagamento(){
   $('pgOpts').innerHTML='';$('pgMsg').textContent='';
   opts.forEach(v=>{const b=document.createElement('button');b.className='alt';b.textContent=brl(v);
     b.onclick=()=>{
-      if(v===troco){$('pgMsg').textContent='Troco certinho! O cliente ficou impressionado.';$('pgMsg').style.color='#1f8a4c';falar('Troco certinho!');cli.troco=true;setTimeout(avaliar,1300)}
+      if(v===troco){$('pgMsg').textContent=`Troco certinho! ${cli.fem?'A cliente ficou impressionada.':'O cliente ficou impressionado.'}`;$('pgMsg').style.color='#1f8a4c';falar('Troco certinho!');cli.troco=true;setTimeout(avaliar,1300)}
       else{$('pgMsg').textContent=`Hmm, confira de novo: ${brl(nota)} menos ${brl(preco)}.`;$('pgMsg').style.color='var(--coral)';falar('Confira de novo a conta.');cli.troco=false;b.disabled=true}
     };$('pgOpts').append(b)});
-  mostrar('vPag');falar(fala+' Quanto de troco você devolve?');
+  mostrar('vPag');falar(fala,vozTutor());falar('Quanto de troco você devolve?','narr',true);
 }
 
 // ---------- avaliação ----------
@@ -518,7 +545,7 @@ function avaliar(){
   const rows=[['Valor do banho',brl(preco)],['Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],['Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],['Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)],['Lucro do atendimento',brl(lucro)]];
   $('avContas').innerHTML='';rows.forEach(([a,b],i)=>{const r=document.createElement('div');r.className='row';if(i===rows.length-1)r.style.fontSize='20px';const x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;r.append(x,y);$('avContas').append(r)});
   if(!cli.troco){const r=document.createElement('p');r.className='tip';r.textContent='Dica: confira sempre o troco antes de devolver.';$('avContas').append(r)}
-  mostrar('vAv');falar(`${cli.tutor} deu ${nota.toString().replace('.',' e meia')} estrelas. ${frase.replace('A o ','O ')}`);
+  mostrar('vAv');falar(`${cli.tutor} deu ${nota%1?Math.floor(nota)+' e meia':nota} ${nota===1?'estrela':'estrelas'}.`);falar(frase.replace('A o ','O '),vozTutor(),true);
 }
 $('bProx').onclick=()=>{novoCliente();sujar();renderFx();cli.usado=true;abrirRecepcaoMesmo()};
 function abrirRecepcaoMesmo(){cli.usado=false;abrirRecepcao()}
