@@ -11,8 +11,8 @@ O protótipo fica em **uma pasta só, que evolui**: `prototipos/jogo/index.html`
 O que o protótipo tem hoje (até a Entrega 2):
 - Recepção, ficha (escrever o nome do pet), preço com faixa por porte e serviço, troco e avaliação de 1 a 5 estrelas.
 - Banho em etapas: chuveiro, shampoo, escova, secador.
-- Três vozes (narrador, tutora, tutor) via speechSynthesis.
-- 10 raças de cães e 2 de gatos, desenhadas por parâmetros (lista `RACAS`: porte, pelo, orelha, focinho, rabo, cores).
+- Três vozes (narrador, tutora, tutor): toca os áudios de `assets/vozes/` quando existem; senão, usa a voz do aparelho (speechSynthesis).
+- 10 raças de cães e 2 de gatos (lista `RACAS`: porte, pelo, orelha, focinho, rabo, cores), desenhadas com os sprites de `assets/sprites/` quando existem, ou por parâmetros.
 - Retratos do Nano Banana na recepção para o vira-lata (`assets/caes/web/*.webp`; `RETRATOS` diz quais espelhar).
 - Gatos: medidor de estresse no banho; água ou secador demais assustam e tiram estrela.
 - Tosa para pelo longo, cacheado ou volumoso: foto do corte (`CORTES`), máquina (curto) e tesoura (médio, proporcional ao pelo da raça), Desfazer, Recomeçar, "Sugerir outro corte" (o tutor aceita 70% das vezes). "Igual à foto" vai de 0% (como chegou) a 100%.
@@ -46,7 +46,8 @@ O que o protótipo tem hoje (até a Entrega 2):
 - Pelo curto: nível `natural`. Pelo longo, cacheado ou volumoso: `comprido` (base) e, a partir dela como referência, `medio` e `curto` na mesma pose.
 - O vira-lata usa o retrato aprovado em `assets/caes/` como referência.
 - `tools/otimizar_retratos.py` cria as versões leves em `assets/sprites/web/` (800 px de largura).
-- Plano de uso no jogo: silhueta e sujeira a partir do canal alfa; na tosa, a versão curta fica por baixo e a comprida por cima, apagada onde a criança corta (a média define o limite da tesoura).
+- No jogo (`spritesDe`, `drawSprite`, `prepararPeloSprite`): ao abrir, lê `assets/manifest.json` (entradas `tipo: "sprite"`, a mais recente de cada nível vence) e carrega `assets/sprites/web/<nome>.webp` (ou o PNG, se o WebP faltar). Só usa o sprite se a raça e a cor tiverem todos os níveis; senão, desenha com `drawAnimal`.
+- Silhueta e sujeira vêm do alfa da versão curta (ou natural). Na tosa, cada célula do pelo guarda um nível (0 curto, 1 médio, 2 comprido): a máquina leva a 0, a tesoura a 1, e o desenho mostra cada camada só onde o nível permite.
 
 ## Vozes (TTS do Gemini)
 
@@ -54,6 +55,7 @@ O que o protótipo tem hoje (até a Entrega 2):
 - Papéis: `narrador`, `tutora`, `tutor`; vozes e modelo no `.env` (`VOZ_NARRADOR`, `VOZ_TUTORA`, `VOZ_TUTOR`, `TTS_MODEL`).
 - Saída em `assets/vozes/<papel>/<id>.mp3` (precisa do ffmpeg) e o índice `assets/vozes/falas.json`. Os WAV e as amostras não vão para o Git.
 - No jogo, a voz falada é feita de frases fixas (sem preços nem contas); os números aparecem só na tela, o que também estimula a leitura. O que não tiver áudio cai na voz do aparelho.
+- No jogo: `dizer([[id, texto, papel], ...])` toca as partes em fila. Use `N('chave', texto)` para o narrador e `T('chave', texto)` para o cliente (escolhe tutora ou tutor). O id precisa existir no catálogo do script; ao criar uma fala nova no jogo, acrescente-a também em `tools/gerar_vozes.py`.
 - Mesma regra das imagens: na versão web, não gere vozes; ajuste o script e diga qual comando rodar.
 
 ## Como testar
