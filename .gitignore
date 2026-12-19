@@ -1,0 +1,14 @@
+# Segredos: nunca enviar ao GitHub
+.env
+.env.*
+!.env.example
+
+# Dependências e builds
+node_modules/
+dist/
+__pycache__/
+.venv/
+
+# Sistema
+.DS_Store
+Thumbs.db

@@ -33,6 +33,17 @@ python3 -m http.server 8000
 # depois abrir http://localhost:8000 no navegador do Windows
 ```
 
+## Chaves e variáveis de ambiente
+
+As chaves de API (como a do Nano Banana, para gerar imagens) ficam num arquivo `.env` que **nunca** vai para o GitHub.
+
+```bash
+cp .env.example .env
+# abra o .env e cole sua chave em GEMINI_API_KEY
+```
+
+A chave é criada em [Google AI Studio](https://aistudio.google.com/apikey). Ela é usada só por scripts no seu computador, nunca dentro do jogo.
+
 ## Tecnologia (fase de produção)
 
 | Parte | Ferramenta |
