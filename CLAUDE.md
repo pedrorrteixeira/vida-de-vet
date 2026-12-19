@@ -6,14 +6,18 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 ## Estado atual
 
-- `prototipos/entrega-1/index.html`: protótipo jogável, um arquivo só (HTML + CSS + JS puro, canvas 2D). Recepção, ficha, preço, banho em etapas (chuveiro, shampoo, escova, secador), troco, avaliação de 1 a 5 estrelas, três vozes (narrador, tutora, tutor) via speechSynthesis.
-- `prototipos/entrega-2/index.html`: tudo da Entrega 1 mais:
-  - 10 raças de cães e 2 de gatos, desenhadas por parâmetros (lista `RACAS`: porte, pelo, orelha, focinho, rabo, cores).
-  - Retratos do Nano Banana na recepção para o vira-lata (`assets/caes/web/*.webp`; `RETRATOS` diz quais espelhar).
-  - Gatos: medidor de estresse no banho; água ou secador demais assustam e tiram estrela.
-  - Tosa para pelo longo, cacheado ou volumoso: foto do corte (`CORTES`), máquina (curto) e tesoura (médio, proporcional ao pelo da raça), Desfazer, Recomeçar, "Sugerir outro corte" (o tutor aceita 70% das vezes). "Igual à foto" vai de 0% (como chegou) a 100%.
-  - Preço com faixa por porte e serviço.
-  - `?raca=Poodle` força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
+O protótipo fica em **uma pasta só, que evolui**: `prototipos/jogo/index.html` (um arquivo, HTML + CSS + JS puro, canvas 2D). Cada entrega concluída vira uma etiqueta (tag) no Git: `entrega-1`, `entrega-2`… Para ver uma versão antiga: `git checkout entrega-1`. Não crie pastas novas por entrega.
+
+O que o protótipo tem hoje (até a Entrega 2):
+- Recepção, ficha (escrever o nome do pet), preço com faixa por porte e serviço, troco e avaliação de 1 a 5 estrelas.
+- Banho em etapas: chuveiro, shampoo, escova, secador.
+- Três vozes (narrador, tutora, tutor) via speechSynthesis.
+- 10 raças de cães e 2 de gatos, desenhadas por parâmetros (lista `RACAS`: porte, pelo, orelha, focinho, rabo, cores).
+- Retratos do Nano Banana na recepção para o vira-lata (`assets/caes/web/*.webp`; `RETRATOS` diz quais espelhar).
+- Gatos: medidor de estresse no banho; água ou secador demais assustam e tiram estrela.
+- Tosa para pelo longo, cacheado ou volumoso: foto do corte (`CORTES`), máquina (curto) e tesoura (médio, proporcional ao pelo da raça), Desfazer, Recomeçar, "Sugerir outro corte" (o tutor aceita 70% das vezes). "Igual à foto" vai de 0% (como chegou) a 100%.
+- `?raca=Poodle` força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
+
 - Próxima entrega: Entrega 3 (um dia de trabalho: fila de clientes, custos, jornada de 8 horas, salvar e continuar).
 - Produção futura: Phaser (TypeScript) no cliente + Nakama no servidor (Docker no WSL).
 
@@ -42,7 +46,7 @@ Rode o servidor na **raiz** do repositório, para que os protótipos alcancem a 
 
 ```bash
 python3 -m http.server 8000
-# abrir http://localhost:8000/prototipos/entrega-1/ no navegador
+# abrir http://localhost:8000/prototipos/jogo/ no navegador
 ```
 
 Dentro do protótipo, as imagens ficam em `../../assets/...`.
@@ -50,3 +54,4 @@ Dentro do protótipo, as imagens ficam em `../../assets/...`.
 ## Git
 
 - Commits pequenos, mensagens em português, uma entrega ou ajuste por commit.
+- Ao concluir uma entrega: `git tag -a entrega-N -m "Entrega N: ..."` e `git push origin entrega-N`.

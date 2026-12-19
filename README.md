@@ -16,8 +16,7 @@ O plano completo, com as decisões e as entregas, está em [`docs/plano.md`](doc
 vida-de-vet/
 ├── docs/          ← plano, decisões, design do jogo
 ├── prototipos/    ← protótipos rápidos no navegador (Entregas 1 a 3)
-│   ├── entrega-1/ ← um atendimento completo: banho, pagamento e estrelas
-│   └── entrega-2/ ← raças de cães, gatos e tosa com desfazer
+│   └── jogo/      ← o protótipo jogável, sempre na versão mais nova
 ├── assets/        ← imagens do jogo (originais em PNG, versões leves em web/)
 ├── tools/         ← scripts: gerar imagens (Nano Banana) e otimizar para o jogo
 ├── client/        ← (futuro) jogo em Phaser + TypeScript
@@ -32,8 +31,23 @@ Rode o servidor na **raiz** do repositório, para que os protótipos alcancem as
 ```bash
 # no WSL, na pasta do repositório (não dentro de prototipos/)
 python3 -m http.server 8000
-# depois abrir http://localhost:8000/prototipos/entrega-1/ no navegador do Windows
+# depois abrir http://localhost:8000/prototipos/jogo/ no navegador do Windows
 ```
+
+## Versões das entregas
+
+Cada entrega concluída tem uma etiqueta no Git. Para jogar uma versão antiga:
+
+```bash
+git checkout entrega-1    # ou entrega-2
+# ... testar ...
+git checkout main         # volta para a versão mais nova
+```
+
+| Etiqueta | O que tem |
+| --- | --- |
+| `entrega-1` | Um atendimento completo: banho, troco e estrelas, com três vozes |
+| `entrega-2` | Raças de cães, gatos e tosa com desfazer |
 
 ## Chaves e variáveis de ambiente
 
