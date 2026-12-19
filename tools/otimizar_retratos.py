@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Cria versões leves (WebP) dos retratos para o jogo, mantendo os PNG originais.
+
+Uso, a partir da raiz do repositório:
+    python3 tools/otimizar_retratos.py            # converte o que ainda não tem WebP
+    python3 tools/otimizar_retratos.py --refazer  # refaz todos
+
+Lê assets/caes/*.png e grava assets/caes/web/<mesmo-nome>.webp (512x512, com
+transparência). Não chama nenhuma API e não gasta créditos.
+
+Precisa do Pillow:  pip install pillow
+"""
+import argparse
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+ORIGEM = RAIZ / "assets" / "caes"
+DESTINO = ORIGEM / "web"
+LADO = 512
+
+
+def main():
+    p = argparse.ArgumentParser(description="Converte os retratos PNG para WebP leve.")
+    p.add_argument("--refazer", action="store_true", help="refaz os WebP que já existem")
+    args = p.parse_args()
+    try:
+        from PIL import Image
+    except ImportError:
+        sys.exit("Erro: instale o Pillow com: pip install pillow")
+
+    DESTINO.mkdir(parents=True, exist_ok=True)
+    feitos = 0
+    for png in sorted(ORIGEM.glob("*.png")):
+        webp = DESTINO / (png.stem + ".webp")
+        if webp.exists() and not args.refazer:
+            continue
+        with Image.open(png) as im:
+            im = im.convert("RGBA").resize((LADO, LADO), Image.LANCZOS)
+            im.save(webp, "WEBP", quality=82, method=6)
+        print(f"{png.relative_to(RAIZ)} ({png.stat().st_size // 1024} KB) -> "
+              f"{webp.relative_to(RAIZ)} ({webp.stat().st_size // 1024} KB)")
+        feitos += 1
+    if not feitos:
+        print("Nada para converter. Use --refazer para refazer todos.")
+
+
+if __name__ == "__main__":
+    main()
