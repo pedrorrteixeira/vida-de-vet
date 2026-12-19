@@ -17,7 +17,7 @@ Saída: assets/vozes/<papel>/<id>.wav, mais um .mp3 leve se o ffmpeg estiver ins
 (sudo apt install ffmpeg). O índice assets/vozes/falas.json diz ao jogo quais falas existem;
 o que faltar, o jogo fala com a voz do aparelho. Cada fala gerada é cobrada na conta do Google.
 
-O catálogo abaixo precisa acompanhar os textos do protótipo (prototipos/entrega-2/index.html).
+O catálogo abaixo precisa acompanhar os textos do protótipo (prototipos/jogo/index.html).
 """
 import argparse
 import base64

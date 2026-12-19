@@ -34,7 +34,7 @@ from comum import (RAIZ, Erro, achar_bloco, agora, chamar_api, exigir, imagem_b6
 PASTA = RAIZ / "assets" / "sprites"
 MODELOS_COM_TRANSPARENCIA = {"gemini-nano-banana-3"}
 
-# Mesmas raças e cores da lista RACAS em prototipos/entrega-2/index.html.
+# Mesmas raças e cores da lista RACAS em prototipos/jogo/index.html.
 RACAS = {
     "vira-lata": ("cao", "curto", "um cachorro vira-lata brasileiro de porte médio, pelo curto e orelhas caídas", {
         "caramelo": "caramelo, com focinho e peito creme", "preto": "preta, com focinho e peito um pouco mais claros",
