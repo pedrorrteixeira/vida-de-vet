@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vida de Vet: Entrega 2</title>
+<meta name="claude:search" content="Protótipo jogável de um jogo infantil de pet shop e clínica veterinária. Chegam cães de várias raças e gatos; o jogador escreve o nome do pet na ficha, combina o preço, dá banho e faz a tosa comparando com a foto do corte que o tutor trouxe, com botão de desfazer. Depois calcula o troco e recebe de 1 a 5 estrelas. Parecido com jogos de banho e tosa e de cuidar de animais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#0b1d1c);--card:light-dark(#ffffff,#132b29);--ink:light-dark(#1d2b2a,#eef6f4);--soft:light-dark(#5d6d6b,#a9bdb9);--teal:#0f6e6a;--teal2:light-dark(#d7f0ee,#18403d);--sand:light-dark(#ffe3a3,#5a4a22);--coral:#ff6b57;--line:light-dark(#e6dccb,#24433f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:800 17px Nunito,sans-serif;min-height:48px;border-radius:14px;border:0;padding:10px 18px;cursor:pointer;background:var(--teal);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.alt{background:var(--teal2);color:var(--ink)}
+button.hot{background:var(--coral)}
+.hide{display:none!important}
+.tip{font-size:15px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--teal);color:#fff}
+header .in{max-width:1040px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header h1{font-size:34px;flex:1 1 auto}
+header h1 small{font:700 14px Nunito,sans-serif;opacity:.8;display:block}
+.stat{background:rgba(255,255,255,.14);border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px}
+.stat b{display:block;font-size:20px}
+#narr{background:#fff;color:var(--teal);min-height:44px;font-size:15px}
+</style>
+<header><div class="in">
+  <h1>Vida de Vet <small>Entrega 2: raças, gatos e tosa</small></h1>
+  <div class="stat">Caixa<b id="sCaixa">R$ 0</b></div>
+  <div class="stat">Atendimentos<b id="sAt">0</b></div>
+  <div class="stat">Média<b id="sMed">–</b></div>
+  <button id="narr" aria-pressed="true">Narração: ligada</button>
+</div></header>
+
+<style>
+main{max-width:1040px;margin:auto;padding:16px}
+.stage{background:var(--card);border-radius:22px;border:2px solid var(--line);overflow:hidden}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px}
+.hint{font-family:"Baloo 2",sans-serif;font-size:24px;line-height:1.15;flex:1 1 260px}
+.sample{font-size:13px;color:var(--soft);padding:0 16px 12px}
+</style>
+<main>
+
+<!-- INÍCIO -->
+<section id="vStart" class="stage">
+  <canvas id="cStart" width="800" height="480" aria-label="Um pet sujinho esperando na banheira"></canvas>
+  <div class="bar">
+    <div class="hint">Agora chegam cães de várias raças e gatos. E alguns tutores querem tosa!</div>
+    <button class="hot" id="bAbrir">Abrir a clínica</button>
+  </div>
+  <p class="sample">Clientes, pets e preços são inventados para o jogo.</p>
+</section>
+
+<!-- RECEPÇÃO -->
+<style>
+.rec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:720px){.rec{grid-template-columns:minmax(0,1fr)}}
+.rec .pic{background:var(--sand);display:grid;place-items:end center;position:relative;min-height:240px}
+.rec .pic img{width:min(100%,420px);height:auto;display:block}
+.rec .pic img.flip{transform:scaleX(-1)}
+.tag{position:absolute;left:12px;top:12px;background:#fff;color:#1d2b2a;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;line-height:1.3}
+.rec .info{padding:18px;display:grid;gap:14px;align-content:start}
+.bubble{background:var(--teal2);border-radius:18px;padding:12px 16px;font-size:19px;font-weight:700}
+.bubble small{display:block;font-weight:700;color:var(--soft);font-size:14px}
+.ficha{border:2px dashed var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.ficha label{font-weight:800}
+.ficha input{font:800 20px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ok{color:#1f8a4c;font-weight:800}
+.price{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.price output{font:800 34px "Baloo 2",sans-serif;min-width:120px;text-align:center}
+.price button{width:56px;font-size:26px;padding:0}
+.warn{color:var(--coral);font-weight:800}
+</style>
+<section id="vRec" class="stage hide">
+  <div class="rec">
+    <div class="pic">
+      <img id="rImg" alt="" class="hide">
+      <canvas id="cRec" width="520" height="380" aria-label="O pet do cliente"></canvas>
+      <div class="tag" id="rTag"></div>
+    </div>
+    <div class="info">
+      <h2 id="rTitle" style="font-size:36px">Novo cliente</h2>
+      <div class="bubble" id="rFala"></div>
+      <div class="ficha">
+        <label for="fNome">Escreva o nome do pet na ficha</label>
+        <input id="fNome" autocomplete="off" spellcheck="false">
+        <span id="fOk" class="tip"></span>
+      </div>
+      <div>
+        <div style="font-weight:800" id="pTitulo">Quanto vai custar?</div>
+        <div class="price">
+          <button class="alt" id="pMenos" aria-label="Diminuir preço">−</button>
+          <output id="pVal">R$ 60</output>
+          <button class="alt" id="pMais" aria-label="Aumentar preço">+</button>
+        </div>
+        <div class="tip" id="pDica"></div>
+        <div id="pMsg" class="warn"></div>
+      </div>
+      <button class="hot" id="bCombinar" disabled>Combinar e começar</button>
+    </div>
+  </div>
+</section>
+
+<!-- BANHO -->
+<style>
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 16px 0}
+@media(max-width:600px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.m{font-size:14px;font-weight:800}
+.m div{height:12px;border-radius:8px;background:var(--teal2);overflow:hidden;margin-top:4px}
+.m i{display:block;height:100%;width:0;border-radius:8px;transition:width .2s}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 16px 12px}
+.tools button{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--teal2);color:var(--ink);padding:8px 4px;min-height:84px;font-size:15px;border:3px solid transparent}
+.tools button[aria-pressed=true]{border-color:var(--coral);background:var(--sand)}
+.tools svg{width:40px;height:40px}
+.toast{min-height:26px;padding:0 16px;color:var(--coral);font-weight:800}
+</style>
+<section id="vBanho" class="stage hide">
+  <div class="meters">
+    <div class="m">Sujeira<div><i id="mD" style="background:#8a5a2b"></i></div></div>
+    <div class="m">Molhado<div><i id="mW" style="background:#2b8fd6"></i></div></div>
+    <div class="m">Espuma<div><i id="mS" style="background:#9aa7c7"></i></div></div>
+    <div class="m" id="mTbox">Tempo <span id="mTv">0 min</span><div><i id="mT" style="background:var(--coral)"></i></div></div>
+    <div class="m hide" id="mEbox">Estresse do gato<div><i id="mE" style="background:#c2410c"></i></div></div>
+  </div>
+  <div class="bar" style="padding-bottom:6px"><div class="hint" id="passo">Molhe o pelo com o chuveiro.</div></div>
+  <canvas id="cBanho" width="800" height="480" aria-label="Banheira com o pet. Arraste o dedo ou o mouse sobre ele para usar a ferramenta escolhida."></canvas>
+  <div id="toast" class="toast" role="status"></div>
+  <div class="tools" role="toolbar" aria-label="Ferramentas do banho">
+    <button data-t="agua" aria-pressed="true"><svg viewBox="0 0 40 40"><path d="M8 10h14a6 6 0 0 1 6 6v2" fill="none" stroke="#2f6f9a" stroke-width="4" stroke-linecap="round"/><rect x="22" y="17" width="14" height="6" rx="3" fill="#2f6f9a"/><g fill="#36a3e8"><circle cx="25" cy="29" r="2"/><circle cx="31" cy="31" r="2"/><circle cx="28" cy="36" r="2"/><circle cx="35" cy="36" r="2"/></g></svg>Chuveiro</button>
+    <button data-t="shampoo" aria-pressed="false"><svg viewBox="0 0 40 40"><rect x="12" y="13" width="16" height="23" rx="5" fill="#ff6b57"/><rect x="16" y="6" width="8" height="8" rx="2" fill="#7c4a9e"/><rect x="15" y="20" width="10" height="8" rx="2" fill="#fff"/><circle cx="31" cy="8" r="3" fill="#cfe6ff"/><circle cx="35" cy="14" r="2" fill="#cfe6ff"/></svg>Shampoo</button>
+    <button data-t="escova" aria-pressed="false"><svg viewBox="0 0 40 40"><rect x="6" y="14" width="22" height="10" rx="4" fill="#e7a43c"/><rect x="26" y="16" width="10" height="6" rx="3" fill="#a9682a"/><g stroke="#5b4a3a" stroke-width="2"><path d="M9 24v8M13 24v8M17 24v8M21 24v8M25 24v8"/></g></svg>Escova</button>
+    <button data-t="secador" aria-pressed="false"><svg viewBox="0 0 40 40"><path d="M6 12h18a7 7 0 0 1 0 14H6z" fill="#7c4a9e"/><rect x="12" y="24" width="7" height="12" rx="3" fill="#7c4a9e"/><g stroke="#9ad0ff" stroke-width="2.5" stroke-linecap="round"><path d="M31 14h6M32 19h6M31 24h6"/></g></svg>Secador</button>
+  </div>
+  <div class="bar" style="padding-top:0">
+    <span class="tip">Arraste o dedo ou o mouse sobre o pet.</span>
+    <span style="flex:1"></span>
+    <button class="hot" id="bFim">Terminar banho</button>
+  </div>
+</section>
+
+<!-- TOSA -->
+<style>
+.tosa{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
+@media(max-width:760px){.tosa{grid-template-columns:minmax(0,1fr)}
+  .foto{order:-1;border-left:0;border-bottom:2px solid var(--line);grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:10px 12px}
+  .foto .pol{grid-row:span 3}.foto .pol p{font-size:14px}.foto #fotoDesc{display:none}.igual{font-size:24px}
+  .foto .cortes,.foto #tResp{grid-column:1/-1}}
+.foto{padding:14px 16px;display:grid;gap:10px;align-content:start;border-left:2px solid var(--line)}
+.foto .pol{background:#fff;padding:8px 8px 4px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.18);transform:rotate(-2deg)}
+.foto .pol canvas{border-radius:3px}
+.foto .pol p{margin:4px 0 2px;color:#1d2b2a;font:800 16px "Baloo 2",sans-serif;text-align:center}
+.igual{font:800 30px "Baloo 2",sans-serif}
+.cortes{display:grid;gap:8px}
+.cortes button{text-align:left}
+.tools.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.acts{display:flex;gap:10px;flex-wrap:wrap;padding:0 16px 12px}
+</style>
+<section id="vTosa" class="stage hide">
+  <div class="bar" style="padding-bottom:6px"><div class="hint" id="tPasso">Corte o pelo até ficar igual à foto.</div></div>
+  <div class="tosa">
+    <div>
+      <canvas id="cTosa" width="800" height="480" aria-label="Mesa de tosa com o pet. Arraste sobre o pelo para cortar com a ferramenta escolhida."></canvas>
+      <div id="tToast" class="toast" role="status"></div>
+      <div class="tools t2" role="toolbar" aria-label="Ferramentas da tosa">
+        <button data-c="maquina" aria-pressed="true"><svg viewBox="0 0 40 40"><rect x="6" y="12" width="22" height="16" rx="7" fill="#4b5563"/><rect x="26" y="14" width="9" height="12" rx="2" fill="#9ca3af"/><g stroke="#e5e7eb" stroke-width="1.5"><path d="M30 14v12M33 14v12"/></g></svg>Máquina (bem curto)</button>
+        <button data-c="tesoura" aria-pressed="false"><svg viewBox="0 0 40 40"><g fill="none" stroke="#ff6b57" stroke-width="3.5"><circle cx="11" cy="28" r="5"/><circle cx="11" cy="12" r="5"/></g><g stroke="#6b7280" stroke-width="3" stroke-linecap="round"><path d="M15 25L35 12M15 15L35 28"/></g></svg>Tesoura (médio)</button>
+      </div>
+      <div class="acts">
+        <button class="alt" id="bDesfazer">Desfazer</button>
+        <button class="alt" id="bRecomecar">Recomeçar o corte</button>
+        <span style="flex:1"></span>
+        <button class="hot" id="bFimTosa">Terminar tosa</button>
+      </div>
+    </div>
+    <div class="foto">
+      <div class="pol"><canvas id="cFoto" width="400" height="260" aria-label="Foto do corte combinado"></canvas><p id="fotoNome"></p></div>
+      <div class="tip" id="fotoDesc"></div>
+      <div>Igual à foto<div class="igual" id="tIgual">0%</div></div>
+      <button class="alt" id="bSugerir">Sugerir outro corte</button>
+      <div class="cortes hide" id="tCortes"></div>
+      <div id="tResp" style="font-weight:800"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGAMENTO -->
+<style>
+.pay{padding:20px;display:grid;gap:16px;max-width:640px;margin:auto;text-align:center}
+.note{display:inline-flex;align-items:center;justify-content:center;width:180px;height:86px;border-radius:12px;background:linear-gradient(135deg,#cfe9c9,#9fd39a);color:#1d4a22;font:800 30px "Baloo 2",sans-serif;border:3px solid #7cbf76;margin:auto}
+.opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.opts button{font-size:24px;min-width:110px}
+</style>
+<section id="vPag" class="stage hide">
+  <div class="pay">
+    <h2 style="font-size:34px">Hora de receber</h2>
+    <div class="bubble" id="pgFala"></div>
+    <div class="note" id="pgNota">R$ 100</div>
+    <div style="font-weight:800;font-size:20px" id="pgPerg"></div>
+    <div class="opts" id="pgOpts"></div>
+    <div id="pgMsg" style="font-weight:800;min-height:28px"></div>
+  </div>
+</section>
+
+<!-- AVALIAÇÃO -->
+<style>
+.av{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:720px){.av{grid-template-columns:minmax(0,1fr)}}
+.av .left{background:var(--teal);color:#fff;padding:22px;display:grid;gap:10px;align-content:start}
+.review{background:#fff;color:#1d2b2a;border-radius:16px;padding:14px 16px}
+.review .site{font-size:13px;font-weight:800;color:#0f6e6a}
+.stars{position:relative;display:inline-block;height:40px;width:210px}
+.stars div{position:absolute;inset:0;overflow:hidden;white-space:nowrap}
+.stars svg{width:40px;height:40px;margin-right:2px}
+.av .right{padding:22px;display:grid;gap:12px;align-content:start}
+.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.row b{white-space:nowrap}
+.why li{margin:4px 0}
+</style>
+<section id="vAv" class="stage hide">
+  <div class="av">
+    <div class="left">
+      <h2 style="font-size:34px" id="avTitle">Avaliação</h2>
+      <div class="review">
+        <div class="site">Avaliações no PetGuia</div>
+        <div class="stars" id="avStars"></div>
+        <div style="font-weight:800;font-size:22px" id="avNota"></div>
+        <p style="margin:6px 0 0" id="avTexto"></p>
+      </div>
+      <ul class="why" id="avWhy"></ul>
+    </div>
+    <div class="right">
+      <h3 style="font-size:26px">Contas do atendimento</h3>
+      <div id="avContas"></div>
+      <button class="hot" id="bProx">Chamar próximo cliente</button>
+      <button class="alt" id="bZerar">Recomeçar o dia</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+{
+// ================= utilidades =================
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const brl=v=>'R$ '+v.toFixed(2).replace('.',',').replace(',00','');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const r5=v=>Math.round(v/5)*5;
+const ASSETS=location.pathname.includes('/prototipos/')?'../../assets/':'assets/';
+
+// ================= estado salvo =================
+const KEY='vdv-entrega2';
+let stats={caixa:0,at:0,soma:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.caixa==='number')stats=s}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(stats))}catch(e){}}
+function showStats(){
+  $('sCaixa').textContent=brl(stats.caixa);$('sAt').textContent=stats.at;
+  $('sMed').textContent=stats.at?(stats.soma/stats.at).toFixed(1).replace('.',',')+' estrelas':'–';
+}
+window.claude?.hot?.snapshot?.(()=>stats);
+
+// ================= vozes =================
+let narr=true;
+const FEM=/luciana|francisca|maria|thalita|leila|brenda|yara|elza|giovanna|manuela|fernanda|joana|catarina|raquel|vit[oó]ria|camila|let[ií]cia|female|feminin|google portugu/i;
+const MASC=/daniel|ant[oô]nio|felipe|donato|f[aá]bio|j[uú]lio|humberto|val[eé]rio|nicolau|duarte|cristiano|eduardo|male|masculin/i;
+let vozes={fem:null,masc:null,narr:null};
+function carregarVozes(){
+  if(!('speechSynthesis' in window))return;
+  const all=speechSynthesis.getVoices(),pt=all.filter(v=>/^pt[-_]BR/i.test(v.lang));
+  const lista=pt.length?pt:all.filter(v=>/^pt/i.test(v.lang));
+  const fem=lista.filter(v=>FEM.test(v.name)&&!MASC.test(v.name.replace(/female|feminin/i,'')));
+  const masc=lista.filter(v=>MASC.test(v.name)&&!/female|feminin/i.test(v.name));
+  vozes.fem=fem[0]||null;vozes.masc=masc[0]||null;
+  vozes.narr=lista.find(v=>v!==vozes.fem&&v!==vozes.masc)||fem[1]||lista[0]||null;
+}
+try{carregarVozes();speechSynthesis.onvoiceschanged=carregarVozes}catch(e){}
+function falar(t,quem='narr',fila=false){
+  if(!narr||!('speechSynthesis' in window))return;
+  try{
+    if(!fila)speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';
+    let v=null,pitch=1,rate=.95;
+    if(quem==='tutora'){v=vozes.fem;pitch=v?1.1:1.35;rate=1;v=v||vozes.narr}
+    else if(quem==='tutor'){v=vozes.masc;pitch=v?.95:.6;v=v||vozes.narr}
+    else{v=vozes.narr;rate=.92;if(v&&(v===vozes.fem||v===vozes.masc))pitch=v===vozes.fem?.9:1.15}
+    if(v)u.voice=v;u.pitch=pitch;u.rate=rate;speechSynthesis.speak(u);
+  }catch(e){}
+}
+$('narr').onclick=()=>{narr=!narr;$('narr').textContent='Narração: '+(narr?'ligada':'desligada');$('narr').setAttribute('aria-pressed',narr);if(!narr)try{speechSynthesis.cancel()}catch(e){}};
+
+// ================= raças, cores e cortes =================
+// Valores e cores inventados para o jogo. pelo: curto | longo | cacheado | volumoso
+const VL=[
+  {nome:'caramelo',base:'#d79a52',belly:'#f4dab3',ear:'#a8692f'},
+  {nome:'preto',base:'#2e2724',belly:'#5d504a',ear:'#1c1715'},
+  {nome:'branco com manchas',base:'#f3eee6',belly:'#ffffff',ear:'#7a5638',spots:'#8a6240'},
+  {nome:'cinza',base:'#8f9196',belly:'#cfd0d4',ear:'#5f6166'},
+  {nome:'marrom',base:'#7b4f2c',belly:'#b98a5e',ear:'#4f3119'}
+];
+const RACAS=[
+  {nome:'Vira-lata',esp:'cao',porte:'médio',s:1,pelo:'curto',ear:'caida',snout:44,tail:'reto',cores:VL,peso:4},
+  {nome:'Shih Tzu',esp:'cao',porte:'pequeno',s:.72,pelo:'longo',ear:'longa',snout:20,tail:'pom',legL:.8,cortes:['bebe','pontas','higienica'],peso:3,
+    cores:[{nome:'branco e dourado',base:'#f2e4cc',belly:'#fffaf2',ear:'#c99350'},{nome:'preto e branco',base:'#f4f0ea',belly:'#ffffff',ear:'#2e2724',spots:'#2e2724'}]},
+  {nome:'Poodle',esp:'cao',porte:'pequeno',s:.8,pelo:'cacheado',ear:'longa',snout:46,tail:'pom',cortes:['leao','bebe','pontas'],peso:2,
+    cores:[{nome:'branco',base:'#f6f3ee',belly:'#ffffff',ear:'#ece6dc'},{nome:'preto',base:'#2b2624',belly:'#3a3330',ear:'#221d1b'},{nome:'damasco',base:'#d6a066',belly:'#e8c49a',ear:'#c48a50'}]},
+  {nome:'Yorkshire',esp:'cao',porte:'pequeno',s:.6,pelo:'longo',ear:'em-pe',snout:32,tail:'reto',cortes:['bebe','pontas'],peso:2,
+    cores:[{nome:'azul e dourado',base:'#55606e',belly:'#c9924a',ear:'#c9924a'}]},
+  {nome:'Spitz Alemão',esp:'cao',porte:'pequeno',s:.62,pelo:'volumoso',ear:'em-pe',snout:30,tail:'enrolado',cortes:['leao','pontas','bebe'],peso:2,
+    cores:[{nome:'laranja',base:'#e2892f',belly:'#f3c58e',ear:'#c46f1d'},{nome:'creme',base:'#f0dcb6',belly:'#fbf1de',ear:'#dcc196'},{nome:'branco',base:'#f7f5f1',belly:'#ffffff',ear:'#ebe7e0'}]},
+  {nome:'Golden Retriever',esp:'cao',porte:'grande',s:1.12,pelo:'longo',ear:'caida',snout:52,tail:'reto',cortes:['pontas','higienica'],peso:2,
+    cores:[{nome:'dourado',base:'#d9a04f',belly:'#ecc88c',ear:'#c4893c'}]},
+  {nome:'Labrador',esp:'cao',porte:'grande',s:1.12,pelo:'curto',ear:'caida',snout:52,tail:'reto',peso:2,
+    cores:[{nome:'amarelo',base:'#e6c48a',belly:'#f3dcb3',ear:'#d4ab6a'},{nome:'chocolate',base:'#5a3a24',belly:'#74503a',ear:'#462c1a'},{nome:'preto',base:'#262220',belly:'#3a3431',ear:'#1b1816'}]},
+  {nome:'Pinscher',esp:'cao',porte:'pequeno',s:.58,pelo:'curto',ear:'em-pe',snout:38,tail:'reto',legL:1.12,peso:2,
+    cores:[{nome:'preto e fogo',base:'#231c1a',belly:'#a4562a',ear:'#231c1a'}]},
+  {nome:'Dachshund (salsicha)',esp:'cao',porte:'pequeno',s:.78,pelo:'curto',ear:'longa',snout:50,tail:'reto',legL:.45,bodyL:1.22,peso:2,
+    cores:[{nome:'avermelhado',base:'#8a4a24',belly:'#a8643a',ear:'#6e3819'},{nome:'preto e fogo',base:'#251d1a',belly:'#a4562a',ear:'#251d1a'}]},
+  {nome:'Pug',esp:'cao',porte:'pequeno',s:.66,pelo:'curto',ear:'pequena',snout:16,tail:'enrolado',peso:2,
+    cores:[{nome:'bege',base:'#d9bb8e',belly:'#e8d2ae',ear:'#3a2f2a',mask:'#3a2f2a'},{nome:'preto',base:'#262220',belly:'#332d2a',ear:'#1b1816'}]},
+  {nome:'Gato vira-lata',esp:'gato',porte:'pequeno',s:.66,pelo:'curto',peso:3,
+    cores:[{nome:'laranja',base:'#e0913d',belly:'#f6d6a8',ear:'#c4732a'},{nome:'cinza',base:'#8d8f95',belly:'#d2d3d6',ear:'#6e7076'},{nome:'preto',base:'#25211f',belly:'#3a3431',ear:'#1b1816'},{nome:'branco',base:'#f6f4f0',belly:'#ffffff',ear:'#f2b8b8'}]},
+  {nome:'Gato persa',esp:'gato',porte:'pequeno',s:.68,pelo:'longo',flat:true,cortes:['pontas','higienica'],peso:2,
+    cores:[{nome:'branco',base:'#f7f5f1',belly:'#ffffff',ear:'#efe9e0'},{nome:'creme',base:'#ecd3a8',belly:'#f8ead2',ear:'#dcbd8a'},{nome:'cinza',base:'#9a9ca3',belly:'#c9cace',ear:'#85878e'}]}
+];
+const PELO={curto:0,longo:30,cacheado:28,volumoso:38};
+const CORTES={
+  // c = curto (máquina), m = médio (tesoura), l = comprido (não corta)
+  bebe:{nome:'Tosa bebê',desc:'Curtinha no corpo e nas patas, um pouco mais de pelo na cabeça.',t:{head:'m',body:'c',legs:'c',tail:'m'}},
+  leao:{nome:'Tosa leão',desc:'Juba na cabeça e pompom no rabo; corpo e patas curtinhos.',t:{head:'l',body:'c',legs:'c',tail:'l'}},
+  pontas:{nome:'Aparar as pontas',desc:'O pelo todo um pouco mais curto, por igual.',t:{head:'m',body:'m',legs:'m',tail:'m'}},
+  higienica:{nome:'Tosa higiênica',desc:'Patas e barriga curtinhas; o resto continua comprido.',t:{head:'l',body:'l',legs:'c',tail:'l'}}
+};
+// comprimento (px, antes da escala da raça) que a máquina e a tesoura deixam
+const nivel=(A,n)=>n==='c'?7:n==='m'?Math.round(PELO[A.raca.pelo]*.6):99;
+const RETRATOS={'caramelo':['vira-lata-caramelo-01.webp',0],'preto':['vira-lata-preto-01.webp',0],'branco com manchas':['vira-lata-branco-com-manchas-01.webp',1],'cinza':['vira-lata-cinza-01.webp',0],'marrom':['vira-lata-marrom-01.webp',1]};
+const SUJ=[
+  {nome:'lama',cor:[94,62,32],duro:.8,fala:g=>'rolou na lama do parque e ficou '+(g?'imundo':'imunda'),qtd:1.15},
+  {nome:'terra',cor:[150,112,70],duro:1.3,fala:g=>'cavou o jardim inteiro e ficou '+(g?'cheio':'cheia')+' de terra',qtd:1},
+  {nome:'poeira',cor:[128,120,104],duro:1.7,fala:g=>'passou a semana na poeira da obra',qtd:.8}
+];
+const NOMES_M=['Thor','Bob','Paçoca','Café','Toddy','Zeus','Fred','Pingo','Simba','Tom','Billy'];
+const NOMES_F=['Mel','Luna','Amora','Nina','Pipoca','Bolinha','Pandora','Mimi','Lua','Belinha','Frida','Jade'];
+const TUTORES=[['Ana',1],['Carlos',0],['Dona Lúcia',1],['Rafael',0],['Márcia',1],['Seu Antônio',0],['Bia',1],['Paulo',0],['Fernanda',1],['Joana',1],['Marcos',0],['Seu Zé',0]];
+
+// ================= geometria e desenho =================
+const W=800,H=480,TUB=334,CHAO=392;
+function geo(B){
+  const bodyL=B.bodyL||1,legL=B.legL||1,gato=B.esp==='gato';
+  const legTop=CHAO-97*legL, cy=legTop-30, rx=(gato?138:150)*bodyL, ry=(gato?62:78)*(legL<.6?.8:1);
+  const fx=405-100*bodyL, bx=405+100*bodyL;
+  return {bodyL,legL,legTop,cy,rx,ry,fx,bx,nx:fx-13,ny:cy-37,hx:fx-65,hy:cy-77,lw:gato?26:34};
+}
+function leg(c,x,top,w,col){c.fillStyle=col;c.beginPath();c.roundRect(x-w/2,top,w,CHAO-top,w/2);c.fill()}
+function drawAnimal(c,A,t,o={}){
+  const B=A.raca,L=o.mask?{base:'#000',belly:'#000',ear:'#000'}:A.cor,G=A.g,s=B.s,mask=o.mask,happy=o.happy||0,gato=B.esp==='gato';
+  // pelo comprido (em coordenadas de tela, atrás do corpo)
+  if(o.fur&&!mask)drawFur(c,A,o.fur);
+  c.save();c.translate(400,CHAO);c.scale(s,s);c.translate(-400,-CHAO);
+  if(o.shake)c.translate(rnd(-4,4),rnd(-2,2));
+  // rabo (fora da máscara: balança)
+  if(!mask){
+    c.save();
+    if(gato){c.strokeStyle=L.base;c.lineWidth=18;c.lineCap='round';c.beginPath();const w=Math.sin(t*2)*12;c.moveTo(G.bx+40,G.cy);c.quadraticCurveTo(G.bx+110,G.cy-20,G.bx+90+w,G.cy-110);c.stroke()}
+    else if(B.tail==='enrolado'){c.strokeStyle=L.base;c.lineWidth=18;c.beginPath();c.arc(G.bx+10,G.cy-78,22,Math.PI*.9,Math.PI*2.6);c.stroke()}
+    else if(B.tail==='pom'){c.translate(G.bx+30,G.cy-40);c.rotate(-.6+Math.sin(t*5)*.15);c.fillStyle=L.base;c.beginPath();c.ellipse(0,-18,9,22,0,0,7);c.fill();c.beginPath();c.arc(0,-44,20,0,7);c.fill()}
+    else{c.translate(G.bx+35,G.cy-30);c.rotate(-.85+Math.sin(t*(4+happy*6))*(.15+happy*.3));c.fillStyle=L.base;c.beginPath();c.ellipse(0,-42,13,48,0,0,7);c.fill()}
+    c.restore();
+  }
+  leg(c,G.bx,G.legTop,G.lw,L.ear);leg(c,G.bx-45*G.bodyL,G.legTop+5,G.lw,L.base);
+  c.fillStyle=L.base;c.beginPath();c.ellipse(405,G.cy,G.rx,G.ry,0,0,7);c.fill();
+  c.fillStyle=L.belly;c.beginPath();c.ellipse(395,G.cy+G.ry*.47,G.rx*.72,G.ry*.46,0,0,7);c.fill();
+  if(L.spots&&!mask){c.fillStyle=L.spots;for(const p of A.spots)c.beginPath(),c.ellipse(405+p.x*G.rx,G.cy+p.y*G.ry,p.rx,p.ry,.3,0,7),c.fill()}
+  leg(c,G.fx,G.legTop,G.lw,L.ear);leg(c,G.fx+45*G.bodyL,G.legTop+5,G.lw,L.base);
+  c.fillStyle=L.base;c.beginPath();c.ellipse(G.nx,G.ny,gato?44:56,gato?54:66,-.5,0,7);c.fill();
+  if(gato)drawCatHead(c,A,L,G,t,mask,happy,o);else drawDogHead(c,A,L,G,t,mask,happy);
+  c.restore();
+}
+function drawDogHead(c,A,L,G,t,mask,happy){
+  const B=A.raca,hx=G.hx,hy=G.hy,sn=B.snout;
+  c.fillStyle=L.base;c.beginPath();c.ellipse(hx,hy,68,62,0,0,7);c.fill();
+  const scx=hx-10-sn;
+  c.fillStyle=(L.mask&&!mask)?L.mask:L.belly;c.beginPath();c.ellipse(scx,hy+28,Math.max(26,sn),30,-.15,0,7);c.fill();
+  c.fillStyle=L.ear;c.beginPath();
+  if(B.ear==='em-pe'){c.moveTo(hx+2,hy-40);c.lineTo(hx+26,hy-118);c.lineTo(hx+54,hy-36);c.fill()}
+  else if(B.ear==='longa'){c.save();c.translate(hx+32,hy-40);c.rotate(.15);c.ellipse(0,60,26,70,0,0,7);c.fill();c.restore()}
+  else if(B.ear==='pequena'){c.save();c.translate(hx+30,hy-44);c.rotate(.5);c.ellipse(0,18,18,22,0,0,7);c.fill();c.restore()}
+  else{c.save();c.translate(hx+32,hy-42);c.rotate(.35);c.ellipse(0,42,24,50,0,0,7);c.fill();c.restore()}
+  c.strokeStyle=mask?'#000':'#e8505b';c.lineWidth=12;c.lineCap='round';c.beginPath();c.arc(G.nx,G.ny,52,-.2,1.25);c.stroke();
+  if(mask)return;
+  c.fillStyle='#f6c945';c.beginPath();c.arc(G.nx+20,G.ny+56,9,0,7);c.fill();
+  const ex=hx-18,ey=hy-8;
+  if(happy>.6){c.strokeStyle='#1b1411';c.lineWidth=5;c.beginPath();c.arc(ex,ey+2,10,3.5,6);c.stroke()}
+  else{const bl=(t%4)<.12;c.fillStyle='#1b1411';c.beginPath();c.ellipse(ex,ey,9,bl?1.5:11,0,0,7);c.fill();if(!bl){c.fillStyle='#fff';c.beginPath();c.arc(ex+3,ey-5,3.5,0,7);c.fill()}}
+  const nx=scx-Math.max(26,sn)+10;
+  c.fillStyle='#1b1411';c.beginPath();c.ellipse(nx,hy+18,13,10,0,0,7);c.fill();
+  c.strokeStyle='#1b1411';c.lineWidth=3.5;c.beginPath();c.moveTo(nx+3,hy+30);c.quadraticCurveTo(nx+18,hy+50,nx+46,hy+42);c.stroke();
+  if(happy>.6){c.fillStyle='#ff7c8a';c.beginPath();c.ellipse(nx+30,hy+52,9,13,.2,0,7);c.fill()}
+}
+function drawCatHead(c,A,L,G,t,mask,happy,o){
+  const B=A.raca,hx=G.hx+10,hy=G.hy+12;
+  c.fillStyle=L.ear;
+  const er=B.flat?.7:1;
+  c.beginPath();c.moveTo(hx-36,hy-30);c.lineTo(hx-30-8*er,hy-30-62*er);c.lineTo(hx-2,hy-48);c.fill();
+  c.beginPath();c.moveTo(hx+8,hy-50);c.lineTo(hx+30,hy-50-62*er);c.lineTo(hx+46,hy-26);c.fill();
+  c.fillStyle=L.base;c.beginPath();c.ellipse(hx,hy,62,56,0,0,7);c.fill();
+  c.fillStyle=L.belly;c.beginPath();c.ellipse(hx-30,hy+20,B.flat?20:26,18,0,0,7);c.fill();
+  c.strokeStyle=mask?'#000':'#4f9be8';c.lineWidth=10;c.lineCap='round';c.beginPath();c.arc(G.nx,G.ny,46,-.2,1.25);c.stroke();
+  if(mask)return;
+  const ex=hx-24,ey=hy-8,big=o.shake;
+  c.fillStyle='#7cc36b';c.beginPath();c.ellipse(ex,ey,10,big?13:9,0,0,7);c.fill();
+  c.fillStyle='#1b1411';c.beginPath();c.ellipse(ex,ey,big?6:3,big?10:8,0,0,7);c.fill();
+  if(happy>.6){c.fillStyle=L.base;c.fillRect(ex-12,ey-14,24,12)}
+  const nx=hx-48;c.fillStyle='#f19aa8';c.beginPath();c.moveTo(nx-6,hy+10);c.lineTo(nx+6,hy+10);c.lineTo(nx,hy+17);c.fill();
+  c.strokeStyle='#1b1411';c.lineWidth=2.5;c.beginPath();c.moveTo(nx,hy+17);c.quadraticCurveTo(nx+4,hy+26,nx+14,hy+24);c.stroke();
+  c.strokeStyle='rgba(60,50,45,.7)';c.lineWidth=1.6;
+  for(const d of[-6,0,6]){c.beginPath();c.moveTo(nx+8,hy+16+d*.6);c.lineTo(nx-30,hy+12+d*1.6);c.stroke()}
+}
+
+// ================= pelo comprido (tosa) =================
+const FG=6;
+function prepararPelo(A){
+  A.fur=[];const max=PELO[A.raca.pelo]*A.raca.s;if(!max)return;
+  const gw=Math.ceil(W/FG),gh=Math.ceil(H/FG),inside=new Uint8Array(gw*gh);
+  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=i*FG+FG/2|0,y=j*FG+FG/2|0;inside[j*gw+i]=sdata[(y*W+x)*4+3]>128?1:0}
+  const R=Math.ceil(max/FG)+1,G=A.g,s=A.raca.s;
+  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){
+    if(inside[j*gw+i])continue;const x=i*FG+FG/2,y=j*FG+FG/2;if(y>CHAO-2)continue;
+    let best=1e9;
+    for(let dj=-R;dj<=R;dj++){const jj=j+dj;if(jj<0||jj>=gh)continue;for(let di=-R;di<=R;di++){const ii=i+di;if(ii<0||ii>=gw||!inside[jj*gw+ii])continue;const d=di*di+dj*dj;if(d<best)best=d}}
+    if(best===1e9)continue;const d=Math.sqrt(best)*FG-FG/2;if(d>max)continue;
+    const bx=400+(x-400)/s,by=CHAO+(y-CHAO)/s;
+    let reg='body';
+    if(Math.hypot(bx-G.hx,by-G.hy)<100)reg='head';
+    else if(by>G.legTop-6||(by>G.cy+G.ry*.55&&bx>G.fx-20&&bx<G.bx+20))reg='legs';
+    else if(bx>G.bx+5&&by<G.cy)reg='tail';
+    const lim=max*(.82+Math.random()*.18);
+    A.fur.push({x,y,d,reg,p0:d<=lim?1:0,j:rnd(-1.5,1.5),k:rnd(-1.5,1.5),r:rnd(.85,1.2)});
+  }
+  A.pres=new Uint8Array(A.fur.map(f=>f.p0));
+}
+function drawFur(c,A,pres){
+  const L=A.cor,curl=A.raca.pelo==='cacheado',s=A.raca.s;
+  c.fillStyle=L.base;c.strokeStyle='rgba(0,0,0,.13)';c.lineWidth=1;
+  A.fur.forEach((f,i)=>{if(!pres[i])return;c.beginPath();c.arc(f.x+f.j,f.y+f.k,(curl?4.6:4.1)*f.r*Math.max(.8,s),0,7);c.fill();if(curl)c.stroke()});
+}
+function alvoCorte(A,corte){
+  const T=CORTES[corte].t,s=A.raca.s;
+  return A.fur.map(f=>{const t=nivel(A,T[f.reg]);return t>=99?f.p0:(f.d<=t*s?1:0)});
+}
+function igualdadeBruta(A,pres){
+  const T=CORTES[A.corte].t,s=A.raca.s,tol=4*s;let ok=0,n=0;
+  A.fur.forEach((f,i)=>{if(!f.p0)return;const t=nivel(A,T[f.reg]);if(t<99&&Math.abs(f.d-t*s)<=tol)return;n++;if(pres[i]===A.alvo[i])ok++});
+  return n?ok/n:1;
+}
+// 0% = como chegou; 100% = igual à foto. Cortar demais faz cair.
+function definirAlvo(A,corte){A.corte=corte;A.alvo=alvoCorte(A,corte);A.base=igualdadeBruta(A,A.fur.map(f=>f.p0))}
+function igualdade(A){const b=A.base,r=igualdadeBruta(A,A.pres);return b>=.999?1:clamp((r-b)/(1-b))}
+
+// enquadra o pet (todos os portes) dentro de uma área de cw x ch
+function vista(A,cw,ch,pad,max=9){
+  const s=A.raca.s,x0=400+(110-400)*s,x1=400+(650-400)*s,y0=CHAO+(-20-CHAO)*s,y1=CHAO+22;
+  const sc=Math.min(max,(cw-pad*2)/(x1-x0),(ch-pad*2)/(y1-y0));
+  return {sc,ox:cw/2-sc*(x0+x1)/2,oy:ch/2-sc*(y0+y1)/2};
+}
+// ================= cenários =================
+function drawRoom(c){
+  c.fillStyle='#bfe6e3';c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;
+  for(let x=0;x<=W;x+=50){c.beginPath();c.moveTo(x,0);c.lineTo(x,330);c.stroke()}
+  for(let y=0;y<=330;y+=50){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  c.fillStyle='#8fd0cb';c.fillRect(0,330,W,150);
+  c.fillStyle='#f0d6a8';c.fillRect(590,70,170,12);
+  [['#ff6b57',600],['#7c4a9e',640],['#36a3e8',680],['#f6c945',720]].forEach(([col,x],i)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,30+(i%2)*6,26,40-(i%2)*6,6);c.fill()});
+  c.strokeStyle='#7c8a92';c.lineWidth=8;c.beginPath();c.moveTo(110,0);c.lineTo(110,60);c.quadraticCurveTo(110,90,140,90);c.stroke();
+  c.fillStyle='#d9eef7';c.beginPath();c.ellipse(400,338,270,26,0,0,7);c.fill();
+}
+function drawTubFront(c){
+  const g=c.createLinearGradient(0,335,0,470);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#cfe3ee');
+  c.fillStyle=g;c.beginPath();c.moveTo(130,338);c.lineTo(670,338);c.lineTo(640,462);c.quadraticCurveTo(400,478,160,462);c.closePath();c.fill();
+  c.strokeStyle='#a9c8d8';c.lineWidth=4;c.stroke();
+  c.fillStyle='#7c8a92';c.fillRect(185,462,26,14);c.fillRect(590,462,26,14);
+}
+function drawGroomRoom(c){
+  c.fillStyle='#fde2cf';c.fillRect(0,0,W,H);
+  c.fillStyle='#f9cfb4';for(let x=0;x<W;x+=60)c.fillRect(x,0,30,360);
+  c.fillStyle='#e9b79a';c.fillRect(0,360,W,120);
+  c.fillStyle='#ffffff';c.beginPath();c.roundRect(620,40,140,100,12);c.fill();
+  c.fillStyle='#bfe6e3';c.fillRect(632,52,116,76);
+  c.strokeStyle='#6b7280';c.lineWidth=6;c.beginPath();c.moveTo(120,CHAO);c.lineTo(120,60);c.lineTo(250,60);c.stroke();
+  c.fillStyle='#6b7280';c.fillRect(110,CHAO,20,4);
+}
+function drawTable(c){
+  c.fillStyle='#9ca3af';c.fillRect(160,CHAO+12,16,80);c.fillRect(624,CHAO+12,16,80);
+  c.fillStyle='#4b5563';c.beginPath();c.roundRect(120,CHAO,560,16,6);c.fill();
+}
+
+// ================= máscara, sujeira =================
+const G8=8;
+const sil=document.createElement('canvas');sil.width=W;sil.height=H;const sctx=sil.getContext('2d',{willReadFrequently:true});
+let sdata=null,cells=[],cli=null;
+function prepararCliente(A){
+  A.g=geo(A.raca);
+  sctx.clearRect(0,0,W,H);drawAnimal(sctx,A,0,{mask:true});
+  sdata=sctx.getImageData(0,0,W,H).data;
+  cells=[];
+  for(let y=G8/2;y<TUB;y+=G8)for(let x=G8/2;x<W;x+=G8)
+    if(sdata[(y*W+x)*4+3]>200)cells.push({x,y,j:rnd(-2.5,2.5),k:rnd(-2.5,2.5),r:rnd(.8,1.25),d:0,w:0,s:0});
+  prepararPelo(A);
+  const blobs=Array.from({length:Math.floor(rnd(6,10))},()=>{const c=pick(cells);return{x:c.x,y:c.y,s:rnd(18,34)*Math.max(.75,A.raca.s),a:rnd(.8,1.2)}});
+  for(const c of cells){let v=0;for(const b of blobs){const dx=c.x-b.x,dy=c.y-b.y;v+=b.a*Math.exp(-(dx*dx+dy*dy)/(2*b.s*b.s))}
+    v*=A.suj.qtd;c.d=v<.18?0:clamp(v);c.d0=c.d}
+  fxDirty=true;
+}
+function novoCliente(){
+  const q=new URLSearchParams(location.search);
+  const lista=RACAS.flatMap(r=>Array(r.peso).fill(r));
+  const raca=RACAS.find(r=>norm(r.nome).startsWith(norm(q.get('raca')||'~')))||pick(lista);
+  const macho=Math.random()<.5,nome=pick(macho?NOMES_M:NOMES_F),[tutor,fem]=pick(TUTORES);
+  const cor=pick(raca.cores),suj=pick(SUJ);
+  const corte=raca.cortes&&(q.has('raca')||Math.random()<.85)?pick(raca.cortes):null;
+  cli={raca,cor,suj,nome,macho,tutor,fem:!!fem,corte,corteFoto:corte,sugeriu:false,aceitou:false,
+       spots:Array.from({length:4},()=>({x:rnd(-.6,.7),y:rnd(-.6,.3),rx:rnd(18,34),ry:rnd(14,24)}))};
+  prepararCliente(cli);
+}
+const fx=document.createElement('canvas');fx.width=W;fx.height=H;const fctx=fx.getContext('2d');
+const GW=W/G8,GH=H/G8;
+const lw=document.createElement('canvas');lw.width=GW;lw.height=GH;const lwc=lw.getContext('2d');
+const ld=document.createElement('canvas');ld.width=GW;ld.height=GH;const ldc=ld.getContext('2d');
+let fxDirty=true;
+function renderFx(){
+  fctx.globalCompositeOperation='source-over';fctx.clearRect(0,0,W,H);
+  const [r,g,b]=cli.suj.cor,iw=lwc.createImageData(GW,GH),id=ldc.createImageData(GW,GH);
+  for(const c of cells){const i=(((c.y-G8/2)/G8)*GW+(c.x-G8/2)/G8)*4;
+    iw.data[i]=10;iw.data[i+1]=40;iw.data[i+2]=85;iw.data[i+3]=Math.round(.32*c.w*255);
+    id.data[i]=r;id.data[i+1]=g;id.data[i+2]=b;id.data[i+3]=Math.round(Math.min(.93,c.d*(.9+c.r*.1))*255)}
+  lwc.putImageData(iw,0,0);ldc.putImageData(id,0,0);
+  fctx.imageSmoothingEnabled=true;fctx.imageSmoothingQuality='high';
+  fctx.drawImage(lw,0,0,W,H);fctx.drawImage(ld,0,0,W,H);
+  fctx.fillStyle=`rgba(${r*.6|0},${g*.6|0},${b*.6|0},.55)`;
+  for(const c of cells)if(c.d>.3&&c.r>1.05){fctx.beginPath();fctx.arc(c.x+c.j,c.y+c.k,1.6,0,7);fctx.fill()}
+  for(const c of cells)if(c.s>.08){fctx.fillStyle='rgba(255,255,255,.92)';fctx.beginPath();fctx.arc(c.x+c.k,c.y+c.j,2.5+c.s*5*c.r,0,7);fctx.fill();fctx.strokeStyle='rgba(150,170,210,.6)';fctx.lineWidth=1;fctx.stroke()}
+  fctx.globalCompositeOperation='destination-in';fctx.drawImage(sil,0,0);
+  fxDirty=false;
+}
+const avg=k=>cells.reduce((a,c)=>a+c[k],0)/cells.length;
+const frac=(k,lim)=>cells.filter(c=>c[k]>lim).length/cells.length;
+
+// ================= tela inicial =================
+const cS=$('cStart').getContext('2d');
+novoCliente();renderFx();
+function drawStart(t){drawRoom(cS);drawAnimal(cS,cli,t,{fur:cli.pres});cS.drawImage(fx,0,0);drawTubFront(cS)}
+
+// ================= recepção =================
+let preco=60,faixa=[50,80];
+const cR=$('cRec').getContext('2d');
+function drawRec(t){
+  const V=vista(cli,520,380,18);
+  cR.setTransform(1,0,0,1,0,0);cR.clearRect(0,0,520,380);
+  cR.setTransform(V.sc,0,0,V.sc,V.ox,V.oy);
+  cR.fillStyle='rgba(0,0,0,.12)';cR.beginPath();cR.ellipse(400,CHAO+4,230*cli.raca.s,12,0,0,7);cR.fill();
+  drawAnimal(cR,cli,t,{fur:cli.pres});cR.drawImage(fx,0,0);cR.setTransform(1,0,0,1,0,0);
+}
+const artigo=()=>cli.macho?'o':'a';
+function especie(){const g=cli.raca.esp==='gato';return g?(cli.macho?'gato':'gata'):(cli.macho?'cachorro':'cachorra')}
+function abrirRecepcao(){
+  const B=cli.raca,pron=cli.macho?'Ele':'Ela';
+  $('rTitle').textContent=cli.tutor+' chegou';
+  const raca=B.nome==='Vira-lata'||B.nome==='Gato vira-lata'?'vira-lata':B.nome.replace('Gato ','');
+  let fala=`Oi! ${cli.macho?'Este é o':'Esta é a'} ${cli.nome}, ${cli.macho?'meu':'minha'} ${especie()} ${raca}. ${pron} ${cli.suj.fala(cli.macho)}.`;
+  fala+=cli.corte?` Quero banho e tosa. Trouxe a foto do corte: ${CORTES[cli.corte].nome.toLowerCase()}.`:' Quero um banho completo, por favor!';
+  if(B.esp==='gato')fala+=' Cuidado, que gato não gosta muito de água!';
+  $('rFala').innerHTML='';const sm=document.createElement('small');sm.textContent=cli.tutor+' diz:';$('rFala').append(sm,fala);
+  $('rTag').textContent=`${B.nome} · ${cli.cor.nome} · porte ${B.porte} · pelo ${B.pelo}`;
+  const ret=B.nome==='Vira-lata'&&RETRATOS[cli.cor.nome];
+  if(ret){$('rImg').src=ASSETS+'caes/web/'+ret[0];$('rImg').classList.toggle('flip',!!ret[1]);$('rImg').alt=`Retrato d${artigo()} ${cli.nome}, vira-lata ${cli.cor.nome}`;$('rImg').classList.remove('hide');$('cRec').classList.add('hide')}
+  else{$('rImg').classList.add('hide');$('cRec').classList.remove('hide')}
+  const f={pequeno:1,'médio':1.2,grande:1.5}[B.porte]*(B.esp==='gato'?1.1:1);
+  const bl=r5(50*f),bh=r5(80*f),tl=r5(60*f),th=r5(100*f);
+  faixa=cli.corte?[bl+tl,bh+th]:[bl,bh];
+  $('pTitulo').textContent=cli.corte?'Quanto vai custar o banho e a tosa?':'Quanto vai custar o banho?';
+  $('pDica').textContent=`Na região, para porte ${B.porte}: banho de ${brl(bl)} a ${brl(bh)}`+(cli.corte?`, tosa de ${brl(tl)} a ${brl(th)}.`:'.');
+  $('fNome').value='';$('fOk').textContent='';$('fOk').className='tip';$('pMsg').textContent='';
+  preco=r5((faixa[0]+faixa[1])/2);$('pVal').textContent=brl(preco);check();
+  mostrar('vRec');falar(fala,vozTutor());falar('Escreva o nome do pet na ficha.','narr',true);
+}
+const vozTutor=()=>cli.fem?'tutora':'tutor';
+function check(){
+  const ok=norm($('fNome').value)===norm(cli.nome);
+  $('fOk').textContent=ok?'Nome certinho!':($('fNome').value?'Confira as letras: '+cli.nome:'');
+  $('fOk').className=ok?'ok':'tip';$('bCombinar').disabled=!ok;
+}
+$('fNome').addEventListener('input',check);
+$('pMenos').onclick=()=>{preco=Math.max(20,preco-5);$('pVal').textContent=brl(preco);$('pMsg').textContent=''};
+$('pMais').onclick=()=>{preco=Math.min(600,preco+5);$('pVal').textContent=brl(preco);$('pMsg').textContent=''};
+$('bCombinar').onclick=()=>{
+  if(preco>faixa[1]*1.5){const m=`${brl(preco)}? Está caro demais! Pode baixar um pouco?`;$('pMsg').textContent=cli.tutor+': '+m;falar(m,vozTutor());return}
+  iniciarBanho();
+};
+
+// ================= banho =================
+const cB=$('cBanho'),cb=cB.getContext('2d');
+let tool='agua',down=false,px=0,py=0,minutos=0,agua=0,shampoo=0,energia=0,passoAtual='',toastT=0,parts=[],tela='start',estresse=0,sustos=0,pausa=0;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function ligarPonteiro(cv){
+  const pos=e=>{const r=cv.getBoundingClientRect();px=(e.clientX-r.left)*W/r.width;py=(e.clientY-r.top)*H/r.height};
+  cv.addEventListener('pointerdown',e=>{if(pausa>0)return;down=true;pos(e);cv.setPointerCapture(e.pointerId);cv.dispatchEvent(new Event('traco'))});
+  cv.addEventListener('pointermove',pos);
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>cv.addEventListener(n,()=>down=false));
+}
+ligarPonteiro(cB);
+function toast(m,el='toast'){if(performance.now()-toastT<2500)return;toastT=performance.now();$(el).textContent=m;falar(m);setTimeout(()=>{if(performance.now()-toastT>=2400)$(el).textContent=''},2600)}
+function iniciarBanho(){
+  minutos=0;agua=0;shampoo=0;energia=0;passoAtual='';parts=[];estresse=0;sustos=0;pausa=0;
+  for(const c of cells){c.w=0;c.s=0}
+  const gato=cli.raca.esp==='gato';$('mEbox').classList.toggle('hide',!gato);$('mTbox').classList.toggle('hide',gato);
+  fxDirty=true;tela='banho';mostrar('vBanho');
+}
+const R=40;
+function aplicar(dt){
+  const tough=cli.suj.duro;let mudou=false,seco=0,ensab=0,semShampoo=0;
+  for(const c of cells){
+    const d=Math.hypot(c.x-px,c.y-py);if(d>R)continue;const f=1-d/R;mudou=true;
+    if(tool==='agua'){c.w=clamp(c.w+6*dt*f);c.s=clamp(c.s-3.5*dt*f);if(c.d>0&&c.s>0)c.d=clamp(c.d-.6*dt*f*tough)}
+    else if(tool==='shampoo'){if(c.w>.3)c.s=clamp(c.s+5.5*dt*f);else seco++}
+    else if(tool==='escova'){
+      if(c.s>.15){c.d=clamp(c.d-3.2*dt*f*tough);c.s=clamp(c.s+.4*dt*f)}
+      else if(c.d>c.d0*.45){c.d=clamp(c.d-.6*dt*f*tough);semShampoo++}
+      else if(c.d>.05)semShampoo++;
+    }
+    else if(tool==='secador'){if(c.s<.2)c.w=clamp(c.w-4*dt*f);else ensab++}
+  }
+  if(tool==='agua')agua+=2*dt;if(tool==='shampoo')shampoo+=1.5*dt;if(tool==='secador')energia+=dt;
+  if(cli.raca.esp==='gato'&&mudou){if(tool==='agua')estresse+=.42*dt;if(tool==='secador')estresse+=.22*dt}
+  if(seco>3)toast('Molhe o pelo antes! No pelo seco o shampoo não espalha.');
+  if(semShampoo>3)toast('Sem shampoo a sujeira não sai toda.');
+  if(ensab>3)toast('Ainda tem espuma! Enxágue antes de secar.');
+  if(mudou)fxDirty=true;
+  if(parts.length<220){
+    if(tool==='agua')for(let i=0;i<4;i++)parts.push({x:px+rnd(-20,20),y:py-30,vx:rnd(-30,30),vy:rnd(220,320),l:.35,c:'#5fb6ee',r:3});
+    if(tool==='shampoo')parts.push({x:px+rnd(-14,14),y:py+rnd(-14,14),vx:rnd(-20,20),vy:rnd(-60,-20),l:.8,c:'#ffffff',r:rnd(3,7)});
+    if(tool==='escova'&&Math.random()<.5)parts.push({x:px+rnd(-16,16),y:py,vx:rnd(-60,60),vy:rnd(-80,-20),l:.5,c:'#ffffff',r:rnd(2,4)});
+    if(tool==='secador')for(let i=0;i<2;i++)parts.push({x:px+50,y:py+rnd(-18,18),vx:-260,vy:rnd(-20,20),l:.25,c:'rgba(180,220,255,.8)',r:2});
+  }
+}
+function passo(){
+  const d=avg('d'),wetOk=frac('w',.5),gato=cli.raca.esp==='gato';
+  if(d>.04&&avg('s')<.05&&wetOk<.8)return gato?'Molhe o gato aos pouquinhos, sem assustar.':'Molhe todo o pelo com o chuveiro.';
+  if(d>.04&&frac('s',.15)<.5)return 'Agora passe o shampoo no pelo molhado.';
+  if(d>.04)return 'Esfregue com a escova as partes sujas.';
+  if(frac('s',.05)>.03)return 'Enxágue com o chuveiro até sair toda a espuma.';
+  if(frac('w',.15)>.05)return 'Seque o pelo com o secador.';
+  return cli.corte?'Banho pronto! Toque em Terminar banho para ir à tosa.':'Prontinho! Toque em Terminar banho.';
+}
+function medidores(){
+  const set=(id,v)=>{$(id).style.width=Math.round(clamp(v)*100)+'%'};
+  set('mD',avg('d')/.5);set('mW',avg('w'));set('mS',avg('s'));set('mT',minutos/120);set('mE',estresse);
+  $('mTv').textContent=Math.floor(minutos)+' min';
+}
+$('bFim').onclick=()=>{down=false;if(cli.corte)iniciarTosa();else irPagamento()};
+
+// ================= tosa =================
+const cT=$('cTosa'),ct=cT.getContext('2d'),cF=$('cFoto').getContext('2d');
+let ctool='maquina',pilha=[],tPassoAtual='',TV={sc:1,ox:0,oy:0};
+ligarPonteiro(cT);
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ctool=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+cT.addEventListener('traco',()=>{pilha.push(cli.pres.slice());if(pilha.length>40)pilha.shift()});
+function iniciarTosa(){
+  definirAlvo(cli,cli.corte);pilha=[];tPassoAtual='';TV=vista(cli,800,480,24,1.8);
+  $('tCortes').classList.add('hide');$('tResp').textContent='';$('bSugerir').disabled=false;
+  desenharFoto();tela='tosa';mostrar('vTosa');
+  falar('Compare com a foto e corte o pelo com a máquina e a tesoura. Se errar, toque em Desfazer.');
+}
+function desenharFoto(){
+  const C=CORTES[cli.corte];
+  const V=vista(cli,400,260,12);
+  cF.setTransform(1,0,0,1,0,0);cF.fillStyle='#fde2cf';cF.fillRect(0,0,400,260);
+  cF.setTransform(V.sc,0,0,V.sc,V.ox,V.oy);drawTable(cF);drawAnimal(cF,cli,1,{fur:cli.alvo,happy:1});cF.setTransform(1,0,0,1,0,0);
+  $('fotoNome').textContent=(cli.aceitou?'Corte combinado: ':'')+C.nome;
+  $('fotoDesc').textContent=C.desc;
+}
+function cortar(){
+  const r=(ctool==='maquina'?26:18)/TV.sc,keep=nivel(cli,ctool==='maquina'?'c':'m')*cli.raca.s,wx=(px-TV.ox)/TV.sc,wy=(py-TV.oy)/TV.sc;let n=0;
+  cli.fur.forEach((f,i)=>{if(!cli.pres[i]||f.d<=keep)return;if(Math.hypot(f.x-wx,f.y-wy)<=r){cli.pres[i]=0;n++;
+    if(parts.length<200&&Math.random()<.5)parts.push({x:f.x,y:f.y,vx:rnd(-30,30),vy:rnd(40,140),l:.9,c:cli.cor.base,r:rnd(2,3.5)})}});
+}
+$('bDesfazer').onclick=()=>{if(pilha.length){cli.pres=pilha.pop()}else toast('Não tem mais nada para desfazer.','tToast')};
+$('bRecomecar').onclick=()=>{pilha.push(cli.pres.slice());cli.pres=new Uint8Array(cli.fur.map(f=>f.p0));falar('O corte voltou ao começo.')};
+$('bSugerir').onclick=()=>{
+  if(cli.sugeriu)return;const box=$('tCortes');box.innerHTML='';
+  cli.raca.cortes.filter(k=>k!==cli.corte).forEach(k=>{const b=document.createElement('button');b.className='alt';b.textContent=CORTES[k].nome;b.onclick=()=>responderSugestao(k);box.append(b)});
+  box.classList.remove('hide');
+};
+function responderSugestao(k){
+  cli.sugeriu=true;$('tCortes').classList.add('hide');$('bSugerir').disabled=true;
+  let m;
+  if(Math.random()<.7){definirAlvo(cli,k);cli.aceitou=true;desenharFoto();m=`${CORTES[k].nome}? Pode ser, ${cli.fem?'adorei a ideia':'gostei da ideia'}!`}
+  else m=`Obrigad${cli.fem?'a':'o'}, mas prefiro o corte da foto.`;
+  $('tResp').textContent=cli.tutor+': '+m;falar(m,vozTutor());
+}
+$('bFimTosa').onclick=()=>{down=false;irPagamento()};
+
+// ================= laço principal =================
+let last=performance.now(),mTick=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  if(tela==='start')drawStart(t);
+  if(tela==='rec'&&!$('cRec').classList.contains('hide'))drawRec(t);
+  if(tela==='banho'){
+    minutos+=dt;
+    if(pausa>0){pausa-=dt;down=false}
+    else if(down)aplicar(dt);
+    if(!(down&&(tool==='agua'||tool==='secador')))estresse=Math.max(0,estresse-.3*dt);
+    if(estresse>=1){sustos++;pausa=2.2;estresse=.6;down=false;toastT=0;toast('O gato se assustou! Espere ele se acalmar.')}
+    if(fxDirty)renderFx();
+    const happy=clamp(1-avg('d')*6)*clamp(1-avg('s')*4)*clamp(1-avg('w')*1.5);
+    drawRoom(cb);drawAnimal(cb,cli,t,{fur:cli.pres,happy,shake:pausa>0});cb.drawImage(fx,0,0);drawTubFront(cb);
+    stepParts(cb,dt);
+    cursor(cb,R);
+    if((mTick+=dt)>.25){mTick=0;medidores();const p=passo();if(p!==passoAtual){passoAtual=p;$('passo').textContent=p;falar(p)}}
+  }
+  if(tela==='tosa'){
+    minutos+=dt;
+    if(down)cortar();
+    ct.setTransform(1,0,0,1,0,0);drawGroomRoom(ct);
+    ct.setTransform(TV.sc,0,0,TV.sc,TV.ox,TV.oy);drawTable(ct);drawAnimal(ct,cli,t,{fur:cli.pres,happy:.7});stepParts(ct,dt);
+    ct.setTransform(1,0,0,1,0,0);cursor(ct,ctool==='maquina'?26:18);
+    if((mTick+=dt)>.25){mTick=0;const q=igualdade(cli);$('tIgual').textContent=Math.round(q*100)+'%';
+      const p=q>=.85?'Ficou igualzinho à foto! Toque em Terminar tosa.':'Corte o pelo até ficar igual à foto.';
+      if(p!==tPassoAtual){tPassoAtual=p;$('tPasso').textContent=p;if(q>=.85)falar(p)}}
+  }
+  requestAnimationFrame(loop);
+}
+function stepParts(c,dt){parts=parts.filter(p=>(p.l-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}}
+function cursor(c,r){c.strokeStyle='rgba(255,107,87,.9)';c.lineWidth=3;c.setLineDash([6,6]);c.beginPath();c.arc(px,py,r,0,7);c.stroke();c.setLineDash([])}
+
+// ================= pagamento e troco =================
+function irPagamento(){
+  tela='pag';
+  const nota=[50,100,200,500].find(n=>n>preco)||preco,troco=nota-preco;
+  const fala=`${cli.fem?'Obrigada':'Obrigado'}! Ficou em ${brl(preco)}. Vou pagar com uma nota de ${brl(nota)}.`;
+  $('pgFala').textContent=fala;$('pgNota').textContent=brl(nota);
+  $('pgPerg').textContent=`Quanto de troco você devolve? (${brl(nota)} − ${brl(preco)})`;
+  const set=new Set([troco]),cand=[troco+5,troco-5,troco+10,troco-10,troco+20].filter(v=>v>0);
+  while(set.size<3&&cand.length)set.add(cand.splice(Math.floor(Math.random()*cand.length),1)[0]);
+  $('pgOpts').innerHTML='';$('pgMsg').textContent='';
+  [...set].sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('button');b.className='alt';b.textContent=brl(v);
+    b.onclick=()=>{
+      if(v===troco){$('pgMsg').textContent=`Troco certinho! ${cli.fem?'A cliente ficou impressionada.':'O cliente ficou impressionado.'}`;$('pgMsg').style.color='#1f8a4c';falar('Troco certinho!');cli.troco=cli.troco!==false;setTimeout(avaliar,1300)}
+      else{$('pgMsg').textContent=`Hmm, confira de novo: ${brl(nota)} menos ${brl(preco)}.`;$('pgMsg').style.color='var(--coral)';falar('Confira de novo a conta.');cli.troco=false;b.disabled=true}
+    };$('pgOpts').append(b)});
+  mostrar('vPag');falar(fala,vozTutor());falar('Quanto de troco você devolve?','narr',true);
+}
+
+// ================= avaliação =================
+function starsHTML(v){
+  const s='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="currentColor"/></svg>';
+  return `<div style="color:#d9dee3">${s.repeat(5)}</div><div style="color:#f6b81c;width:${v/5*100}%">${s.repeat(5)}</div>`;
+}
+function avaliar(){
+  tela='av';
+  const d=avg('d'),w=frac('w',.2);let nota=5;const why=[],bom=[];
+  if(d>.03){nota-=Math.min(2.5,d*10);why.push('Ainda ficou sujeira no pelo.')}else bom.push('Ficou bem limpinho.');
+  if(frac('s',.08)>.03){nota-=Math.min(1.5,.5+avg('s')*6);why.push('Sobrou espuma de shampoo no pelo.')}
+  if(w>.1){nota-=Math.min(1,w*1.5);why.push('Foi embora com o pelo molhado.')}else if(d<=.03)bom.push('Saiu sequinho e cheiroso.');
+  if(sustos){nota-=Math.min(1,.5*sustos);why.push(`O gato se assustou ${sustos===1?'uma vez':sustos+' vezes'} com a água.`)}
+  else if(cli.raca.esp==='gato')bom.push('O gato ficou calminho no banho.');
+  let q=null;
+  if(cli.corte){q=igualdade(cli);
+    if(q>=.85)bom.push('O corte ficou igualzinho '+(cli.aceitou?'ao combinado':'à foto')+'!');
+    else if(q>=.65){nota-=.5;why.push('O corte ficou um pouco diferente '+(cli.aceitou?'do combinado.':'da foto.'))}
+    else if(q>=.4){nota-=1;why.push('O corte ficou diferente '+(cli.aceitou?'do combinado.':'da foto.'))}
+    else{nota-=2;why.push('O corte ficou bem diferente '+(cli.aceitou?'do combinado.':'da foto.'))}
+    if(cli.aceitou)bom.push('Gostou da sugestão de corte.');
+  }
+  if(minutos>(cli.corte?200:120)){nota-=.5;why.push('O atendimento demorou bastante.')}
+  if(preco>faixa[1]){nota-=preco>faixa[1]*1.25?1:.5;why.push('Achou o preço um pouco alto.')}
+  else if(preco>=faixa[0])bom.push('O preço foi justo.');else bom.push('Adorou o preço baixinho.');
+  nota=Math.max(1,Math.round(nota*2)/2);
+  const custos={shampoo:shampoo*.04,agua:agua*.02,energia:energia*.2,lamina:cli.corte?2:0};
+  const lucro=preco-custos.shampoo-custos.agua-custos.energia-custos.lamina;
+  stats.caixa+=lucro;stats.at++;stats.soma+=nota;save();showStats();
+  $('avTitle').textContent=`${cli.tutor} avaliou`;$('avStars').innerHTML=starsHTML(nota);
+  $('avNota').textContent=nota.toString().replace('.',',')+(nota===1?' estrela':' de 5 estrelas');
+  const ao=cli.macho?'O':'A';
+  const frase=nota>=4.5?`${ao} ${cli.nome} voltou para casa feliz! Recomendo muito.`:nota>=3.5?`Gostei do atendimento. ${why[0]||''}`:nota>=2.5?`Foi mais ou menos. ${why[0]||''}`:`Não gostei. ${why[0]||''}`;
+  $('avTexto').textContent=frase;
+  $('avWhy').innerHTML='';[...bom.map(x=>'+ '+x),...why.map(x=>'− '+x)].forEach(x=>{const li=document.createElement('li');li.textContent=x;$('avWhy').append(li)});
+  const rows=[[cli.corte?'Valor do banho e da tosa':'Valor do banho',brl(preco)],['Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],['Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],['Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)]];
+  if(cli.corte)rows.push(['Desgaste da lâmina','− '+brl(custos.lamina)]);
+  rows.push(['Lucro do atendimento',brl(lucro)]);
+  $('avContas').innerHTML='';rows.forEach(([a,b],i)=>{const r=document.createElement('div');r.className='row';if(i===rows.length-1)r.style.fontSize='20px';const x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;r.append(x,y);$('avContas').append(r)});
+  if(cli.troco===false){const r=document.createElement('p');r.className='tip';r.textContent='Dica: confira sempre o troco antes de devolver.';$('avContas').append(r)}
+  mostrar('vAv');
+  falar(`${cli.tutor} deu ${nota%1?Math.floor(nota)+' e meia':nota} ${nota===1?'estrela':'estrelas'}.`);falar(frase,vozTutor(),true);
+}
+$('bProx').onclick=()=>{novoCliente();renderFx();abrirRecepcao()};
+$('bZerar').onclick=()=>{stats={caixa:0,at:0,soma:0};save();showStats()};
+
+// ================= navegação =================
+function mostrar(id){
+  ['vStart','vRec','vBanho','vTosa','vPag','vAv'].forEach(v=>$(v).classList.toggle('hide',v!==id));
+  if(id==='vRec')tela='rec';window.scrollTo({top:0,behavior:'smooth'});
+}
+$('bAbrir').onclick=()=>abrirRecepcao();
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS};
+const boot=d=>{if(d&&typeof d.caixa==='number')stats=d;showStats();requestAnimationFrame(loop)};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
