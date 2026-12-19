@@ -1,0 +1,64 @@
+{
+  "imagens": [
+    {
+      "arquivo": "assets/caes/vira-lata-caramelo-01.png",
+      "tipo": "cao",
+      "raca": "vira-lata",
+      "cor": "caramelo",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": true,
+      "gerada_em": "2026-12-19T13:24:57-03:00",
+      "prompt": "Retrato de um cachorro vira-lata brasileiro, de porte médio, pelo curto e orelhas caídas, com coleira vermelha e uma medalhinha dourada lisa. Pelagem caramelo, com o corpo #d79a52, focinho e peito creme #f4dab3 e orelhas #a8692f. Enquadramento de cabeça e peito, em leve três quartos, olhando para a câmera, com expressão alegre e simpática; a cabeça e as orelhas aparecem inteiras, com uma pequena margem. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão, sem sombra projetada e sem moldura."
+    },
+    {
+      "arquivo": "assets/caes/vira-lata-preto-01.png",
+      "tipo": "cao",
+      "raca": "vira-lata",
+      "cor": "preto",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": true,
+      "gerada_em": "2026-12-19T13:29:44-03:00",
+      "prompt": "Retrato de um cachorro vira-lata brasileiro, de porte médio, pelo curto e orelhas caídas, com coleira vermelha e uma medalhinha dourada lisa. Pelagem preta, com o corpo #2e2724, focinho e peito #5d504a e orelhas #1c1715. Enquadramento de cabeça e peito, em leve três quartos, olhando para a câmera, com expressão alegre e simpática; a cabeça e as orelhas aparecem inteiras, com uma pequena margem. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão, sem sombra projetada e sem moldura."
+    },
+    {
+      "arquivo": "assets/caes/vira-lata-branco-com-manchas-01.png",
+      "tipo": "cao",
+      "raca": "vira-lata",
+      "cor": "branco-com-manchas",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": true,
+      "gerada_em": "2026-12-19T13:29:55-03:00",
+      "prompt": "Retrato de um cachorro vira-lata brasileiro, de porte médio, pelo curto e orelhas caídas, com coleira vermelha e uma medalhinha dourada lisa. Pelagem branca com manchas marrons, com o corpo #f3eee6, focinho e peito #ffffff, orelhas #7a5638 e manchas #8a6240. Enquadramento de cabeça e peito, em leve três quartos, olhando para a câmera, com expressão alegre e simpática; a cabeça e as orelhas aparecem inteiras, com uma pequena margem. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão, sem sombra projetada e sem moldura."
+    },
+    {
+      "arquivo": "assets/caes/vira-lata-cinza-01.png",
+      "tipo": "cao",
+      "raca": "vira-lata",
+      "cor": "cinza",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": true,
+      "gerada_em": "2026-12-19T13:30:06-03:00",
+      "prompt": "Retrato de um cachorro vira-lata brasileiro, de porte médio, pelo curto e orelhas caídas, com coleira vermelha e uma medalhinha dourada lisa. Pelagem cinza, com o corpo #8f9196, focinho e peito #cfd0d4 e orelhas #5f6166. Enquadramento de cabeça e peito, em leve três quartos, olhando para a câmera, com expressão alegre e simpática; a cabeça e as orelhas aparecem inteiras, com uma pequena margem. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão, sem sombra projetada e sem moldura."
+    },
+    {
+      "arquivo": "assets/caes/vira-lata-marrom-01.png",
+      "tipo": "cao",
+      "raca": "vira-lata",
+      "cor": "marrom",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": true,
+      "gerada_em": "2026-12-19T13:30:17-03:00",
+      "prompt": "Retrato de um cachorro vira-lata brasileiro, de porte médio, pelo curto e orelhas caídas, com coleira vermelha e uma medalhinha dourada lisa. Pelagem marrom, com o corpo #7b4f2c, focinho e peito #b98a5e e orelhas #4f3119. Enquadramento de cabeça e peito, em leve três quartos, olhando para a câmera, com expressão alegre e simpática; a cabeça e as orelhas aparecem inteiras, com uma pequena margem. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão, sem sombra projetada e sem moldura."
+    }
+  ]
+}
