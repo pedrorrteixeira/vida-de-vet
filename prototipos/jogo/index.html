@@ -260,6 +260,7 @@ const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 const brl=v=>'R$ '+v.toFixed(2).replace('.',',').replace(',00','');
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const r5=v=>Math.round(v/5)*5;
+const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ASSETS=location.pathname.includes('/prototipos/')?'../../assets/':'assets/';
 
 // ================= estado salvo =================
@@ -288,19 +289,36 @@ function carregarVozes(){
   vozes.narr=lista.find(v=>v!==vozes.fem&&v!==vozes.masc)||fem[1]||lista[0]||null;
 }
 try{carregarVozes();speechSynthesis.onvoiceschanged=carregarVozes}catch(e){}
-function falar(t,quem='narr',fila=false){
-  if(!narr||!('speechSynthesis' in window))return;
+// ---- falas: áudios gerados (assets/vozes/falas.json) ou, na falta, a voz do aparelho ----
+let FALAS=null,fila=[],tocando=null;
+function falarTTS(t,quem,depois){
+  if(!('speechSynthesis' in window)){setTimeout(depois,0);return}
   try{
-    if(!fila)speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';
     let v=null,pitch=1,rate=.95;
     if(quem==='tutora'){v=vozes.fem;pitch=v?1.1:1.35;rate=1;v=v||vozes.narr}
     else if(quem==='tutor'){v=vozes.masc;pitch=v?.95:.6;v=v||vozes.narr}
     else{v=vozes.narr;rate=.92;if(v&&(v===vozes.fem||v===vozes.masc))pitch=v===vozes.fem?.9:1.15}
-    if(v)u.voice=v;u.pitch=pitch;u.rate=rate;speechSynthesis.speak(u);
-  }catch(e){}
+    if(v)u.voice=v;u.pitch=pitch;u.rate=rate;
+    const marca={pause(){try{speechSynthesis.cancel()}catch(e){}}};tocando=marca;
+    u.onend=u.onerror=()=>{if(tocando===marca){tocando=null;depois()}};
+    speechSynthesis.speak(u);
+  }catch(e){setTimeout(depois,0)}
 }
-$('narr').onclick=()=>{narr=!narr;$('narr').textContent='Narração: '+(narr?'ligada':'desligada');$('narr').setAttribute('aria-pressed',narr);if(!narr)try{speechSynthesis.cancel()}catch(e){}};
+function proxima(){
+  const p=fila.shift();if(!p){tocando=null;return}
+  const [id,txt,papel]=p,f=id&&FALAS&&FALAS[id];
+  if(!f){falarTTS(txt,papel,proxima);return}
+  const a=new Audio(ASSETS+f.arquivo);tocando=a;
+  const falhou=()=>{if(tocando===a){tocando=null;falarTTS(txt,papel,proxima)}};
+  a.onended=()=>{if(tocando===a){tocando=null;proxima()}};a.onerror=falhou;a.play().catch(falhou);
+}
+function pararVoz(){fila=[];const t=tocando;tocando=null;if(t)t.pause();try{speechSynthesis.cancel()}catch(e){}}
+// partes: [[id, texto, papel], ...]. Os ids seguem o catálogo de tools/gerar_vozes.py.
+function dizer(partes,manter=false){if(!narr)return;if(!manter)pararVoz();fila.push(...partes);if(!tocando)proxima()}
+const N=(chave,texto)=>['narrador-'+chave,texto,'narr'];
+const T=(chave,texto)=>[vozTutor()+'-'+chave,texto,vozTutor()];
+$('narr').onclick=()=>{narr=!narr;$('narr').textContent='Narração: '+(narr?'ligada':'desligada');$('narr').setAttribute('aria-pressed',narr);if(!narr)pararVoz()};
 
 // ================= raças, cores e cortes =================
 // Valores e cores inventados para o jogo. pelo: curto | longo | cacheado | volumoso
@@ -352,6 +370,10 @@ const SUJ=[
   {nome:'terra',cor:[150,112,70],duro:1.3,fala:g=>'cavou o jardim inteiro e ficou '+(g?'cheio':'cheia')+' de terra',qtd:1},
   {nome:'poeira',cor:[128,120,104],duro:1.7,fala:g=>'passou a semana na poeira da obra',qtd:.8}
 ];
+// Textos falados (iguais ao catálogo de tools/gerar_vozes.py)
+const MOTIVOS={sujeira:'Ainda ficou sujeira no pelo.',espuma:'Sobrou espuma de shampoo no pelo.',molhado:'Foi embora com o pelo molhado.',susto:'O gato se assustou com a água.','corte-pouco':'O corte ficou um pouco diferente.',corte:'O corte ficou diferente.','corte-muito':'O corte ficou bem diferente.',demora:'O atendimento demorou bastante.',caro:'Achei o preço um pouco alto.'};
+const AVAL={otima:'Voltou para casa feliz! Recomendo muito.',boa:'Gostei do atendimento.',media:'Foi mais ou menos.',ruim:'Não gostei.'};
+const NOTAS={1:'uma estrela',1.5:'uma estrela e meia',2:'duas estrelas',2.5:'duas estrelas e meia',3:'três estrelas',3.5:'três estrelas e meia',4:'quatro estrelas',4.5:'quatro estrelas e meia',5:'cinco estrelas'};
 const NOMES_M=['Thor','Bob','Paçoca','Café','Toddy','Zeus','Fred','Pingo','Simba','Tom','Billy'];
 const NOMES_F=['Mel','Luna','Amora','Nina','Pipoca','Bolinha','Pandora','Mimi','Lua','Belinha','Frida','Jade'];
 const TUTORES=[['Ana',1],['Carlos',0],['Dona Lúcia',1],['Rafael',0],['Márcia',1],['Seu Antônio',0],['Bia',1],['Paulo',0],['Fernanda',1],['Joana',1],['Marcos',0],['Seu Zé',0]];
@@ -459,17 +481,87 @@ function drawFur(c,A,pres){
 }
 function alvoCorte(A,corte){
   const T=CORTES[corte].t,s=A.raca.s;
+  if(A.spr)return new Uint8Array(A.fur.map(f=>NIV[T[f.reg]]));
   return A.fur.map(f=>{const t=nivel(A,T[f.reg]);return t>=99?f.p0:(f.d<=t*s?1:0)});
 }
 function igualdadeBruta(A,pres){
   const T=CORTES[A.corte].t,s=A.raca.s,tol=4*s;let ok=0,n=0;
+  if(A.spr){A.fur.forEach((f,i)=>{if(!f.lay)return;n++;if(visivel(pres[i],f.lay)===visivel(A.alvo[i],f.lay))ok++});return n?ok/n:1}
   A.fur.forEach((f,i)=>{if(!f.p0)return;const t=nivel(A,T[f.reg]);if(t<99&&Math.abs(f.d-t*s)<=tol)return;n++;if(pres[i]===A.alvo[i])ok++});
   return n?ok/n:1;
 }
 // 0% = como chegou; 100% = igual à foto. Cortar demais faz cair.
-function definirAlvo(A,corte){A.corte=corte;A.alvo=alvoCorte(A,corte);A.base=igualdadeBruta(A,A.fur.map(f=>f.p0))}
+function definirAlvo(A,corte){A.corte=corte;A.alvo=alvoCorte(A,corte);A.base=igualdadeBruta(A,presInicial(A))}
 function igualdade(A){const b=A.base,r=igualdadeBruta(A,A.pres);return b>=.999?1:clamp((r-b)/(1-b))}
 
+// ================= sprites gerados (assets/sprites, via manifest.json) =================
+// Se existir sprite da raça e cor, o pet é desenhado com as imagens do Nano Banana; senão, com drawAnimal.
+// Pelo longo: 3 camadas na mesma pose (curto por baixo, médio e comprido por cima, mascarados pela tosa).
+let SPR={};const IMGS={};
+function carregarImg(stem){
+  return IMGS[stem]??=new Promise(ok=>{const a=new Image();a.onload=()=>ok(a);
+    a.onerror=()=>{const b=new Image();b.onload=()=>ok(b);b.onerror=()=>ok(null);b.src=ASSETS+'sprites/'+stem+'.png'};
+    a.src=ASSETS+'sprites/web/'+stem+'.webp'});
+}
+async function carregarRecursos(){
+  try{const r=await fetch(ASSETS+'vozes/falas.json',{cache:'no-cache'});if(r.ok)FALAS=(await r.json()).falas||null}catch(e){}
+  try{const r=await fetch(ASSETS+'manifest.json',{cache:'no-cache'});if(r.ok)for(const im of (await r.json()).imagens||[]){
+    if(im.tipo!=='sprite'||!im.arquivo)continue;
+    ((SPR[im.raca]??={})[slug(im.cor)]??={})[im.nivel]=im.arquivo.split('/').pop().replace(/\.png$/,'')}}catch(e){}
+}
+function caixaAlfa(img){
+  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data;
+  let x0=c.width,y0=c.height,x1=0,y1=0;
+  for(let y=0;y<c.height;y+=2)for(let i=0;i<c.width;i+=2)if(d[(y*c.width+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
+  return {x0,y0,x1,y1};
+}
+async function spritesDe(B,cor){
+  const e=SPR[slug(B.nome)]?.[slug(cor.nome)];if(!e)return null;
+  const niveis=B.pelo==='curto'?['natural']:['comprido','medio','curto'];
+  if(niveis.some(n=>!e[n]))return null;
+  const imgs=await Promise.all(niveis.map(n=>carregarImg(e[n])));if(imgs.some(i=>!i))return null;
+  const S={longo:B.pelo!=='curto'};niveis.forEach((n,i)=>S[n]=imgs[i]);
+  const base=S.longo?S.comprido:S.natural,bb=caixaAlfa(base);
+  const k=(B.esp==='gato'?430:480)*B.s/Math.max(1,bb.x1-bb.x0);
+  Object.assign(S,{k,dx:400-k*(bb.x0+bb.x1)/2,dy:CHAO-k*bb.y1,w:base.naturalWidth*k,h:base.naturalHeight*k});
+  S.box={x0:S.dx+k*bb.x0,x1:S.dx+k*bb.x1,y0:S.dy+k*bb.y0,y1:CHAO};
+  return S;
+}
+const mascaras=[0,1].map(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c});
+const camada=document.createElement('canvas');camada.width=W;camada.height=H;const camc=camada.getContext('2d');
+function mascaraNivel(A,pres,min,i){
+  const c=mascaras[i],x=c.getContext('2d'),q=FG*.8;x.clearRect(0,0,W,H);x.fillStyle='#000';
+  A.fur.forEach((f,j)=>{if(pres[j]>=min)x.fillRect(f.x-q,f.y-q,2*q,2*q)});return c;
+}
+function drawSprite(c,A,t,o={}){
+  const S=A.spr;c.save();if(o.shake)c.translate(rnd(-4,4),rnd(-2,2));
+  const bob=o.mask?0:Math.sin(t*2.2)*1.2,img=(n,x=c)=>x.drawImage(S[n],S.dx,S.dy+bob,S.w,S.h);
+  if(!S.longo){img('natural');c.restore();return}
+  img('curto');if(o.mask){c.restore();return}
+  const pres=o.fur||A.pres;
+  for(const [n,min,i] of [['medio',1,0],['comprido',2,1]]){
+    camc.globalCompositeOperation='source-over';camc.clearRect(0,0,W,H);img(n,camc);
+    camc.globalCompositeOperation='destination-in';camc.drawImage(mascaraNivel(A,pres,min,i),0,0);
+    c.drawImage(camada,0,0);
+  }
+  c.restore();
+}
+const drawPet=(c,A,t,o)=>A.spr?drawSprite(c,A,t,o):drawAnimal(c,A,t,o);
+// células do pelo a partir das 3 camadas: lay 0 = corpo (curto), 1 = médio, 2 = só no comprido
+function prepararPeloSprite(A){
+  A.fur=[];const S=A.spr;if(!S.longo){A.pres=new Uint8Array(0);return}
+  const alfa=n=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(S[n],S.dx,S.dy,S.w,S.h);return x.getImageData(0,0,W,H).data};
+  const ac=alfa('comprido'),am=alfa('medio'),au=alfa('curto'),b=S.box;
+  for(let y=FG/2;y<H;y+=FG)for(let x=FG/2;x<W;x+=FG){
+    const i=((y|0)*W+(x|0))*4;if(ac[i+3]<60&&am[i+3]<60)continue;
+    const lay=au[i+3]>=60?0:am[i+3]>=60?1:2,rx=(x-b.x0)/(b.x1-b.x0),ry=(y-b.y0)/(b.y1-b.y0);
+    A.fur.push({x,y,lay,reg:rx<.32&&ry<.6?'head':ry>.72?'legs':rx>.8&&ry<.62?'tail':'body'});
+  }
+  A.pres=new Uint8Array(A.fur.length).fill(2);
+}
+const NIV={c:0,m:1,l:2},visivel=(nv,lay)=>lay===0||nv>=lay;
+const presInicial=A=>A.spr?new Uint8Array(A.fur.length).fill(2):new Uint8Array(A.fur.map(f=>f.p0));
 // enquadra o pet (todos os portes) dentro de uma área de cw x ch
 function vista(A,cw,ch,pad,max=9){
   const s=A.raca.s,x0=400+(110-400)*s,x1=400+(650-400)*s,y0=CHAO+(-20-CHAO)*s,y1=CHAO+22;
@@ -514,27 +606,28 @@ const sil=document.createElement('canvas');sil.width=W;sil.height=H;const sctx=s
 let sdata=null,cells=[],cli=null;
 function prepararCliente(A){
   A.g=geo(A.raca);
-  sctx.clearRect(0,0,W,H);drawAnimal(sctx,A,0,{mask:true});
+  sctx.clearRect(0,0,W,H);drawPet(sctx,A,0,{mask:true});
   sdata=sctx.getImageData(0,0,W,H).data;
   cells=[];
   for(let y=G8/2;y<TUB;y+=G8)for(let x=G8/2;x<W;x+=G8)
     if(sdata[(y*W+x)*4+3]>200)cells.push({x,y,j:rnd(-2.5,2.5),k:rnd(-2.5,2.5),r:rnd(.8,1.25),d:0,w:0,s:0});
-  prepararPelo(A);
+  if(A.spr)prepararPeloSprite(A);else prepararPelo(A);
   const blobs=Array.from({length:Math.floor(rnd(6,10))},()=>{const c=pick(cells);return{x:c.x,y:c.y,s:rnd(18,34)*Math.max(.75,A.raca.s),a:rnd(.8,1.2)}});
   for(const c of cells){let v=0;for(const b of blobs){const dx=c.x-b.x,dy=c.y-b.y;v+=b.a*Math.exp(-(dx*dx+dy*dy)/(2*b.s*b.s))}
     v*=A.suj.qtd;c.d=v<.18?0:clamp(v);c.d0=c.d}
   fxDirty=true;
 }
-function novoCliente(){
+async function novoCliente(){
   const q=new URLSearchParams(location.search);
   const lista=RACAS.flatMap(r=>Array(r.peso).fill(r));
   const raca=RACAS.find(r=>norm(r.nome).startsWith(norm(q.get('raca')||'~')))||pick(lista);
   const macho=Math.random()<.5,nome=pick(macho?NOMES_M:NOMES_F),[tutor,fem]=pick(TUTORES);
   const cor=pick(raca.cores),suj=pick(SUJ);
   const corte=raca.cortes&&(q.has('raca')||Math.random()<.85)?pick(raca.cortes):null;
-  cli={raca,cor,suj,nome,macho,tutor,fem:!!fem,corte,corteFoto:corte,sugeriu:false,aceitou:false,
+  const A={raca,cor,suj,nome,macho,tutor,fem:!!fem,corte,corteFoto:corte,sugeriu:false,aceitou:false,
        spots:Array.from({length:4},()=>({x:rnd(-.6,.7),y:rnd(-.6,.3),rx:rnd(18,34),ry:rnd(14,24)}))};
-  prepararCliente(cli);
+  A.spr=await spritesDe(raca,cor);
+  prepararCliente(A);cli=A;
 }
 const fx=document.createElement('canvas');fx.width=W;fx.height=H;const fctx=fx.getContext('2d');
 const GW=W/G8,GH=H/G8;
@@ -561,8 +654,7 @@ const frac=(k,lim)=>cells.filter(c=>c[k]>lim).length/cells.length;
 
 // ================= tela inicial =================
 const cS=$('cStart').getContext('2d');
-novoCliente();renderFx();
-function drawStart(t){drawRoom(cS);drawAnimal(cS,cli,t,{fur:cli.pres});cS.drawImage(fx,0,0);drawTubFront(cS)}
+function drawStart(t){drawRoom(cS);drawPet(cS,cli,t,{fur:cli.pres});cS.drawImage(fx,0,0);drawTubFront(cS)}
 
 // ================= recepção =================
 let preco=60,faixa=[50,80];
@@ -572,7 +664,7 @@ function drawRec(t){
   cR.setTransform(1,0,0,1,0,0);cR.clearRect(0,0,520,380);
   cR.setTransform(V.sc,0,0,V.sc,V.ox,V.oy);
   cR.fillStyle='rgba(0,0,0,.12)';cR.beginPath();cR.ellipse(400,CHAO+4,230*cli.raca.s,12,0,0,7);cR.fill();
-  drawAnimal(cR,cli,t,{fur:cli.pres});cR.drawImage(fx,0,0);cR.setTransform(1,0,0,1,0,0);
+  drawPet(cR,cli,t,{fur:cli.pres});cR.drawImage(fx,0,0);cR.setTransform(1,0,0,1,0,0);
 }
 const artigo=()=>cli.macho?'o':'a';
 function especie(){const g=cli.raca.esp==='gato';return g?(cli.macho?'gato':'gata'):(cli.macho?'cachorro':'cachorra')}
@@ -595,7 +687,12 @@ function abrirRecepcao(){
   $('pDica').textContent=`Na região, para porte ${B.porte}: banho de ${brl(bl)} a ${brl(bh)}`+(cli.corte?`, tosa de ${brl(tl)} a ${brl(th)}.`:'.');
   $('fNome').value='';$('fOk').textContent='';$('fOk').className='tip';$('pMsg').textContent='';
   preco=r5((faixa[0]+faixa[1])/2);$('pVal').textContent=brl(preco);check();
-  mostrar('vRec');falar(fala,vozTutor());falar('Escreva o nome do pet na ficha.','narr',true);
+  mostrar('vRec');
+  dizer([T('apresenta-'+slug(cli.nome),`Oi! ${cli.macho?'Este é o':'Esta é a'} ${cli.nome}.`),
+    T(`sujeira-${cli.suj.nome}-${cli.macho?'m':'f'}`,`${pron} ${cli.suj.fala(cli.macho)}.`),
+    cli.corte?T('pedido-tosa-'+cli.corte,`Quero banho e tosa. Trouxe a foto do corte: ${CORTES[cli.corte].nome.toLowerCase()}.`):T('pedido-banho','Quero um banho completo, por favor!'),
+    ...(B.esp==='gato'?[T('aviso-gato','Cuidado, que gato não gosta muito de água!')]:[]),
+    N('ficha','Escreva o nome do pet na ficha.')]);
 }
 const vozTutor=()=>cli.fem?'tutora':'tutor';
 function check(){
@@ -607,7 +704,7 @@ $('fNome').addEventListener('input',check);
 $('pMenos').onclick=()=>{preco=Math.max(20,preco-5);$('pVal').textContent=brl(preco);$('pMsg').textContent=''};
 $('pMais').onclick=()=>{preco=Math.min(600,preco+5);$('pVal').textContent=brl(preco);$('pMsg').textContent=''};
 $('bCombinar').onclick=()=>{
-  if(preco>faixa[1]*1.5){const m=`${brl(preco)}? Está caro demais! Pode baixar um pouco?`;$('pMsg').textContent=cli.tutor+': '+m;falar(m,vozTutor());return}
+  if(preco>faixa[1]*1.5){const m=`${brl(preco)}? Está caro demais! Pode baixar um pouco?`;$('pMsg').textContent=cli.tutor+': '+m;dizer([T('caro','Está caro demais! Pode baixar um pouco?')]);return}
   iniciarBanho();
 };
 
@@ -622,7 +719,7 @@ function ligarPonteiro(cv){
   ['pointerup','pointercancel','pointerleave'].forEach(n=>cv.addEventListener(n,()=>down=false));
 }
 ligarPonteiro(cB);
-function toast(m,el='toast'){if(performance.now()-toastT<2500)return;toastT=performance.now();$(el).textContent=m;falar(m);setTimeout(()=>{if(performance.now()-toastT>=2400)$(el).textContent=''},2600)}
+function toast(id,m,el='toast'){if(performance.now()-toastT<2500)return;toastT=performance.now();$(el).textContent=m;dizer([N(id,m)]);setTimeout(()=>{if(performance.now()-toastT>=2400)$(el).textContent=''},2600)}
 function iniciarBanho(){
   minutos=0;agua=0;shampoo=0;energia=0;passoAtual='';parts=[];estresse=0;sustos=0;pausa=0;
   for(const c of cells){c.w=0;c.s=0}
@@ -645,9 +742,9 @@ function aplicar(dt){
   }
   if(tool==='agua')agua+=2*dt;if(tool==='shampoo')shampoo+=1.5*dt;if(tool==='secador')energia+=dt;
   if(cli.raca.esp==='gato'&&mudou){if(tool==='agua')estresse+=.42*dt;if(tool==='secador')estresse+=.22*dt}
-  if(seco>3)toast('Molhe o pelo antes! No pelo seco o shampoo não espalha.');
-  if(semShampoo>3)toast('Sem shampoo a sujeira não sai toda.');
-  if(ensab>3)toast('Ainda tem espuma! Enxágue antes de secar.');
+  if(seco>3)toast('aviso-seco','Molhe o pelo antes! No pelo seco o shampoo não espalha.');
+  if(semShampoo>3)toast('aviso-sem-shampoo','Sem shampoo a sujeira não sai toda.');
+  if(ensab>3)toast('aviso-espuma','Ainda tem espuma! Enxágue antes de secar.');
   if(mudou)fxDirty=true;
   if(parts.length<220){
     if(tool==='agua')for(let i=0;i<4;i++)parts.push({x:px+rnd(-20,20),y:py-30,vx:rnd(-30,30),vy:rnd(220,320),l:.35,c:'#5fb6ee',r:3});
@@ -658,12 +755,12 @@ function aplicar(dt){
 }
 function passo(){
   const d=avg('d'),wetOk=frac('w',.5),gato=cli.raca.esp==='gato';
-  if(d>.04&&avg('s')<.05&&wetOk<.8)return gato?'Molhe o gato aos pouquinhos, sem assustar.':'Molhe todo o pelo com o chuveiro.';
-  if(d>.04&&frac('s',.15)<.5)return 'Agora passe o shampoo no pelo molhado.';
-  if(d>.04)return 'Esfregue com a escova as partes sujas.';
-  if(frac('s',.05)>.03)return 'Enxágue com o chuveiro até sair toda a espuma.';
-  if(frac('w',.15)>.05)return 'Seque o pelo com o secador.';
-  return cli.corte?'Banho pronto! Toque em Terminar banho para ir à tosa.':'Prontinho! Toque em Terminar banho.';
+  if(d>.04&&avg('s')<.05&&wetOk<.8)return gato?['passo-molhar-gato','Molhe o gato aos pouquinhos, sem assustar.']:['passo-molhar','Molhe todo o pelo com o chuveiro.'];
+  if(d>.04&&frac('s',.15)<.5)return ['passo-shampoo','Agora passe o shampoo no pelo molhado.'];
+  if(d>.04)return ['passo-escova','Esfregue com a escova as partes sujas.'];
+  if(frac('s',.05)>.03)return ['passo-enxaguar','Enxágue com o chuveiro até sair toda a espuma.'];
+  if(frac('w',.15)>.05)return ['passo-secar','Seque o pelo com o secador.'];
+  return cli.corte?['passo-pronto-tosa','Banho pronto! Toque em Terminar banho para ir à tosa.']:['passo-pronto','Prontinho! Toque em Terminar banho.'];
 }
 function medidores(){
   const set=(id,v)=>{$(id).style.width=Math.round(clamp(v)*100)+'%'};
@@ -682,23 +779,30 @@ function iniciarTosa(){
   definirAlvo(cli,cli.corte);pilha=[];tPassoAtual='';TV=vista(cli,800,480,24,1.8);
   $('tCortes').classList.add('hide');$('tResp').textContent='';$('bSugerir').disabled=false;
   desenharFoto();tela='tosa';mostrar('vTosa');
-  falar('Compare com a foto e corte o pelo com a máquina e a tesoura. Se errar, toque em Desfazer.');
+  dizer([N('tosa-inicio','Compare com a foto e corte o pelo com a máquina e a tesoura. Se errar, toque em Desfazer.')]);
 }
 function desenharFoto(){
   const C=CORTES[cli.corte];
   const V=vista(cli,400,260,12);
   cF.setTransform(1,0,0,1,0,0);cF.fillStyle='#fde2cf';cF.fillRect(0,0,400,260);
-  cF.setTransform(V.sc,0,0,V.sc,V.ox,V.oy);drawTable(cF);drawAnimal(cF,cli,1,{fur:cli.alvo,happy:1});cF.setTransform(1,0,0,1,0,0);
+  cF.setTransform(V.sc,0,0,V.sc,V.ox,V.oy);drawTable(cF);drawPet(cF,cli,1,{fur:cli.alvo,happy:1});cF.setTransform(1,0,0,1,0,0);
   $('fotoNome').textContent=(cli.aceitou?'Corte combinado: ':'')+C.nome;
   $('fotoDesc').textContent=C.desc;
 }
 function cortar(){
+  if(cli.spr){
+    const r=(ctool==='maquina'?26:18)/TV.sc,wx=(px-TV.ox)/TV.sc,wy=(py-TV.oy)/TV.sc,lim=ctool==='maquina'?0:1;
+    cli.fur.forEach((f,i)=>{if(cli.pres[i]<=lim||Math.hypot(f.x-wx,f.y-wy)>r)return;
+      const antes=visivel(cli.pres[i],f.lay);cli.pres[i]=lim;
+      if(antes&&!visivel(lim,f.lay)&&parts.length<200&&Math.random()<.5)parts.push({x:f.x,y:f.y,vx:rnd(-30,30),vy:rnd(40,140),l:.9,c:cli.cor.base,r:rnd(2,3.5)})});
+    return;
+  }
   const r=(ctool==='maquina'?26:18)/TV.sc,keep=nivel(cli,ctool==='maquina'?'c':'m')*cli.raca.s,wx=(px-TV.ox)/TV.sc,wy=(py-TV.oy)/TV.sc;let n=0;
   cli.fur.forEach((f,i)=>{if(!cli.pres[i]||f.d<=keep)return;if(Math.hypot(f.x-wx,f.y-wy)<=r){cli.pres[i]=0;n++;
     if(parts.length<200&&Math.random()<.5)parts.push({x:f.x,y:f.y,vx:rnd(-30,30),vy:rnd(40,140),l:.9,c:cli.cor.base,r:rnd(2,3.5)})}});
 }
-$('bDesfazer').onclick=()=>{if(pilha.length){cli.pres=pilha.pop()}else toast('Não tem mais nada para desfazer.','tToast')};
-$('bRecomecar').onclick=()=>{pilha.push(cli.pres.slice());cli.pres=new Uint8Array(cli.fur.map(f=>f.p0));falar('O corte voltou ao começo.')};
+$('bDesfazer').onclick=()=>{if(pilha.length){cli.pres=pilha.pop()}else toast('tosa-nada-desfazer','Não tem mais nada para desfazer.','tToast')};
+$('bRecomecar').onclick=()=>{pilha.push(cli.pres.slice());cli.pres=presInicial(cli);dizer([N('tosa-recomecou','O corte voltou ao começo.')])};
 $('bSugerir').onclick=()=>{
   if(cli.sugeriu)return;const box=$('tCortes');box.innerHTML='';
   cli.raca.cortes.filter(k=>k!==cli.corte).forEach(k=>{const b=document.createElement('button');b.className='alt';b.textContent=CORTES[k].nome;b.onclick=()=>responderSugestao(k);box.append(b)});
@@ -706,10 +810,10 @@ $('bSugerir').onclick=()=>{
 };
 function responderSugestao(k){
   cli.sugeriu=true;$('tCortes').classList.add('hide');$('bSugerir').disabled=true;
-  let m;
-  if(Math.random()<.7){definirAlvo(cli,k);cli.aceitou=true;desenharFoto();m=`${CORTES[k].nome}? Pode ser, ${cli.fem?'adorei a ideia':'gostei da ideia'}!`}
-  else m=`Obrigad${cli.fem?'a':'o'}, mas prefiro o corte da foto.`;
-  $('tResp').textContent=cli.tutor+': '+m;falar(m,vozTutor());
+  let m,voz;
+  if(Math.random()<.7){definirAlvo(cli,k);cli.aceitou=true;desenharFoto();voz=`Pode ser, ${cli.fem?'adorei a ideia':'gostei da ideia'}!`;m=`${CORTES[k].nome}? ${voz}`;voz=T('sugestao-sim',voz)}
+  else{m=`Obrigad${cli.fem?'a':'o'}, mas prefiro o corte da foto.`;voz=T('sugestao-nao',m)}
+  $('tResp').textContent=cli.tutor+': '+m;dizer([voz]);
 }
 $('bFimTosa').onclick=()=>{down=false;irPagamento()};
 
@@ -717,6 +821,7 @@ $('bFimTosa').onclick=()=>{down=false;irPagamento()};
 let last=performance.now(),mTick=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  if(!cli){requestAnimationFrame(loop);return}
   if(tela==='start')drawStart(t);
   if(tela==='rec'&&!$('cRec').classList.contains('hide'))drawRec(t);
   if(tela==='banho'){
@@ -724,23 +829,23 @@ function loop(now){
     if(pausa>0){pausa-=dt;down=false}
     else if(down)aplicar(dt);
     if(!(down&&(tool==='agua'||tool==='secador')))estresse=Math.max(0,estresse-.3*dt);
-    if(estresse>=1){sustos++;pausa=2.2;estresse=.6;down=false;toastT=0;toast('O gato se assustou! Espere ele se acalmar.')}
+    if(estresse>=1){sustos++;pausa=2.2;estresse=.6;down=false;toastT=0;toast('aviso-susto','O gato se assustou! Espere ele se acalmar.')}
     if(fxDirty)renderFx();
     const happy=clamp(1-avg('d')*6)*clamp(1-avg('s')*4)*clamp(1-avg('w')*1.5);
-    drawRoom(cb);drawAnimal(cb,cli,t,{fur:cli.pres,happy,shake:pausa>0});cb.drawImage(fx,0,0);drawTubFront(cb);
+    drawRoom(cb);drawPet(cb,cli,t,{fur:cli.pres,happy,shake:pausa>0});cb.drawImage(fx,0,0);drawTubFront(cb);
     stepParts(cb,dt);
     cursor(cb,R);
-    if((mTick+=dt)>.25){mTick=0;medidores();const p=passo();if(p!==passoAtual){passoAtual=p;$('passo').textContent=p;falar(p)}}
+    if((mTick+=dt)>.25){mTick=0;medidores();const p=passo();if(p[0]!==passoAtual){passoAtual=p[0];$('passo').textContent=p[1];dizer([N(p[0],p[1])])}}
   }
   if(tela==='tosa'){
     minutos+=dt;
     if(down)cortar();
     ct.setTransform(1,0,0,1,0,0);drawGroomRoom(ct);
-    ct.setTransform(TV.sc,0,0,TV.sc,TV.ox,TV.oy);drawTable(ct);drawAnimal(ct,cli,t,{fur:cli.pres,happy:.7});stepParts(ct,dt);
+    ct.setTransform(TV.sc,0,0,TV.sc,TV.ox,TV.oy);drawTable(ct);drawPet(ct,cli,t,{fur:cli.pres,happy:.7});stepParts(ct,dt);
     ct.setTransform(1,0,0,1,0,0);cursor(ct,ctool==='maquina'?26:18);
     if((mTick+=dt)>.25){mTick=0;const q=igualdade(cli);$('tIgual').textContent=Math.round(q*100)+'%';
       const p=q>=.85?'Ficou igualzinho à foto! Toque em Terminar tosa.':'Corte o pelo até ficar igual à foto.';
-      if(p!==tPassoAtual){tPassoAtual=p;$('tPasso').textContent=p;if(q>=.85)falar(p)}}
+      if(p!==tPassoAtual){tPassoAtual=p;$('tPasso').textContent=p;if(q>=.85)dizer([N('tosa-pronto',p)])}}
   }
   requestAnimationFrame(loop);
 }
@@ -759,10 +864,10 @@ function irPagamento(){
   $('pgOpts').innerHTML='';$('pgMsg').textContent='';
   [...set].sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('button');b.className='alt';b.textContent=brl(v);
     b.onclick=()=>{
-      if(v===troco){$('pgMsg').textContent=`Troco certinho! ${cli.fem?'A cliente ficou impressionada.':'O cliente ficou impressionado.'}`;$('pgMsg').style.color='#1f8a4c';falar('Troco certinho!');cli.troco=cli.troco!==false;setTimeout(avaliar,1300)}
-      else{$('pgMsg').textContent=`Hmm, confira de novo: ${brl(nota)} menos ${brl(preco)}.`;$('pgMsg').style.color='var(--coral)';falar('Confira de novo a conta.');cli.troco=false;b.disabled=true}
+      if(v===troco){$('pgMsg').textContent=`Troco certinho! ${cli.fem?'A cliente ficou impressionada.':'O cliente ficou impressionado.'}`;$('pgMsg').style.color='#1f8a4c';dizer([N('troco-certo','Troco certinho!')]);cli.troco=cli.troco!==false;setTimeout(avaliar,1300)}
+      else{$('pgMsg').textContent=`Hmm, confira de novo: ${brl(nota)} menos ${brl(preco)}.`;$('pgMsg').style.color='var(--coral)';dizer([N('troco-errado','Confira de novo a conta.')]);cli.troco=false;b.disabled=true}
     };$('pgOpts').append(b)});
-  mostrar('vPag');falar(fala,vozTutor());falar('Quanto de troco você devolve?','narr',true);
+  mostrar('vPag');dizer([T('pagar',`${cli.fem?'Obrigada':'Obrigado'}! Vou pagar com esta nota.`),N('troco-pergunta','Quanto de troco você devolve?')]);
 }
 
 // ================= avaliação =================
@@ -772,22 +877,22 @@ function starsHTML(v){
 }
 function avaliar(){
   tela='av';
-  const d=avg('d'),w=frac('w',.2);let nota=5;const why=[],bom=[];
-  if(d>.03){nota-=Math.min(2.5,d*10);why.push('Ainda ficou sujeira no pelo.')}else bom.push('Ficou bem limpinho.');
-  if(frac('s',.08)>.03){nota-=Math.min(1.5,.5+avg('s')*6);why.push('Sobrou espuma de shampoo no pelo.')}
-  if(w>.1){nota-=Math.min(1,w*1.5);why.push('Foi embora com o pelo molhado.')}else if(d<=.03)bom.push('Saiu sequinho e cheiroso.');
-  if(sustos){nota-=Math.min(1,.5*sustos);why.push(`O gato se assustou ${sustos===1?'uma vez':sustos+' vezes'} com a água.`)}
+  const d=avg('d'),w=frac('w',.2);let nota=5;const why=[],bom=[],mk=[];const ruim=(k,t)=>{why.push(t);mk.push(k)};
+  if(d>.03){nota-=Math.min(2.5,d*10);ruim('sujeira','Ainda ficou sujeira no pelo.')}else bom.push('Ficou bem limpinho.');
+  if(frac('s',.08)>.03){nota-=Math.min(1.5,.5+avg('s')*6);ruim('espuma','Sobrou espuma de shampoo no pelo.')}
+  if(w>.1){nota-=Math.min(1,w*1.5);ruim('molhado','Foi embora com o pelo molhado.')}else if(d<=.03)bom.push('Saiu sequinho e cheiroso.');
+  if(sustos){nota-=Math.min(1,.5*sustos);ruim('susto',`O gato se assustou ${sustos===1?'uma vez':sustos+' vezes'} com a água.`)}
   else if(cli.raca.esp==='gato')bom.push('O gato ficou calminho no banho.');
   let q=null;
   if(cli.corte){q=igualdade(cli);
     if(q>=.85)bom.push('O corte ficou igualzinho '+(cli.aceitou?'ao combinado':'à foto')+'!');
-    else if(q>=.65){nota-=.5;why.push('O corte ficou um pouco diferente '+(cli.aceitou?'do combinado.':'da foto.'))}
-    else if(q>=.4){nota-=1;why.push('O corte ficou diferente '+(cli.aceitou?'do combinado.':'da foto.'))}
-    else{nota-=2;why.push('O corte ficou bem diferente '+(cli.aceitou?'do combinado.':'da foto.'))}
+    else if(q>=.65){nota-=.5;ruim('corte-pouco','O corte ficou um pouco diferente '+(cli.aceitou?'do combinado.':'da foto.'))}
+    else if(q>=.4){nota-=1;ruim('corte','O corte ficou diferente '+(cli.aceitou?'do combinado.':'da foto.'))}
+    else{nota-=2;ruim('corte-muito','O corte ficou bem diferente '+(cli.aceitou?'do combinado.':'da foto.'))}
     if(cli.aceitou)bom.push('Gostou da sugestão de corte.');
   }
-  if(minutos>(cli.corte?200:120)){nota-=.5;why.push('O atendimento demorou bastante.')}
-  if(preco>faixa[1]){nota-=preco>faixa[1]*1.25?1:.5;why.push('Achou o preço um pouco alto.')}
+  if(minutos>(cli.corte?200:120)){nota-=.5;ruim('demora','O atendimento demorou bastante.')}
+  if(preco>faixa[1]){nota-=preco>faixa[1]*1.25?1:.5;ruim('caro','Achou o preço um pouco alto.')}
   else if(preco>=faixa[0])bom.push('O preço foi justo.');else bom.push('Adorou o preço baixinho.');
   nota=Math.max(1,Math.round(nota*2)/2);
   const custos={shampoo:shampoo*.04,agua:agua*.02,energia:energia*.2,lamina:cli.corte?2:0};
@@ -796,7 +901,8 @@ function avaliar(){
   $('avTitle').textContent=`${cli.tutor} avaliou`;$('avStars').innerHTML=starsHTML(nota);
   $('avNota').textContent=nota.toString().replace('.',',')+(nota===1?' estrela':' de 5 estrelas');
   const ao=cli.macho?'O':'A';
-  const frase=nota>=4.5?`${ao} ${cli.nome} voltou para casa feliz! Recomendo muito.`:nota>=3.5?`Gostei do atendimento. ${why[0]||''}`:nota>=2.5?`Foi mais ou menos. ${why[0]||''}`:`Não gostei. ${why[0]||''}`;
+  const nivelAv=nota>=4.5?'otima':nota>=3.5?'boa':nota>=2.5?'media':'ruim',mot=mk[0]&&nivelAv!=='otima'?MOTIVOS[mk[0]]:'';
+  const frase=nivelAv==='otima'?`${ao} ${cli.nome} voltou para casa feliz! Recomendo muito.`:`${AVAL[nivelAv]} ${mot}`.trim();
   $('avTexto').textContent=frase;
   $('avWhy').innerHTML='';[...bom.map(x=>'+ '+x),...why.map(x=>'− '+x)].forEach(x=>{const li=document.createElement('li');li.textContent=x;$('avWhy').append(li)});
   const rows=[[cli.corte?'Valor do banho e da tosa':'Valor do banho',brl(preco)],['Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],['Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],['Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)]];
@@ -805,9 +911,9 @@ function avaliar(){
   $('avContas').innerHTML='';rows.forEach(([a,b],i)=>{const r=document.createElement('div');r.className='row';if(i===rows.length-1)r.style.fontSize='20px';const x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;r.append(x,y);$('avContas').append(r)});
   if(cli.troco===false){const r=document.createElement('p');r.className='tip';r.textContent='Dica: confira sempre o troco antes de devolver.';$('avContas').append(r)}
   mostrar('vAv');
-  falar(`${cli.tutor} deu ${nota%1?Math.floor(nota)+' e meia':nota} ${nota===1?'estrela':'estrelas'}.`);falar(frase,vozTutor(),true);
+  dizer([N('nota-'+String(nota).replace('.','-'),`A nota foi ${NOTAS[nota]}.`),T('aval-'+nivelAv,AVAL[nivelAv]),...(mot?[T('motivo-'+mk[0],mot)]:[])]);
 }
-$('bProx').onclick=()=>{novoCliente();renderFx();abrirRecepcao()};
+$('bProx').onclick=async()=>{$('bProx').disabled=true;await novoCliente();renderFx();$('bProx').disabled=false;abrirRecepcao()};
 $('bZerar').onclick=()=>{stats={caixa:0,at:0,soma:0};save();showStats()};
 
 // ================= navegação =================
@@ -816,8 +922,11 @@ function mostrar(id){
   if(id==='vRec')tela='rec';window.scrollTo({top:0,behavior:'smooth'});
 }
 $('bAbrir').onclick=()=>abrirRecepcao();
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS};
-const boot=d=>{if(d&&typeof d.caixa==='number')stats=d;showStats();requestAnimationFrame(loop)};
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},drawAnimal,nivel};
+const boot=async d=>{
+  if(d&&typeof d.caixa==='number')stats=d;showStats();$('bAbrir').disabled=true;requestAnimationFrame(loop);
+  await carregarRecursos();await novoCliente();renderFx();$('bAbrir').disabled=false;
+};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
 }
 </script>
