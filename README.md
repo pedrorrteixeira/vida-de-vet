@@ -1,0 +1,42 @@
+# Vida de Vet
+
+Jogo 2D de clínica veterinária, online, jogado no navegador (PC, celular e tablet, sem instalar nada), para crianças a partir de 6 anos.
+
+O jogador abre e administra a própria clínica: escolhe o imóvel, tira as licenças, atende os clientes, dá banho, tosa e cuida dos animais, e faz o negócio crescer.
+
+> **Vida de Vet** é o nome provisório. Antes de usar como marca, consultar o INPI (classe de jogos e software) e a disponibilidade do domínio.
+
+## Plano
+
+O plano completo, com as decisões e as entregas, está em [`docs/plano.md`](docs/plano.md).
+
+## Estrutura
+
+```
+vida-de-vet/
+├── docs/          ← plano, decisões, design do jogo
+├── prototipos/    ← protótipos rápidos no navegador (Entregas 1 a 3)
+│   └── entrega-1/ ← um atendimento completo: banho, pagamento e estrelas
+├── client/        ← (futuro) jogo em Phaser + TypeScript
+├── server/        ← (futuro) lógica do servidor no Nakama
+└── infra/         ← (futuro) Docker, deploy
+```
+
+## Como testar os protótipos
+
+Cada protótipo é um arquivo `index.html` que roda sozinho. Basta abrir no navegador:
+
+```bash
+# no WSL, a partir da pasta do repositório
+cd prototipos/entrega-1
+python3 -m http.server 8000
+# depois abrir http://localhost:8000 no navegador do Windows
+```
+
+## Tecnologia (fase de produção)
+
+| Parte | Ferramenta |
+| --- | --- |
+| Jogo 2D no navegador | Phaser (TypeScript) |
+| Contas, jogo salvo, multiplayer | Nakama + banco de dados |
+| Desenvolvimento | VS Code + WSL + Git |
