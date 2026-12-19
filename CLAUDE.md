@@ -31,11 +31,14 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 ## Como testar
 
+Rode o servidor na **raiz** do repositório, para que os protótipos alcancem a pasta `assets/`:
+
 ```bash
-cd prototipos/entrega-1
 python3 -m http.server 8000
-# abrir http://localhost:8000 no navegador
+# abrir http://localhost:8000/prototipos/entrega-1/ no navegador
 ```
+
+Dentro do protótipo, as imagens ficam em `../../assets/...`.
 
 ## Git
 

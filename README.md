@@ -24,13 +24,12 @@ vida-de-vet/
 
 ## Como testar os protótipos
 
-Cada protótipo é um arquivo `index.html` que roda sozinho. Basta abrir no navegador:
+Rode o servidor na **raiz** do repositório, para que os protótipos alcancem as imagens em `assets/`:
 
 ```bash
-# no WSL, a partir da pasta do repositório
-cd prototipos/entrega-1
+# no WSL, na pasta do repositório (não dentro de prototipos/)
 python3 -m http.server 8000
-# depois abrir http://localhost:8000 no navegador do Windows
+# depois abrir http://localhost:8000/prototipos/entrega-1/ no navegador do Windows
 ```
 
 ## Chaves e variáveis de ambiente
