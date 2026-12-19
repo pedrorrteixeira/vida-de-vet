@@ -34,7 +34,7 @@ API_REVISAO = "2026-05-20"
 # Os outros modelos Nano Banana só devolvem imagem com fundo opaco (dez/2026).
 MODELOS_COM_TRANSPARENCIA = {"gemini-nano-banana-3"}
 
-# Mesmas cores da lista CORES em prototipos/entrega-1/index.html.
+# Mesmas cores do vira-lata (lista VL) em prototipos/jogo/index.html.
 CORES = {
     "caramelo": "caramelo, com o corpo #d79a52, focinho e peito creme #f4dab3 e orelhas #a8692f",
     "preto": "preta, com o corpo #2e2724, focinho e peito #5d504a e orelhas #1c1715",
