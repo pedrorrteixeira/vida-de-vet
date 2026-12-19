@@ -7,7 +7,14 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 ## Estado atual
 
 - `prototipos/entrega-1/index.html`: protótipo jogável, um arquivo só (HTML + CSS + JS puro, canvas 2D). Recepção, ficha, preço, banho em etapas (chuveiro, shampoo, escova, secador), troco, avaliação de 1 a 5 estrelas, três vozes (narrador, tutora, tutor) via speechSynthesis.
-- Próxima entrega: Entrega 2 (tosa com desfazer e variedade de animais).
+- `prototipos/entrega-2/index.html`: tudo da Entrega 1 mais:
+  - 10 raças de cães e 2 de gatos, desenhadas por parâmetros (lista `RACAS`: porte, pelo, orelha, focinho, rabo, cores).
+  - Retratos do Nano Banana na recepção para o vira-lata (`assets/caes/web/*.webp`; `RETRATOS` diz quais espelhar).
+  - Gatos: medidor de estresse no banho; água ou secador demais assustam e tiram estrela.
+  - Tosa para pelo longo, cacheado ou volumoso: foto do corte (`CORTES`), máquina (curto) e tesoura (médio, proporcional ao pelo da raça), Desfazer, Recomeçar, "Sugerir outro corte" (o tutor aceita 70% das vezes). "Igual à foto" vai de 0% (como chegou) a 100%.
+  - Preço com faixa por porte e serviço.
+  - `?raca=Poodle` força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
+- Próxima entrega: Entrega 3 (um dia de trabalho: fila de clientes, custos, jornada de 8 horas, salvar e continuar).
 - Produção futura: Phaser (TypeScript) no cliente + Nakama no servidor (Docker no WSL).
 
 ## Regras do projeto

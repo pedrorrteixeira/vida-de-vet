@@ -16,7 +16,10 @@ O plano completo, com as decisões e as entregas, está em [`docs/plano.md`](doc
 vida-de-vet/
 ├── docs/          ← plano, decisões, design do jogo
 ├── prototipos/    ← protótipos rápidos no navegador (Entregas 1 a 3)
-│   └── entrega-1/ ← um atendimento completo: banho, pagamento e estrelas
+│   ├── entrega-1/ ← um atendimento completo: banho, pagamento e estrelas
+│   └── entrega-2/ ← raças de cães, gatos e tosa com desfazer
+├── assets/        ← imagens do jogo (originais em PNG, versões leves em web/)
+├── tools/         ← scripts: gerar imagens (Nano Banana) e otimizar para o jogo
 ├── client/        ← (futuro) jogo em Phaser + TypeScript
 ├── server/        ← (futuro) lógica do servidor no Nakama
 └── infra/         ← (futuro) Docker, deploy
