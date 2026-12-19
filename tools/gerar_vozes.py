@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Gera as falas do jogo com vozes naturais (TTS do Gemini), para tocar no lugar da voz robótica do aparelho.
+
+Uso, a partir da raiz do repositório:
+    python3 tools/gerar_vozes.py --listar                          # mostra todas as falas, sem gastar
+    python3 tools/gerar_vozes.py --testar-vozes Sulafat,Aoede,Leda --papel narrador
+                                                                   # 1 amostra por voz, para escolher
+    python3 tools/gerar_vozes.py --amostra                         # 1 fala de cada papel, com as vozes do .env
+    python3 tools/gerar_vozes.py --todas                           # gera as falas que ainda faltam
+    python3 tools/gerar_vozes.py --todas --refazer                 # regera tudo (ex.: depois de trocar a voz)
+    python3 tools/gerar_vozes.py --papel tutora                    # só as falas de um papel
+
+Papéis: narrador, tutora (cliente mulher) e tutor (cliente homem). A voz de cada um vem do .env
+(VOZ_NARRADOR, VOZ_TUTORA, VOZ_TUTOR) e o modelo de TTS_MODEL.
+
+Saída: assets/vozes/<papel>/<id>.wav, mais um .mp3 leve se o ffmpeg estiver instalado
+(sudo apt install ffmpeg). O índice assets/vozes/falas.json diz ao jogo quais falas existem;
+o que faltar, o jogo fala com a voz do aparelho. Cada fala gerada é cobrada na conta do Google.
+
+O catálogo abaixo precisa acompanhar os textos do protótipo (prototipos/entrega-2/index.html).
+"""
+import argparse
+import base64
+import io
+import shutil
+import subprocess
+import sys
+import wave
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # acha o comum.py
+from comum import RAIZ, Erro, achar_bloco, agora, chamar_api, exigir, ler_env, salvar_json, slug
+
+PASTA = RAIZ / "assets" / "vozes"
+INDICE = PASTA / "falas.json"
+
+PADRAO = {
+    "TTS_MODEL": "gemini-3.8-flash-tts",
+    "VOZ_NARRADOR": "Sulafat",
+    "VOZ_TUTORA": "Leda",
+    "VOZ_TUTOR": "Achird",
+}
+ESTILO = {
+    "narrador": "voz calorosa, alegre e acolhedora, falando devagar e com clareza para uma criança de 6 anos",
+    "tutora": "cliente simpática e animada conversando com o atendente do pet shop, tom natural e descontraído",
+    "tutor": "cliente simpático e animado conversando com o atendente do pet shop, tom natural e descontraído",
+}
+
+# ---------- textos (mesmos dados do protótipo) ----------
+NOMES_M = ["Thor", "Bob", "Paçoca", "Café", "Toddy", "Zeus", "Fred", "Pingo", "Simba", "Tom", "Billy"]
+NOMES_F = ["Mel", "Luna", "Amora", "Nina", "Pipoca", "Bolinha", "Pandora", "Mimi", "Lua", "Belinha", "Frida", "Jade"]
+SUJEIRA = {
+    "lama": ("Ele rolou na lama do parque e ficou imundo.", "Ela rolou na lama do parque e ficou imunda."),
+    "terra": ("Ele cavou o jardim inteiro e ficou cheio de terra.", "Ela cavou o jardim inteiro e ficou cheia de terra."),
+    "poeira": ("Ele passou a semana na poeira da obra.", "Ela passou a semana na poeira da obra."),
+}
+CORTES = {"bebe": "tosa bebê", "leao": "tosa leão", "pontas": "aparar as pontas", "higienica": "tosa higiênica"}
+MOTIVOS = {
+    "sujeira": "Ainda ficou sujeira no pelo.",
+    "espuma": "Sobrou espuma de shampoo no pelo.",
+    "molhado": "Foi embora com o pelo molhado.",
+    "susto": "O gato se assustou com a água.",
+    "corte-pouco": "O corte ficou um pouco diferente.",
+    "corte": "O corte ficou diferente.",
+    "corte-muito": "O corte ficou bem diferente.",
+    "demora": "O atendimento demorou bastante.",
+    "caro": "Achei o preço um pouco alto.",
+}
+NARRADOR = {
+    "ficha": "Escreva o nome do pet na ficha.",
+    "passo-molhar": "Molhe todo o pelo com o chuveiro.",
+    "passo-molhar-gato": "Molhe o gato aos pouquinhos, sem assustar.",
+    "passo-shampoo": "Agora passe o shampoo no pelo molhado.",
+    "passo-escova": "Esfregue com a escova as partes sujas.",
+    "passo-enxaguar": "Enxágue com o chuveiro até sair toda a espuma.",
+    "passo-secar": "Seque o pelo com o secador.",
+    "passo-pronto": "Prontinho! Toque em Terminar banho.",
+    "passo-pronto-tosa": "Banho pronto! Toque em Terminar banho para ir à tosa.",
+    "aviso-seco": "Molhe o pelo antes! No pelo seco o shampoo não espalha.",
+    "aviso-sem-shampoo": "Sem shampoo a sujeira não sai toda.",
+    "aviso-espuma": "Ainda tem espuma! Enxágue antes de secar.",
+    "aviso-susto": "O gato se assustou! Espere ele se acalmar.",
+    "tosa-inicio": "Compare com a foto e corte o pelo com a máquina e a tesoura. Se errar, toque em Desfazer.",
+    "tosa-pronto": "Ficou igualzinho à foto! Toque em Terminar tosa.",
+    "tosa-nada-desfazer": "Não tem mais nada para desfazer.",
+    "tosa-recomecou": "O corte voltou ao começo.",
+    "troco-pergunta": "Quanto de troco você devolve?",
+    "troco-certo": "Troco certinho!",
+    "troco-errado": "Confira de novo a conta.",
+}
+NOTAS = {"1": "uma estrela", "1.5": "uma estrela e meia", "2": "duas estrelas", "2.5": "duas estrelas e meia",
+         "3": "três estrelas", "3.5": "três estrelas e meia", "4": "quatro estrelas",
+         "4.5": "quatro estrelas e meia", "5": "cinco estrelas"}
+
+
+def catalogo():
+    falas = [{"id": f"narrador-{k}", "papel": "narrador", "texto": v} for k, v in NARRADOR.items()]
+    falas += [{"id": f"narrador-nota-{k.replace('.', '-')}", "papel": "narrador", "texto": f"A nota foi {v}."}
+              for k, v in NOTAS.items()]
+    for papel, fem in (("tutora", True), ("tutor", False)):
+        def f(chave, texto):
+            falas.append({"id": f"{papel}-{chave}", "papel": papel, "texto": texto})
+        for n in NOMES_M:
+            f(f"apresenta-{slug(n)}", f"Oi! Este é o {n}.")
+        for n in NOMES_F:
+            f(f"apresenta-{slug(n)}", f"Oi! Esta é a {n}.")
+        for k, (m, fe) in SUJEIRA.items():
+            f(f"sujeira-{k}-m", m)
+            f(f"sujeira-{k}-f", fe)
+        f("pedido-banho", "Quero um banho completo, por favor!")
+        for k, nome in CORTES.items():
+            f(f"pedido-tosa-{k}", f"Quero banho e tosa. Trouxe a foto do corte: {nome}.")
+        f("aviso-gato", "Cuidado, que gato não gosta muito de água!")
+        f("caro", "Está caro demais! Pode baixar um pouco?")
+        f("pagar", f"{'Obrigada' if fem else 'Obrigado'}! Vou pagar com esta nota.")
+        f("sugestao-sim", f"Pode ser, {'adorei a ideia' if fem else 'gostei da ideia'}!")
+        f("sugestao-nao", f"{'Obrigada' if fem else 'Obrigado'}, mas prefiro o corte da foto.")
+        f("aval-otima", "Voltou para casa feliz! Recomendo muito.")
+        f("aval-boa", "Gostei do atendimento.")
+        f("aval-media", "Foi mais ou menos.")
+        f("aval-ruim", "Não gostei.")
+        for k, v in MOTIVOS.items():
+            f(f"motivo-{k}", v)
+    return falas
+
+
+# ---------- áudio ----------
+def pedir_audio(chave, modelo, voz, texto, estilo):
+    corpo = {
+        "model": modelo,
+        "input": [{"type": "user_input", "content": [{
+            "type": "text", "text": texto,
+            "annotations": [{"type": "speech_metadata", "style": estilo}],
+        }]}],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": [{"voice": voz}]},
+    }
+    bloco = achar_bloco(chamar_api(chave, corpo), "audio")
+    dados = base64.b64decode(bloco["data"])
+    if dados[:4] == b"RIFF":
+        return dados
+    # Sem cabeçalho: PCM 16 bits, mono, 24 kHz (formato padrão da API). Embrulha em WAV.
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(int(bloco.get("sample_rate") or 24000))
+        w.writeframes(dados)
+    return buf.getvalue()
+
+
+def para_mp3(wav):
+    if not shutil.which("ffmpeg"):
+        return None
+    mp3 = wav.with_suffix(".mp3")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-ac", "1", "-b:a", "48k", str(mp3)],
+                   check=True)
+    return mp3
+
+
+def atualizar_indice(env, falas):
+    indice = {"modelo": env["TTS_MODEL"], "gerado_em": agora(),
+              "vozes": {p: env[f"VOZ_{p.upper()}"] for p in ("narrador", "tutora", "tutor")}, "falas": {}}
+    for fala in falas:
+        base = PASTA / fala["papel"] / fala["id"]
+        arquivo = next((base.with_suffix(ext) for ext in (".mp3", ".wav") if base.with_suffix(ext).exists()), None)
+        if arquivo:
+            indice["falas"][fala["id"]] = {"texto": fala["texto"],
+                                           "arquivo": arquivo.relative_to(RAIZ / "assets").as_posix()}
+    salvar_json(INDICE, indice)
+    return len(indice["falas"])
+
+
+def main():
+    p = argparse.ArgumentParser(description="Gera as falas do jogo com o TTS do Gemini.")
+    p.add_argument("--listar", action="store_true", help="mostra as falas e quais já existem, sem gastar")
+    p.add_argument("--amostra", action="store_true", help="gera 1 fala de cada papel em assets/vozes/amostras/")
+    p.add_argument("--testar-vozes", metavar="V1,V2", help="1 amostra por voz, para escolher (use com --papel)")
+    p.add_argument("--todas", action="store_true", help="gera as falas que faltam")
+    p.add_argument("--papel", choices=["narrador", "tutora", "tutor"], help="limita a um papel")
+    p.add_argument("--refazer", action="store_true", help="regera mesmo as que já existem")
+    args = p.parse_args()
+
+    env = {**PADRAO, **{k: v for k, v in ler_env(obrigatorio=False).items() if v}}
+    falas = [f for f in catalogo() if not args.papel or f["papel"] == args.papel]
+
+    if args.listar or not (args.amostra or args.testar_vozes or args.todas or args.papel):
+        feitas = sum((PASTA / f["papel"] / f["id"]).with_suffix(".wav").exists() for f in falas)
+        for f in falas:
+            marca = "ok" if (PASTA / f["papel"] / f["id"]).with_suffix(".wav").exists() else "  "
+            print(f"[{marca}] {f['papel']:8} {f['id']:34} {f['texto']}")
+        print(f"\n{len(falas)} falas, {feitas} já geradas. Vozes: narrador={env['VOZ_NARRADOR']}, "
+              f"tutora={env['VOZ_TUTORA']}, tutor={env['VOZ_TUTOR']}; modelo {env['TTS_MODEL']}.")
+        if not shutil.which("ffmpeg"):
+            print("Aviso: ffmpeg não encontrado. As falas ficarão só em WAV (mais pesado). "
+                  "Instale com: sudo apt install ffmpeg")
+        return
+
+    chave = exigir(env, "GEMINI_API_KEY")
+    modelo = env["TTS_MODEL"]
+
+    if args.testar_vozes:
+        papel = args.papel or "narrador"
+        exemplo = {"narrador": NARRADOR["tosa-inicio"], "tutora": "Oi! Esta é a Luna. Ela rolou na lama do parque "
+                   "e ficou imunda. Quero banho e tosa!", "tutor": "Oi! Este é o Thor. Ele rolou na lama do parque "
+                   "e ficou imundo. Quero banho e tosa!"}[papel]
+        for voz in [v.strip() for v in args.testar_vozes.split(",") if v.strip()]:
+            destino = PASTA / "amostras" / f"{papel}-{slug(voz)}.wav"
+            print(f"Gerando amostra de {papel} com a voz {voz}...", flush=True)
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            destino.write_bytes(pedir_audio(chave, modelo, voz, exemplo, ESTILO[papel]))
+            print(f"  salva em {destino.relative_to(RAIZ)}")
+        print("Ouça as amostras e escolha. Depois coloque a voz no .env (VOZ_NARRADOR, VOZ_TUTORA ou VOZ_TUTOR).")
+        return
+
+    if args.amostra:
+        ids = {"narrador-tosa-inicio", "tutora-apresenta-luna", "tutor-apresenta-thor"}
+        lote, pasta = [f for f in falas if f["id"] in ids], PASTA / "amostras"
+    else:
+        lote, pasta = falas, None
+
+    feitas = 0
+    for f in lote:
+        destino = (pasta / f"{f['id']}.wav") if pasta else (PASTA / f["papel"] / f"{f['id']}.wav")
+        if destino.exists() and not args.refazer and not pasta:
+            if not destino.with_suffix(".mp3").exists():
+                para_mp3(destino)  # ffmpeg instalado depois: cria o MP3 sem gastar
+            continue
+        voz = env[f"VOZ_{f['papel'].upper()}"]
+        print(f"[{f['papel']}/{voz}] {f['texto']}", flush=True)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_bytes(pedir_audio(chave, modelo, voz, f["texto"], ESTILO[f["papel"]]))
+        if not pasta:
+            para_mp3(destino)
+        feitas += 1
+    if pasta:
+        print(f"Amostras em {pasta.relative_to(RAIZ)}. Ouça antes de gerar todas.")
+        return
+    total = atualizar_indice(env, catalogo())
+    print(f"{feitas} falas geradas agora. O índice assets/vozes/falas.json tem {total} falas.")
+    if not shutil.which("ffmpeg"):
+        print("Aviso: sem ffmpeg, ficaram só os WAV. Instale (sudo apt install ffmpeg) e rode de novo "
+              "com --todas para criar os MP3 leves.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Erro as e:
+        sys.exit(f"Erro: {e}")
