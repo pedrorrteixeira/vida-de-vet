@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Gera os pets de corpo inteiro (sprites) com o Nano Banana, para o banho e a tosa.
+
+Uso, a partir da raiz do repositório:
+    python3 tools/gerar_sprites.py --listar                                   # o que existe e o que falta
+    python3 tools/gerar_sprites.py --raca vira-lata --cor caramelo            # 1 pet
+    python3 tools/gerar_sprites.py --raca shih-tzu --cor "branco e dourado"   # pelo comprido (base)
+    python3 tools/gerar_sprites.py --raca shih-tzu --cor "branco e dourado" --variacoes
+                                                                              # pelo médio e curto, da base
+    python3 tools/gerar_sprites.py --todas                                    # todas as bases que faltam
+    python3 tools/gerar_sprites.py --todas --variacoes                        # e as variações que faltam
+    python3 tools/gerar_sprites.py --raca poodle --cor branco --simular       # só mostra o prompt
+
+Como funciona:
+- Raças de pelo curto: uma imagem por cor (nível "natural").
+- Raças de pelo longo, cacheado ou volumoso: a base tem o pelo "comprido". As variações "medio" e
+  "curto" são feitas a partir da base (imagem de referência), na mesma pose e posição. Na tosa, o jogo
+  mostra a versão curta por baixo e a comprida por cima, e apaga a comprida onde a criança corta.
+- Vira-lata: usa o retrato aprovado em assets/caes/ como referência, para ser o mesmo cachorro.
+
+Saída: assets/sprites/<raca>-<cor>-<nivel>-NN.png (nunca sobrescreve) e registro em assets/manifest.json.
+Lê GEMINI_API_KEY, NANO_BANANA_MODEL e IMAGE_STYLE do .env. Cada imagem é cobrada na conta do Google.
+"""
+import argparse
+import base64
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # acha o comum.py
+from comum import (RAIZ, Erro, achar_bloco, agora, chamar_api, exigir, imagem_b64, ler_env, ler_manifesto,
+                   png_tem_alfa, salvar_json, slug, MANIFESTO)
+
+PASTA = RAIZ / "assets" / "sprites"
+MODELOS_COM_TRANSPARENCIA = {"gemini-nano-banana-3"}
+
+# Mesmas raças e cores da lista RACAS em prototipos/entrega-2/index.html.
+RACAS = {
+    "vira-lata": ("cao", "curto", "um cachorro vira-lata brasileiro de porte médio, pelo curto e orelhas caídas", {
+        "caramelo": "caramelo, com focinho e peito creme", "preto": "preta, com focinho e peito um pouco mais claros",
+        "branco com manchas": "branca com manchas marrons", "cinza": "cinza, com focinho e peito cinza-claro",
+        "marrom": "marrom-escura, com focinho e peito marrom-claro"}),
+    "shih-tzu": ("cao", "longo", "um cachorro Shih Tzu pequeno, de focinho curto e orelhas longas", {
+        "branco e dourado": "branca e dourada", "preto e branco": "branca com manchas pretas"}),
+    "poodle": ("cao", "cacheado", "um cachorro Poodle pequeno, de pelo cacheado e orelhas longas", {
+        "branco": "branca", "preto": "preta", "damasco": "cor de damasco (bege-alaranjado)"}),
+    "yorkshire": ("cao", "longo", "um cachorro Yorkshire Terrier bem pequeno, de orelhas em pé e pelo liso", {
+        "azul e dourado": "cinza-azulada no corpo e dourada na cabeça e nas patas"}),
+    "spitz-alemao": ("cao", "volumoso", "um cachorro Spitz Alemão (lulu da Pomerânia) pequeno, de orelhas em pé, "
+                     "rabo enrolado sobre as costas e pelo muito volumoso", {
+        "laranja": "laranja", "creme": "creme", "branco": "branca"}),
+    "golden-retriever": ("cao", "longo", "um cachorro Golden Retriever grande, de orelhas caídas", {
+        "dourado": "dourada"}),
+    "labrador": ("cao", "curto", "um cachorro Labrador grande, de pelo curto e orelhas caídas", {
+        "amarelo": "amarela clara", "chocolate": "marrom-chocolate", "preto": "preta"}),
+    "pinscher": ("cao", "curto", "um cachorro Pinscher miniatura, de orelhas em pé e patas finas", {
+        "preto e fogo": "preta com marcas cor de fogo no focinho, no peito e nas patas"}),
+    "dachshund-salsicha": ("cao", "curto", "um cachorro Dachshund (salsicha), de corpo comprido, patas curtas e "
+                           "orelhas longas", {
+        "avermelhado": "marrom-avermelhada", "preto e fogo": "preta com marcas cor de fogo"}),
+    "pug": ("cao", "curto", "um cachorro Pug, de focinho achatado, rabo enrolado e orelhas pequenas", {
+        "bege": "bege com o focinho e as orelhas pretos", "preto": "preta"}),
+    "gato-vira-lata": ("gato", "curto", "um gato sem raça definida, de pelo curto", {
+        "laranja": "laranja rajada", "cinza": "cinza", "preto": "preta", "branco": "branca"}),
+    "gato-persa": ("gato", "longo", "um gato Persa, de rosto achatado e orelhas pequenas", {
+        "branco": "branca", "creme": "creme", "cinza": "cinza"}),
+}
+NIVEIS = {
+    "medio": "aparado pela metade do comprimento, por igual no corpo todo, ainda fofinho",
+    "curto": "tosado bem curto no corpo todo, como se tivesse passado a máquina; a cabeça, as orelhas, as patas "
+             "e o rabo também ficam com pelo curto",
+}
+FUNDO = "Fundo totalmente transparente: só o animal, sem cenário, sem chão, sem sombra projetada e sem moldura."
+
+
+def niveis_de(pelo):
+    return ["natural"] if pelo == "curto" else ["comprido", "medio", "curto"]
+
+
+def nome_base(raca, cor, nivel):
+    return f"{raca}-{slug(cor)}-{nivel}"
+
+
+def existentes(raca, cor, nivel):
+    base = nome_base(raca, cor, nivel)
+    return sorted((p for p in PASTA.glob(f"{base}-*.png") if re.fullmatch(rf"{base}-\d+\.png", p.name)),
+                  key=lambda p: int(p.stem.rsplit("-", 1)[1]))
+
+
+def proximo(raca, cor, nivel):
+    feitos = existentes(raca, cor, nivel)
+    n = int(feitos[-1].stem.rsplit("-", 1)[1]) + 1 if feitos else 1
+    return PASTA / f"{nome_base(raca, cor, nivel)}-{n:02d}.png"
+
+
+def prompt_base(raca, cor, estilo):
+    esp, pelo, animal, cores = RACAS[raca]
+    coleira = "azul" if esp == "gato" else "vermelha"
+    pelo_txt = "" if pelo == "curto" else " Pelo comprido, cheio e solto, ainda sem tosa."
+    return (f"Ilustração de corpo inteiro de {animal}. Pelagem {cores[cor]}. Vista de lado (perfil), em pé sobre "
+            f"as quatro patas, virado para a esquerda, com a cabeça levemente voltada para quem olha e expressão "
+            f"alegre e simpática. Coleira {coleira} com uma medalhinha dourada lisa. O corpo inteiro aparece, das "
+            f"orelhas à ponta do rabo, com uma pequena margem, e as patas tocam a parte de baixo da imagem."
+            f"{pelo_txt} Estilo: {estilo}. {FUNDO}")
+
+
+def prompt_variacao(nivel, estilo):
+    return (f"A imagem anexada é a referência. Desenhe exatamente o mesmo animal, na mesma pose, no mesmo tamanho e "
+            f"na mesma posição dentro da imagem, com a mesma coleira e as mesmas cores. Mude apenas o pelo: "
+            f"{NIVEIS[nivel]}. Estilo: {estilo}. {FUNDO}")
+
+
+def gerar(chave, modelo, tamanho, prompt, referencia):
+    entrada = ([imagem_b64(referencia)] if referencia else []) + [{"type": "text", "text": prompt}]
+    corpo = {"model": modelo, "input": entrada,
+             "response_format": {"type": "image", "mime_type": "image/png", "background": "transparent",
+                                 "aspect_ratio": "4:3", "image_size": tamanho}}
+    dados = base64.b64decode(achar_bloco(chamar_api(chave, corpo), "image")["data"])
+    if not png_tem_alfa(dados):
+        raise Erro("A imagem veio sem transparência. Parei aqui para não gastar com as outras.")
+    return dados
+
+
+def tarefas(args):
+    """Lista de (raca, cor, nivel) a gerar, na ordem: bases antes das variações."""
+    if args.todas:
+        pares = [(r, c) for r, d in RACAS.items() for c in d[3]]
+    else:
+        if args.raca not in RACAS:
+            raise Erro(f"Raça desconhecida: {args.raca}. Opções: {', '.join(RACAS)}")
+        cores = RACAS[args.raca][3]
+        if args.cor not in cores:
+            raise Erro(f"Cor desconhecida para {args.raca}: {args.cor}. Opções: {', '.join(cores)}")
+        pares = [(args.raca, args.cor)]
+    lista = []
+    for raca, cor in pares:
+        niveis = niveis_de(RACAS[raca][1])
+        base = niveis[0]
+        if not args.variacoes:
+            if args.todas and existentes(raca, cor, base):
+                continue
+            lista.append((raca, cor, base))
+        else:
+            if not existentes(raca, cor, base) and not args.todas:
+                raise Erro(f"Gere a base de {raca} {cor} antes das variações.")
+            if args.todas and not existentes(raca, cor, base):
+                lista.append((raca, cor, base))
+            for nivel in niveis[1:]:
+                if args.todas and existentes(raca, cor, nivel):
+                    continue
+                lista.append((raca, cor, nivel))
+    return lista
+
+
+def referencia_para(raca, cor, nivel):
+    if nivel in NIVEIS:
+        return existentes(raca, cor, "comprido")[-1]
+    if raca == "vira-lata":
+        retrato = RAIZ / "assets" / "caes" / f"vira-lata-{slug(cor)}-01.png"
+        return retrato if retrato.exists() else None
+    return None
+
+
+def main():
+    p = argparse.ArgumentParser(description="Gera os pets de corpo inteiro com o Nano Banana.")
+    p.add_argument("--raca", help="raça: " + ", ".join(RACAS))
+    p.add_argument("--cor", help="cor da raça (entre aspas se tiver espaço)")
+    p.add_argument("--variacoes", action="store_true", help="gera pelo médio e curto a partir da base")
+    p.add_argument("--todas", action="store_true", help="todas as raças e cores que faltam")
+    p.add_argument("--listar", action="store_true", help="mostra o que existe e o que falta, sem gastar")
+    p.add_argument("--simular", action="store_true", help="mostra os prompts sem chamar a API")
+    p.add_argument("--modelo", help="usa este modelo em vez do NANO_BANANA_MODEL do .env")
+    p.add_argument("--tamanho", default="1K", choices=["1K", "2K", "4K"], help="padrão: 1K")
+    args = p.parse_args()
+
+    if args.listar or not (args.todas or args.raca):
+        falta = 0
+        for raca, (esp, pelo, _, cores) in RACAS.items():
+            for cor in cores:
+                estado = []
+                for nivel in niveis_de(pelo):
+                    ok = bool(existentes(raca, cor, nivel))
+                    falta += not ok
+                    estado.append(f"{nivel}:{'ok' if ok else '--'}")
+                print(f"{raca:20} {cor:20} {'  '.join(estado)}")
+        print(f"\nFaltam {falta} imagens.")
+        return
+    if not args.todas and not args.cor:
+        p.error("informe --cor junto com --raca (ou use --todas)")
+
+    env = ler_env()
+    estilo = exigir(env, "IMAGE_STYLE").rstrip(". ")
+    modelo = args.modelo or exigir(env, "NANO_BANANA_MODEL")
+    lista = tarefas(args)
+    if not lista:
+        print("Nada a gerar: tudo já existe. Use --listar para conferir.")
+        return
+
+    if args.simular:
+        for raca, cor, nivel in lista:
+            ref = None if nivel == niveis_de(RACAS[raca][1])[0] else "(base comprido)"
+            ref = ref or (referencia_para(raca, cor, nivel) and "assets/caes/ (retrato)")
+            prompt = prompt_variacao(nivel, estilo) if nivel in NIVEIS else prompt_base(raca, cor, estilo)
+            print(f"[{raca} / {cor} / {nivel}] {modelo}, {args.tamanho}, referência: {ref or 'nenhuma'}\n{prompt}\n")
+        print(f"{len(lista)} imagens seriam geradas.")
+        return
+
+    if modelo not in MODELOS_COM_TRANSPARENCIA:
+        raise Erro(f"O modelo {modelo} não gera fundo transparente. Use --modelo "
+                   f"{min(MODELOS_COM_TRANSPARENCIA)} ou troque NANO_BANANA_MODEL no .env.")
+    chave = exigir(env, "GEMINI_API_KEY")
+    manifesto = ler_manifesto()
+    PASTA.mkdir(parents=True, exist_ok=True)
+    print(f"Vou gerar {len(lista)} imagens.")
+    for raca, cor, nivel in lista:
+        ref = referencia_para(raca, cor, nivel)
+        prompt = prompt_variacao(nivel, estilo) if nivel in NIVEIS else prompt_base(raca, cor, estilo)
+        if raca == "vira-lata" and ref and nivel == "natural":
+            prompt = ("A imagem anexada mostra o cachorro do jogo. Desenhe o MESMO cachorro (mesma cor, manchas, "
+                      "orelhas, coleira e jeito), agora de corpo inteiro. " + prompt)
+        print(f"Gerando {raca} / {cor} / {nivel}...", flush=True)
+        dados = gerar(chave, modelo, args.tamanho, prompt, ref)
+        arquivo = proximo(raca, cor, nivel)
+        arquivo.write_bytes(dados)
+        manifesto["imagens"].append({
+            "arquivo": arquivo.relative_to(RAIZ).as_posix(), "tipo": "sprite", "raca": raca, "cor": cor,
+            "nivel": nivel, "referencia": ref.relative_to(RAIZ).as_posix() if ref else None,
+            "modelo": modelo, "tamanho": args.tamanho, "proporcao": "4:3", "transparente": True,
+            "gerada_em": agora(), "prompt": prompt,
+        })
+        salvar_json(MANIFESTO, manifesto)
+        print(f"  salva em {arquivo.relative_to(RAIZ)}")
+    print("Pronto. Depois rode: python3 tools/otimizar_retratos.py")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Erro as e:
+        sys.exit(f"Erro: {e}")
