@@ -66,6 +66,7 @@ MOTIVOS = {
     "corte-muito": "O corte ficou bem diferente.",
     "demora": "O atendimento demorou bastante.",
     "caro": "Achei o preço um pouco alto.",
+    "espera": "Esperei muito na sala de espera.",
 }
 NARRADOR = {
     "ficha": "Escreva o nome do pet na ficha.",
@@ -90,6 +91,17 @@ NARRADOR = {
     "troco-pergunta": "Quanto de troco você devolve?",
     "troco-certo": "Troco certinho!",
     "troco-errado": "Confira de novo a conta.",
+    "dia-comeca": "Bom dia! A clínica está aberta.",
+    "escolha-cliente": "Quem você vai atender agora?",
+    "chegou": "Chegou mais um cliente!",
+    "sala-vazia": "A sala de espera está vazia.",
+    "foi-embora": "Um cliente cansou de esperar e foi embora.",
+    "hora-fechar": "O dia de trabalho acabou! Quer fechar ou fazer hora extra?",
+    "muito-tarde": "Já está muito tarde! Hora de fechar a clínica.",
+    "so-fechar": "Por hoje é só! Vamos fechar a clínica.",
+    "fim-dia": "Fim do dia! Veja quanto a clínica ganhou.",
+    "fim-dia-prejuizo": "Hoje a clínica gastou mais do que ganhou. Amanhã vai ser melhor!",
+    "pausa": "Jogo em pausa.",
 }
 NOTAS = {"1": "uma estrela", "1.5": "uma estrela e meia", "2": "duas estrelas", "2.5": "duas estrelas e meia",
          "3": "três estrelas", "3.5": "três estrelas e meia", "4": "quatro estrelas",
@@ -114,8 +126,12 @@ def catalogo():
         for k, nome in CORTES.items():
             f(f"pedido-tosa-{k}", f"Quero banho e tosa. Trouxe a foto do corte: {nome}.")
         f("aviso-gato", "Cuidado, que gato não gosta muito de água!")
+        f("voltei", "Voltei, como a gente combinou!")
         f("caro", "Está caro demais! Pode baixar um pouco?")
+        f("caro-ainda", "Ainda está caro para mim. Pode baixar mais?")
+        f("desistiu", "Vou procurar outro lugar. Até mais!")
         f("pagar", f"{'Obrigada' if fem else 'Obrigado'}! Vou pagar com esta nota.")
+        f("pagar-notas", f"{'Obrigada' if fem else 'Obrigado'}! Vou pagar com estas notas.")
         f("sugestao-sim", f"Pode ser, {'adorei a ideia' if fem else 'gostei da ideia'}!")
         f("sugestao-nao", f"{'Obrigada' if fem else 'Obrigado'}, mas prefiro o corte da foto.")
         f("aval-otima", "Voltou para casa feliz! Recomendo muito.")

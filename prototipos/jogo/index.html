@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vida de Vet: Entrega 2</title>
+<title>Vida de Vet: Entrega 3</title>
 <meta name="claude:search" content="Protótipo jogável de um jogo infantil de pet shop e clínica veterinária. Chegam cães de várias raças e gatos; o jogador escreve o nome do pet na ficha, combina o preço, dá banho e faz a tosa comparando com a foto do corte que o tutor trouxe, com botão de desfazer. Depois calcula o troco e recebe de 1 a 5 estrelas. Parecido com jogos de banho e tosa e de cuidar de animais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -32,14 +32,18 @@ header h1{font-size:34px;flex:1 1 auto}
 header h1 small{font:700 14px Nunito,sans-serif;opacity:.8;display:block}
 .stat{background:rgba(255,255,255,.14);border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px}
 .stat b{display:block;font-size:20px}
-#narr{background:#fff;color:var(--teal);min-height:44px;font-size:15px}
+#narr,#bPausa{background:#fff;color:var(--teal);min-height:44px;font-size:15px}
+@media(max-width:600px){header .in{gap:8px}header h1{font-size:26px;flex:1 1 100%}header h1 small{display:none}
+  .stat{flex:1 1 auto;padding:4px 8px;font-size:13px}.stat b{font-size:17px}header button{flex:1 1 auto}}
 </style>
 <header><div class="in">
-  <h1>Vida de Vet <small>Entrega 2: raças, gatos e tosa</small></h1>
+  <h1>Vida de Vet <small>Entrega 3: um dia de trabalho</small></h1>
+  <div class="stat">Hora<b id="sHora">8:00</b></div>
+  <div class="stat">Na fila<b id="sFila">0</b></div>
   <div class="stat">Caixa<b id="sCaixa">R$ 0</b></div>
-  <div class="stat">Atendimentos<b id="sAt">0</b></div>
-  <div class="stat">Média<b id="sMed">–</b></div>
+  <div class="stat">Estrelas<b id="sMed">–</b></div>
   <button id="narr" aria-pressed="true">Narração: ligada</button>
+  <button id="bPausa" disabled>Pausa</button>
 </div></header>
 
 <style>
@@ -56,10 +60,53 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <section id="vStart" class="stage">
   <canvas id="cStart" width="800" height="480" aria-label="Um pet sujinho esperando na banheira"></canvas>
   <div class="bar">
-    <div class="hint">Agora chegam cães de várias raças e gatos. E alguns tutores querem tosa!</div>
+    <div class="hint" id="sHint">Atenda a fila, cuide bem dos pets e feche o caixa no fim do dia!</div>
     <button class="hot" id="bAbrir">Abrir a clínica</button>
+    <button class="alt hide" id="bNovo">Começar tudo de novo</button>
+  </div>
+  <div class="bar hide" id="sConfirma" style="padding-top:0">
+    <div class="warn" style="flex:1 1 260px">Vai apagar o jogo salvo: os dias, o caixa e as estrelas. Quer mesmo?</div>
+    <button class="alt" id="bNovoNao">Não, voltar</button>
+    <button class="hot" id="bNovoSim">Sim, apagar</button>
   </div>
   <p class="sample">Clientes, pets e preços são inventados para o jogo.</p>
+</section>
+
+<!-- SALA DE ESPERA -->
+<style>
+.dia{display:flex;gap:14px;align-items:center;padding:16px}
+.dia svg{width:84px;height:84px;flex:none}
+.dia .txt{flex:1}
+.dia h2{font-size:30px}
+.trilho{height:12px;border-radius:8px;background:var(--teal2);overflow:hidden;margin-top:8px}
+.trilho i{display:block;height:100%;width:0;border-radius:8px;background:var(--teal)}
+.filas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:0 16px 16px}
+.card{border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card .pic{background:var(--sand);height:150px;display:grid;place-items:end center;overflow:hidden}
+.card .pic canvas{width:auto;height:150px}
+.card .pic img{height:146px;width:auto;display:block}
+.card .pic img.flip{transform:scaleX(-1)}
+.card .corpo{padding:12px 14px;display:grid;gap:6px;flex:1;align-content:start}
+.card h3{font-size:24px}
+.card .serv{font-weight:800}
+.card button{margin-top:4px}
+@media(max-width:600px){.filas{grid-template-columns:minmax(0,1fr)}.card{flex-direction:row}.card .pic{width:44%;height:auto;flex:none;place-items:center}
+  .card .pic canvas{width:122%;height:auto;justify-self:center}.card .pic img{width:100%;height:auto;align-self:end}.card .corpo{padding:10px 12px;gap:4px}}
+.warn{color:var(--coral);font-weight:800}
+</style>
+<section id="vSala" class="stage hide">
+  <div class="dia">
+    <svg id="relogio" viewBox="0 0 100 100" role="img"></svg>
+    <div class="txt"><h2 id="dTitulo"></h2><div class="tip" id="dTempo"></div><div class="trilho"><i id="dBarra"></i></div></div>
+  </div>
+  <div class="bar" style="padding-top:0">
+    <div class="hint" id="dHint"></div>
+    <button class="hot" id="bEsperar">Esperar o próximo cliente</button>
+    <button class="alt" id="bExtra">Fazer hora extra</button>
+    <button class="hot" id="bFechar">Fechar a clínica</button>
+  </div>
+  <div id="dAviso" class="warn" role="status" style="padding:0 16px 12px"></div>
+  <div class="filas" id="dFila"></div>
 </section>
 
 <!-- RECEPÇÃO -->
@@ -78,9 +125,9 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .ficha input{font:800 20px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .ok{color:#1f8a4c;font-weight:800}
 .price{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.price output{font:800 34px "Baloo 2",sans-serif;min-width:120px;text-align:center}
+.price label{font:800 34px "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px}
+.price input{font:inherit;width:104px;height:56px;text-align:center;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 6px}
 .price button{width:56px;font-size:26px;padding:0}
-.warn{color:var(--coral);font-weight:800}
 </style>
 <section id="vRec" class="stage hide">
   <div class="rec">
@@ -101,7 +148,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
         <div style="font-weight:800" id="pTitulo">Quanto vai custar?</div>
         <div class="price">
           <button class="alt" id="pMenos" aria-label="Diminuir preço">−</button>
-          <output id="pVal">R$ 60</output>
+          <label>R$ <input id="pVal" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Preço em reais"></label>
           <button class="alt" id="pMais" aria-label="Aumentar preço">+</button>
         </div>
         <div class="tip" id="pDica"></div>
@@ -212,7 +259,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <!-- PAGAMENTO -->
 <style>
 .pay{padding:20px;display:grid;gap:16px;max-width:640px;margin:auto;text-align:center}
-.note{display:inline-flex;align-items:center;justify-content:center;width:180px;height:86px;border-radius:12px;background:linear-gradient(135deg,#cfe9c9,#9fd39a);color:#1d4a22;font:800 30px "Baloo 2",sans-serif;border:3px solid #7cbf76;margin:auto}
+.note{display:inline-flex;align-items:center;justify-content:center;width:180px;height:86px;border-radius:12px;background:linear-gradient(135deg,#cfe9c9,#9fd39a);color:#1d4a22;font:800 30px "Baloo 2",sans-serif;border:3px solid #7cbf76}
 .opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .opts button{font-size:24px;min-width:110px}
 </style>
@@ -220,7 +267,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
   <div class="pay">
     <h2 style="font-size:34px">Hora de receber</h2>
     <div class="bubble" id="pgFala"></div>
-    <div class="note" id="pgNota">R$ 100</div>
+    <div class="opts" id="pgNota"></div>
     <div style="font-weight:800;font-size:20px" id="pgPerg"></div>
     <div class="opts" id="pgOpts"></div>
     <div id="pgMsg" style="font-weight:800;min-height:28px"></div>
@@ -257,11 +304,49 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
     <div class="right">
       <h3 style="font-size:26px">Contas do atendimento</h3>
       <div id="avContas"></div>
-      <button class="hot" id="bProx">Chamar próximo cliente</button>
-      <button class="alt" id="bZerar">Recomeçar o dia</button>
+      <button class="hot" id="bProx">Voltar para a sala de espera</button>
     </div>
   </div>
 </section>
+
+<!-- FIM DO DIA -->
+<style>
+.feitos{display:grid;gap:8px}
+.feito{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800}
+.feito small{display:block;font-weight:700;opacity:.85}
+.feito b{white-space:nowrap;display:flex;align-items:center;gap:4px}
+.feito svg{width:20px;height:20px;color:#f6b81c}
+.row.total{font-size:21px;font-weight:800;border-bottom:0}
+</style>
+<section id="vFim" class="stage hide">
+  <div class="av">
+    <div class="left">
+      <h2 style="font-size:34px" id="fTitulo">Fim do dia</h2>
+      <div class="feitos" id="fFeitos"></div>
+      <ul class="why" id="fNotas"></ul>
+    </div>
+    <div class="right">
+      <h3 style="font-size:26px">Caixa do dia</h3>
+      <div id="fContas"></div>
+      <button class="hot" id="bAmanha">Começar o próximo dia</button>
+      <div class="tip">Pode parar por aqui: o jogo continua do mesmo ponto.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PAUSA -->
+<style>
+#vPausa{position:fixed;inset:0;z-index:5;background:rgba(6,30,29,.72);display:grid;place-items:center;padding:16px}
+#vPausa .cx{background:var(--card);border-radius:22px;padding:24px;display:grid;gap:14px;width:min(100%,420px);text-align:center}
+</style>
+<div id="vPausa" class="hide" role="dialog" aria-modal="true" aria-labelledby="pTit">
+  <div class="cx">
+    <h2 id="pTit" style="font-size:34px">Pausa</h2>
+    <div id="pTxt"></div>
+    <button class="hot" id="bVoltar">Continuar</button>
+    <button class="alt" id="bSair">Ir para o início</button>
+  </div>
+</div>
 
 </main>
 
@@ -269,25 +354,68 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 {
 // ================= utilidades =================
 const $=id=>document.getElementById(id);
-const rnd=(a,b)=>a+Math.random()*(b-a);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
+let sorte=Math.random;
+const rnd=(a,b)=>a+sorte()*(b-a);
+const pick=a=>a[Math.floor(sorte()*a.length)];
+// Com a mesma semente, o pet sai igual (pelo e sujeira). É o que permite continuar do mesmo ponto.
+function comSemente(n,f){sorte=()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{sorte=Math.random}}
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
-const brl=v=>'R$ '+v.toFixed(2).replace('.',',').replace(',00','');
+const brl=v=>(v<0?'− ':'')+'R$ '+Math.abs(v).toFixed(2).replace('.',',').replace(',00','');
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const r5=v=>Math.round(v/5)*5;
+const r2=v=>Math.round(v*100)/100;
+const hora=m=>Math.floor(m/60)+':'+String(Math.floor(m%60)).padStart(2,'0');
+const duracao=m=>{m=Math.floor(m);const h=Math.floor(m/60),r=m%60;return h?h+' h'+(r?' '+r+' min':''):r+' min'};
+const cod=a=>btoa(String.fromCharCode(...a)),decod=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ASSETS=location.pathname.includes('/prototipos/')?'../../assets/':'assets/';
 
+// ================= regras do dia (valores do jogo, para equilibrar aqui) =================
+const REGRAS={
+  abre:8*60,fecha:16*60,        // jornada de 8 horas, em minutos do dia
+  maxExtra:120,                 // no máximo 2 horas extras por dia
+  horaExtra:30,tolerancia:10,   // R$ por hora extra (cobrada de meia em meia hora); até 10 min não conta
+  ritmo:1.4,                    // minutos do jogo por segundo de banho ou tosa
+  ficha:10,pagamento:5,         // tempo fixo: ler, escrever e fazer conta não gastam relógio
+  demora:{banho:160,tosa:260},  // acima disso o atendimento demorou
+  espera:150,paciencia:240,     // minutos na fila: acima do 1º perde estrela; do 2º, vai embora
+  gasto:{pequeno:6,'médio':7,grande:8,tosa:2}, // quanto avisar na hora do preço
+  custo:{shampoo:.04,agua:.02,energia:.2,lamina:2} // R$ por ml, litro, minuto e tosa
+};
+const DIAS=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira'];
+// Quem joga devagar recebe menos clientes, com mais paciência: jogo.media é quanto dura um atendimento desta criança.
+const limiteEspera=()=>Math.max(REGRAS.espera,1.2*jogo.media),paciencia=()=>Math.max(REGRAS.paciencia,2*jogo.media);
+function horaExtra(min){const m=Math.min(Math.floor(min-REGRAS.fecha),REGRAS.maxExtra);return m<=REGRAS.tolerancia?0:Math.ceil(m/30)/2}
+
 // ================= estado salvo =================
-const KEY='vdv-entrega2';
-let stats={caixa:0,at:0,soma:0};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.caixa==='number')stats=s}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(stats))}catch(e){}}
-function showStats(){
-  $('sCaixa').textContent=brl(stats.caixa);$('sAt').textContent=stats.at;
-  $('sMed').textContent=stats.at?(stats.soma/stats.at).toFixed(1).replace('.',',')+' estrelas':'–';
+const KEY='vdv-jogo',KEY_E2='vdv-entrega2';
+const jogoNovo=()=>({v:3,fase:'novo',dia:0,min:REGRAS.abre,caixa:0,at:0,soma:0,media:130,extra:false,fila:[],chegadas:[],amanha:[],atual:null,lida:null,av:null,hoje:null});
+function lerJogo(d){
+  if(d&&d.v===3&&Array.isArray(d.fila)&&Array.isArray(d.chegadas)&&Array.isArray(d.amanha))return d;
+  const n=jogoNovo();if(d&&typeof d.caixa==='number')Object.assign(n,{caixa:d.caixa,at:d.at||0,soma:d.soma||0}); // caixa da Entrega 2
+  return n;
 }
-window.claude?.hot?.snapshot?.(()=>stats);
+let jogo=jogoNovo(),salvou=true;
+try{jogo=lerJogo(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(KEY_E2)||'null'))}catch(e){console.warn('Jogo salvo ilegível, começando outro.',e)}
+// Guarda o atendimento no meio: preço, gastos, sujeira, água e espuma de cada ponto, e o pelo já cortado.
+function guardarLida(){
+  const f=jogo.atual;if(!f||!cli||cli.ficha!==f||!['rec','banho','tosa','pag'].includes(tela))return;
+  f.corte=cli.corte;f.sugeriu=cli.sugeriu;f.aceitou=cli.aceitou;f.troco=cli.troco;
+  const q=k=>cod(cells.map(c=>Math.round(c[k]*255)));
+  jogo.lida={preco,tentativas,minutos,agua,shampoo,energia,sustos,estresse,d:q('d'),w:q('w'),s:q('s'),pres:cod(cli.pres)};
+}
+function salvar(){
+  if(jogo.fase==='novo')return;
+  guardarLida();
+  try{localStorage.setItem(KEY,JSON.stringify(jogo));salvou=true}catch(e){salvou=false}
+}
+addEventListener('pagehide',()=>salvar());document.addEventListener('visibilitychange',()=>{if(document.hidden)salvar()});
+const escrever=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
+function showStats(){
+  escrever('sHora',hora(jogo.min));escrever('sFila',String(jogo.fila.length));escrever('sCaixa',brl(jogo.caixa));
+  escrever('sMed',jogo.at?(jogo.soma/jogo.at).toFixed(1).replace('.',','):'–');
+}
+window.claude?.hot?.snapshot?.(()=>{salvar();return jogo});
 
 // ================= vozes =================
 let narr=true;
@@ -386,7 +514,7 @@ const SUJ=[
   {nome:'poeira',cor:[128,120,104],duro:1.7,fala:g=>'passou a semana na poeira da obra',qtd:.8}
 ];
 // Textos falados (iguais ao catálogo de tools/gerar_vozes.py)
-const MOTIVOS={sujeira:'Ainda ficou sujeira no pelo.',espuma:'Sobrou espuma de shampoo no pelo.',molhado:'Foi embora com o pelo molhado.','susto-m':'O gato se assustou com a água.','susto-f':'A gata se assustou com a água.','corte-pouco':'O corte ficou um pouco diferente.',corte:'O corte ficou diferente.','corte-muito':'O corte ficou bem diferente.',demora:'O atendimento demorou bastante.',caro:'Achei o preço um pouco alto.'};
+const MOTIVOS={sujeira:'Ainda ficou sujeira no pelo.',espuma:'Sobrou espuma de shampoo no pelo.',molhado:'Foi embora com o pelo molhado.','susto-m':'O gato se assustou com a água.','susto-f':'A gata se assustou com a água.','corte-pouco':'O corte ficou um pouco diferente.',corte:'O corte ficou diferente.','corte-muito':'O corte ficou bem diferente.',demora:'O atendimento demorou bastante.',caro:'Achei o preço um pouco alto.',espera:'Esperei muito na sala de espera.'};
 const AVAL={otima:'Voltou para casa feliz! Recomendo muito.',boa:'Gostei do atendimento.',media:'Foi mais ou menos.',ruim:'Não gostei.'};
 const NOTAS={1:'uma estrela',1.5:'uma estrela e meia',2:'duas estrelas',2.5:'duas estrelas e meia',3:'três estrelas',3.5:'três estrelas e meia',4:'quatro estrelas',4.5:'quatro estrelas e meia',5:'cinco estrelas'};
 const NOMES_M=['Thor','Bob','Paçoca','Café','Toddy','Zeus','Fred','Pingo','Simba','Tom','Billy'];
@@ -470,7 +598,7 @@ function drawCatHead(c,A,L,G,t,mask,happy,o){
 // ================= pelo comprido (tosa) =================
 const FG=6;
 function prepararPelo(A){
-  A.fur=[];const max=PELO[A.raca.pelo]*A.raca.s;if(!max)return;
+  A.fur=[];A.pres=new Uint8Array(0);const max=PELO[A.raca.pelo]*A.raca.s;if(!max)return;
   const gw=Math.ceil(W/FG),gh=Math.ceil(H/FG),inside=new Uint8Array(gw*gh);
   for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=i*FG+FG/2|0,y=j*FG+FG/2|0;inside[j*gw+i]=sdata[(y*W+x)*4+3]>128?1:0}
   const R=Math.ceil(max/FG)+1,G=A.g,s=A.raca.s;
@@ -484,7 +612,7 @@ function prepararPelo(A){
     if(Math.hypot(bx-G.hx,by-G.hy)<100)reg='head';
     else if(by>G.legTop-6||(by>G.cy+G.ry*.55&&bx>G.fx-20&&bx<G.bx+20))reg='legs';
     else if(bx>G.bx+5&&by<G.cy)reg='tail';
-    const lim=max*(.82+Math.random()*.18);
+    const lim=max*(.82+sorte()*.18);
     A.fur.push({x,y,d,reg,p0:d<=lim?1:0,j:rnd(-1.5,1.5),k:rnd(-1.5,1.5),r:rnd(.85,1.2)});
   }
   A.pres=new Uint8Array(A.fur.map(f=>f.p0));
@@ -632,17 +760,31 @@ function prepararCliente(A){
     v*=A.suj.qtd;c.d=v<.18?0:clamp(v);c.d0=c.d}
   fxDirty=true;
 }
-async function novoCliente(){
-  const q=new URLSearchParams(location.search);
-  const lista=RACAS.flatMap(r=>Array(r.peso).fill(r));
-  const raca=RACAS.find(r=>norm(r.nome).startsWith(norm(q.get('raca')||'~')))||pick(lista);
-  const macho=Math.random()<.5,nome=pick(macho?NOMES_M:NOMES_F),[tutor,fem]=pick(TUTORES);
-  const cor=pick(raca.cores),suj=pick(SUJ);
+// Ficha do cliente: só dados simples, para poder salvar. montar() transforma a ficha no pet desenhado.
+function sortearFicha(outras=[]){
+  const q=new URLSearchParams(location.search),livres=(l,ok)=>{const r=l.filter(ok);return r.length?r:l};
+  const raca=RACAS.find(r=>norm(r.nome).startsWith(norm(q.get('raca')||'~')))||pick(RACAS.flatMap(r=>Array(r.peso).fill(r)));
+  const macho=Math.random()<.5,nome=pick(livres(macho?NOMES_M:NOMES_F,n=>!outras.some(o=>o.nome===n)));
+  const [tutor,fem]=pick(livres(TUTORES,x=>!outras.some(o=>o.tutor===x[0])));
   const corte=raca.cortes&&(q.has('raca')||Math.random()<.85)?pick(raca.cortes):null;
-  const A={raca,cor,suj,nome,macho,tutor,fem:!!fem,corte,corteFoto:corte,sugeriu:false,aceitou:false,
-       spots:Array.from({length:4},()=>({x:rnd(-.6,.7),y:rnd(-.6,.3),rx:rnd(18,34),ry:rnd(14,24)}))};
+  return {sem:Math.floor(Math.random()*2**31),raca:raca.nome,cor:pick(raca.cores).nome,suj:pick(SUJ).nome,nome,macho,tutor,fem:!!fem,corte,sugeriu:false,aceitou:false,
+    folga:rnd(1.1,1.5),chegou:0, // folga: até quanto acima da faixa da região o cliente aceita pagar
+    spots:Array.from({length:4},()=>({x:rnd(-.6,.7),y:rnd(-.6,.3),rx:rnd(18,34),ry:rnd(14,24)}))};
+}
+const fichaVale=f=>!!f&&RACAS.some(r=>r.nome===f.raca&&r.cores.some(c=>c.nome===f.cor))&&SUJ.some(x=>x.nome===f.suj);
+async function montar(f){
+  const raca=RACAS.find(r=>r.nome===f.raca),cor=raca.cores.find(c=>c.nome===f.cor),A={...f,ficha:f,raca,cor,suj:SUJ.find(x=>x.nome===f.suj)};
   A.spr=await spritesDe(raca,cor);
-  prepararCliente(A);cli=A;
+  comSemente(f.sem,()=>prepararCliente(A));cli=A;renderFx();
+}
+// montar() usa rascunhos compartilhados (máscara, células): um pet de cada vez.
+let vez=Promise.resolve();const emVez=f=>vez=vez.then(f,f);
+function aplicarLida(l){
+  ({preco,tentativas,minutos,agua,shampoo,energia,sustos,estresse}=l);
+  for(const k of ['d','w','s']){const v=decod(l[k]);if(v.length===cells.length)cells.forEach((c,i)=>c[k]=v[i]/255)}
+  const p=decod(l.pres);if(p.length===cli.pres.length)cli.pres=p;
+  if(cli.corte)definirAlvo(cli,cli.corte); // a avaliação compara com a foto
+  renderFx();
 }
 const fx=document.createElement('canvas');fx.width=W;fx.height=H;const fctx=fx.getContext('2d');
 const GW=W/G8,GH=H/G8;
@@ -671,28 +813,136 @@ const frac=(k,lim)=>cells.filter(c=>c[k]>lim).length/cells.length;
 const cS=$('cStart').getContext('2d');
 function drawStart(t){drawRoom(cS);drawPet(cS,cli,t,{fur:cli.pres});cS.drawImage(fx,0,0);drawTubFront(cS)}
 
+// ================= o dia: relógio, fila e fechamento =================
+const especieRaca=f=>f.macho?f.raca:f.raca.replace(/^Gato /,'Gata ');
+const servico=f=>f.corte?'Banho e tosa':'Banho';
+function abrirDia(){
+  const R=REGRAS,m=jogo.media,horas=[R.abre,R.abre+Math.round(rnd(10,30))],fichas=jogo.amanha;
+  for(let h=horas[1]+m*rnd(.8,1);h<=R.fecha-1.5*m;h+=m*rnd(.8,1))horas.push(Math.round(h));
+  while(horas.length<fichas.length)horas.push(horas[horas.length-1]+30);
+  while(fichas.length<horas.length)fichas.push(sortearFicha(fichas)); // quem remarcou vem primeiro
+  fichas.forEach((f,i)=>f.chegou=horas[i]);
+  Object.assign(jogo,{dia:jogo.dia+1,min:R.abre,extra:false,fila:[],chegadas:fichas,amanha:[],atual:null,lida:null,av:null,
+    hoje:{feitos:[],entrou:0,gastos:{shampoo:0,agua:0,energia:0,lamina:0},perdidos:[],vistos:0,extra:0,horas:0}});
+  minis.clear();passar(0);abrirSala('',[N('dia-comeca','Bom dia! A clínica está aberta.')]);
+}
+// O relógio anda: chegam clientes e quem esperou demais vai embora.
+function passar(m){
+  jogo.min+=m;
+  while(jogo.chegadas.length&&jogo.chegadas[0].chegou<=jogo.min)jogo.fila.push(jogo.chegadas.shift());
+  const lim=paciencia();
+  jogo.fila=jogo.fila.filter(f=>{if(jogo.min-f.chegou<=lim)return true;jogo.hoje.perdidos.push({tutor:f.tutor,nome:f.nome,por:'espera'});return false});
+}
+function desenharRelogio(){
+  const m=jogo.min,p=(a,r)=>{const g=(a-90)*Math.PI/180;return (50+r*Math.cos(g)).toFixed(1)+' '+(50+r*Math.sin(g)).toFixed(1)};
+  let h='<circle cx="50" cy="50" r="46" fill="#fff" stroke="#0f6e6a" stroke-width="6"/>';
+  for(let i=1;i<=12;i++){const [x,y]=p(i*30,34).split(' ');h+=`<text x="${x}" y="${y}" font-size="12" font-weight="800" fill="#1d2b2a" text-anchor="middle" dominant-baseline="central">${i}</text>`}
+  h+=`<path d="M50 50L${p(m/2%360,20)}" stroke="#1d2b2a" stroke-width="6" stroke-linecap="round"/><path d="M50 50L${p(m%60*6,30)}" stroke="#ff6b57" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#1d2b2a"/>`;
+  $('relogio').innerHTML=h;$('relogio').setAttribute('aria-label','Relógio: '+hora(m));
+}
+const minis=new Map();
+async function miniatura(f,cv){
+  if(!minis.has(f.sem))await emVez(async()=>{
+    if(tela!=='sala'||minis.has(f.sem))return;
+    await montar(f);const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;
+    desenharPet(c.getContext('2d'),c.width,c.height,1);minis.set(f.sem,c);
+  });
+  const m=minis.get(f.sem);if(m)cv.getContext('2d').drawImage(m,0,0);
+}
+function cartao(f,pode){
+  const d=document.createElement('div'),pic=document.createElement('div'),corpo=document.createElement('div');d.className='card';pic.className='pic';corpo.className='corpo';
+  const ret=f.raca==='Vira-lata'&&RETRATOS[f.cor];
+  if(ret){const i=new Image();i.src=ASSETS+'caes/web/'+ret[0];i.alt='';i.classList.toggle('flip',!!ret[1]);pic.append(i)}
+  else{const c=document.createElement('canvas');c.width=390;c.height=270;c.style.touchAction='auto';pic.append(c);miniatura(f,c)}
+  const e=jogo.min-f.chegou,k=e/paciencia(),linha=(tag,txt,cls)=>{const x=document.createElement(tag);x.textContent=txt;if(cls)x.className=cls;corpo.append(x);return x};
+  linha('h3',f.nome);linha('div',`${especieRaca(f)} · com ${f.tutor}`,'tip');linha('div',servico(f),'serv');
+  linha('div',f.voltou&&e<5?'Voltou, como combinado':e<5?'Chegou agora':'Espera há '+duracao(e),'tip');
+  const b=document.createElement('div');b.className='trilho';b.style.marginTop='0';b.innerHTML=`<i style="width:${Math.round(clamp(k)*100)}%;background:${e>limiteEspera()?'#c2410c':k>.35?'#e7a43c':'#1f8a4c'}"></i>`;corpo.append(b);
+  if(pode){const a=linha('button','Atender '+f.nome,'hot');a.onclick=()=>atender(f)}
+  d.append(pic,corpo);return d;
+}
+function abrirSala(aviso='',antes=[]){
+  const R=REGRAS,n=jogo.fila.length,fim=jogo.min>=R.fecha,tarde=jogo.min>=R.fecha+R.maxExtra,quase=!fim&&jogo.min>=R.fecha-60,vem=jogo.chegadas.length>0;
+  const pode=n>0&&!tarde&&(!fim||jogo.extra),decide=n>0&&fim&&!jogo.extra&&!tarde,H=jogo.hoje;
+  const foram=H.perdidos.slice(H.vistos).filter(p=>p.por==='espera');H.vistos=H.perdidos.length;
+  irPara('sala');desenharRelogio();
+  $('dTitulo').textContent=`${DIAS[(jogo.dia-1)%5]}, dia ${jogo.dia}`;
+  $('dTempo').textContent=fim?`São ${hora(jogo.min)}. O dia de trabalho acabou às ${hora(R.fecha)}.`:`São ${hora(jogo.min)}. A clínica fecha às ${hora(R.fecha)}.`;
+  $('dBarra').style.width=clamp((jogo.min-R.abre)/(R.fecha-R.abre))*100+'%';$('dBarra').style.background=fim?'#ff6b57':'';
+  const [id,txt]=pode?['escolha-cliente','Quem você vai atender agora?']
+    :decide?['hora-fechar','O dia de trabalho acabou! Quer fechar ou fazer hora extra?']
+    :n?['muito-tarde','Já está muito tarde! Hora de fechar a clínica.']
+    :vem?['sala-vazia','A sala de espera está vazia.']:['so-fechar','Por hoje é só! Vamos fechar a clínica.'];
+  $('dHint').textContent=txt;
+  $('bEsperar').classList.toggle('hide',n>0||!vem);$('bExtra').classList.toggle('hide',!decide);
+  $('bFechar').classList.toggle('hide',!(fim||quase||(!n&&!vem)));
+  $('bFechar').className=(pode?'alt':'hot')+($('bFechar').classList.contains('hide')?' hide':'');
+  $('bFechar').textContent=n?'Fechar e remarcar para amanhã':'Fechar a clínica';
+  const av=[aviso,...foram.map(p=>`${p.tutor} e ${p.nome} cansaram de esperar e foram embora.`)];
+  if(decide)av.push(`Cada hora extra custa ${brl(R.horaExtra)}.`);
+  if(quase&&n)av.push('Falta menos de 1 hora para fechar. Dá tempo de mais um?');
+  $('dAviso').textContent=av.filter(Boolean).join(' ');
+  $('dFila').replaceChildren(...jogo.fila.map(f=>cartao(f,pode)));
+  dizer([...antes,...(foram.length?[N('foi-embora','Um cliente cansou de esperar e foi embora.')]:[]),N(id,txt)]);
+}
+let ocupado=false;
+async function atender(f){
+  if(ocupado||tela!=='sala')return;ocupado=true;
+  try{await emVez(()=>montar(f))}finally{ocupado=false}
+  if(tela!=='sala')return;
+  jogo.fila=jogo.fila.filter(x=>x!==f);f.espera=jogo.min-f.chegou;f.inicio=jogo.min;jogo.atual=f;jogo.lida=null;
+  abrirRecepcao();
+}
+$('bEsperar').onclick=()=>{if(tela!=='sala'||!jogo.chegadas.length)return;passar(jogo.chegadas[0].chegou-jogo.min);abrirSala('',[N('chegou','Chegou mais um cliente!')])};
+$('bExtra').onclick=()=>{if(tela!=='sala')return;jogo.extra=true;abrirSala()};
+$('bFechar').onclick=()=>{
+  if(tela!=='sala')return;const H=jogo.hoje;
+  H.horas=horaExtra(jogo.min);H.extra=r2(H.horas*REGRAS.horaExtra);jogo.caixa=r2(jogo.caixa-H.extra);
+  jogo.amanha=[...jogo.fila,...jogo.chegadas];jogo.amanha.forEach(f=>f.voltou=true);jogo.fila=[];jogo.chegadas=[];
+  abrirFim();
+};
+function abrirFim(){
+  const H=jogo.hoje,g=H.gastos,gasto=g.shampoo+g.agua+g.energia+g.lamina+H.extra,lucro=r2(H.entrou-gasto),n=H.feitos.length;
+  $('fTitulo').textContent=`Fim da ${DIAS[(jogo.dia-1)%5].toLowerCase()}, dia ${jogo.dia}`;
+  const est='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="currentColor"/></svg>';
+  $('fFeitos').replaceChildren(...H.feitos.map(f=>{const d=document.createElement('div'),e=document.createElement('span'),q=document.createElement('small'),b=document.createElement('b');
+    d.className='feito';e.textContent=f.nome;q.textContent=`${f.servico} · ${brl(f.valor)}`;e.append(q);b.innerHTML=est;b.append(String(f.nota).replace('.',','));d.append(e,b);return d}));
+  const notas=[...(n?[]:['Nenhum pet foi atendido hoje.']),...H.perdidos.map(p=>p.por==='preco'?`${p.tutor} achou caro e foi embora.`:`${p.tutor} e ${p.nome} cansaram de esperar.`),...jogo.amanha.map(f=>`${f.tutor} e ${f.nome} voltam amanhã.`)];
+  $('fNotas').replaceChildren(...notas.map(x=>{const l=document.createElement('li');l.textContent=x;return l}));
+  linhas($('fContas'),[[`Você recebeu (${n} ${n===1?'pet':'pets'})`,brl(H.entrou)],['Shampoo','− '+brl(g.shampoo)],['Água','− '+brl(g.agua)],['Energia do secador','− '+brl(g.energia)],
+    ...(g.lamina?[['Desgaste da lâmina','− '+brl(g.lamina)]]:[]),...(H.extra?[[`Hora extra (${duracao(H.horas*60)})`,'− '+brl(H.extra)]]:[]),
+    [lucro<0?'Prejuízo do dia':'Lucro do dia',brl(Math.abs(lucro)),1],['Caixa da clínica',brl(jogo.caixa),1]]);
+  $('bAmanha').textContent=`Começar o dia ${jogo.dia+1}`;
+  irPara('fim');
+  dizer([lucro<0?N('fim-dia-prejuizo','Hoje a clínica gastou mais do que ganhou. Amanhã vai ser melhor!'):N('fim-dia','Fim do dia! Veja quanto a clínica ganhou.')]);
+}
+$('bAmanha').onclick=()=>{if(tela==='fim')abrirDia()};
+function linhas(el,rows){
+  el.replaceChildren(...rows.map(([a,b,total])=>{const r=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b');r.className='row'+(total?' total':'');x.textContent=a;y.textContent=b;r.append(x,y);return r}));
+}
+
 // ================= recepção =================
-let preco=60,faixa=[50,80];
+let preco=60,faixa=[50,80],tentativas=0;
 const cR=$('cRec').getContext('2d');
-function drawRec(t){
-  const V=vista(cli,520,380,18);
-  cR.setTransform(1,0,0,1,0,0);cR.clearRect(0,0,520,380);
-  cR.setTransform(V.sc,0,0,V.sc,V.ox,V.oy);
-  cR.fillStyle='rgba(0,0,0,.12)';cR.beginPath();cR.ellipse(400,CHAO+4,230*cli.raca.s,12,0,0,7);cR.fill();
-  drawPet(cR,cli,t,{fur:cli.pres});cR.drawImage(fx,0,0);cR.setTransform(1,0,0,1,0,0);
+function desenharPet(c,cw,ch,t){
+  const V=vista(cli,cw,ch,18);
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cw,ch);
+  c.setTransform(V.sc,0,0,V.sc,V.ox,V.oy);
+  c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(400,CHAO+4,230*cli.raca.s,12,0,0,7);c.fill();
+  drawPet(c,cli,t,{fur:cli.pres});c.drawImage(fx,0,0);c.setTransform(1,0,0,1,0,0);
 }
 const artigo=()=>cli.macho?'o':'a';
 const sexo=()=>cli.macho?'m':'f'; // final dos ids de fala que mudam com o pet
 function especie(){const g=cli.raca.esp==='gato';return g?(cli.macho?'gato':'gata'):(cli.macho?'cachorro':'cachorra')}
-function abrirRecepcao(){
+function abrirRecepcao(retomar=false){
   const B=cli.raca,pron=cli.macho?'Ele':'Ela';
   $('rTitle').textContent=cli.tutor+' chegou';
   const raca=B.nome==='Vira-lata'||B.nome==='Gato vira-lata'?'vira-lata':B.nome.replace('Gato ','');
-  let fala=`Oi! ${cli.macho?'Este é o':'Esta é a'} ${cli.nome}, ${cli.macho?'meu':'minha'} ${especie()} ${raca}. ${pron} ${cli.suj.fala(cli.macho)}.`;
+  let fala=`${cli.voltou?'Voltei, como a gente combinou!':'Oi!'} ${cli.macho?'Este é o':'Esta é a'} ${cli.nome}, ${cli.macho?'meu':'minha'} ${especie()} ${raca}. ${pron} ${cli.suj.fala(cli.macho)}.`;
   fala+=cli.corte?` Quero banho e tosa. Trouxe a foto do corte: ${CORTES[cli.corte].nome.toLowerCase()}.`:' Quero um banho completo, por favor!';
   if(B.esp==='gato')fala+=' Cuidado, que gato não gosta muito de água!';
   $('rFala').innerHTML='';const sm=document.createElement('small');sm.textContent=cli.tutor+' diz:';$('rFala').append(sm,fala);
-  $('rTag').textContent=`${cli.macho?B.nome:B.nome.replace(/^Gato /,'Gata ')} · ${cli.cor.nome} · porte ${B.porte} · pelo ${B.pelo}`;
+  $('rTag').textContent=`${especieRaca(cli.ficha)} · ${cli.cor.nome} · porte ${B.porte} · pelo ${B.pelo}`;
   const ret=B.nome==='Vira-lata'&&RETRATOS[cli.cor.nome];
   if(ret){$('rImg').src=ASSETS+'caes/web/'+ret[0];$('rImg').classList.toggle('flip',!!ret[1]);$('rImg').alt=`Retrato d${artigo()} ${cli.nome}, vira-lata ${cli.cor.nome}`;$('rImg').classList.remove('hide');$('cRec').classList.add('hide')}
   else{$('rImg').classList.add('hide');$('cRec').classList.remove('hide')}
@@ -700,11 +950,12 @@ function abrirRecepcao(){
   const bl=r5(50*f),bh=r5(80*f),tl=r5(60*f),th=r5(100*f);
   faixa=cli.corte?[bl+tl,bh+th]:[bl,bh];
   $('pTitulo').textContent=cli.corte?'Quanto vai custar o banho e a tosa?':'Quanto vai custar o banho?';
-  $('pDica').textContent=`Na região, para porte ${B.porte}: banho de ${brl(bl)} a ${brl(bh)}`+(cli.corte?`, tosa de ${brl(tl)} a ${brl(th)}.`:'.');
+  $('pDica').textContent=`Na região, para porte ${B.porte}: banho de ${brl(bl)} a ${brl(bh)}`+(cli.corte?`, tosa de ${brl(tl)} a ${brl(th)}.`:'.')+` Você deve gastar perto de ${brl(REGRAS.gasto[B.porte]+(cli.corte?REGRAS.gasto.tosa:0))}.`;
   $('fNome').value='';$('fOk').textContent='';$('fOk').className='tip';$('pMsg').textContent='';
-  preco=r5((faixa[0]+faixa[1])/2);$('pVal').textContent=brl(preco);check();
-  mostrar('vRec');
-  dizer([T('apresenta-'+slug(cli.nome),`Oi! ${cli.macho?'Este é o':'Esta é a'} ${cli.nome}.`),
+  if(!retomar){preco=r5((faixa[0]+faixa[1])/2);tentativas=0}
+  $('pVal').value=preco||'';check();
+  irPara('rec');
+  dizer([...(cli.voltou?[T('voltei','Voltei, como a gente combinou!')]:[]),T('apresenta-'+slug(cli.nome),`Oi! ${cli.macho?'Este é o':'Esta é a'} ${cli.nome}.`),
     T(`sujeira-${cli.suj.nome}-${cli.macho?'m':'f'}`,`${pron} ${cli.suj.fala(cli.macho)}.`),
     cli.corte?T('pedido-tosa-'+cli.corte,`Quero banho e tosa. Trouxe a foto do corte: ${CORTES[cli.corte].nome.toLowerCase()}.`):T('pedido-banho','Quero um banho completo, por favor!'),
     ...(B.esp==='gato'?[T('aviso-gato','Cuidado, que gato não gosta muito de água!')]:[]),
@@ -714,14 +965,22 @@ const vozTutor=()=>cli.fem?'tutora':'tutor';
 function check(){
   const ok=norm($('fNome').value)===norm(cli.nome);
   $('fOk').textContent=ok?'Nome certinho!':($('fNome').value?'Confira as letras: '+cli.nome:'');
-  $('fOk').className=ok?'ok':'tip';$('bCombinar').disabled=!ok;
+  $('fOk').className=ok?'ok':'tip';$('bCombinar').disabled=!ok||!preco;
 }
 $('fNome').addEventListener('input',check);
-$('pMenos').onclick=()=>{preco=Math.max(20,preco-5);$('pVal').textContent=brl(preco);$('pMsg').textContent=''};
-$('pMais').onclick=()=>{preco=Math.min(600,preco+5);$('pVal').textContent=brl(preco);$('pMsg').textContent=''};
+function mudarPreco(v,digitando){preco=clamp(v,digitando?0:5,990);if(!digitando)$('pVal').value=preco;$('pMsg').textContent='';check()}
+$('pMenos').onclick=()=>mudarPreco(preco-5);
+$('pMais').onclick=()=>mudarPreco(preco+5);
+$('pVal').addEventListener('input',()=>{const v=$('pVal').value.replace(/\D/g,'');$('pVal').value=v;mudarPreco(parseInt(v,10)||0,true)});
 $('bCombinar').onclick=()=>{
-  if(preco>faixa[1]*1.5){const m=`${brl(preco)}? Está caro demais! Pode baixar um pouco?`;$('pMsg').textContent=cli.tutor+': '+m;dizer([T('caro','Está caro demais! Pode baixar um pouco?')]);return}
-  iniciarBanho();
+  if(tela!=='rec')return;
+  if(preco>faixa[1]*cli.folga){
+    if(++tentativas>=3){
+      jogo.hoje.perdidos.push({tutor:cli.tutor,nome:cli.nome,por:'preco'});const tchau=T('desistiu','Vou procurar outro lugar. Até mais!');
+      jogo.atual=jogo.lida=null;passar(REGRAS.ficha);abrirSala(`${cli.tutor} achou caro e foi embora.`,[tchau]);return}
+    const [id,m]=tentativas===1?['caro','Está caro demais! Pode baixar um pouco?']:['caro-ainda','Ainda está caro para mim. Pode baixar mais?'];
+    $('pMsg').textContent=`${cli.tutor}: ${brl(preco)}? ${m}`;dizer([T(id,m)]);salvar();return}
+  passar(REGRAS.ficha);iniciarBanho();
 };
 
 // ================= banho =================
@@ -736,11 +995,11 @@ function ligarPonteiro(cv){
 }
 ligarPonteiro(cB);
 function toast(id,m,el='toast'){if(performance.now()-toastT<2500)return;toastT=performance.now();$(el).textContent=m;dizer([N(id,m)]);setTimeout(()=>{if(performance.now()-toastT>=2400)$(el).textContent=''},2600)}
-function iniciarBanho(){
-  minutos=0;agua=0;shampoo=0;energia=0;passoAtual='';parts=[];estresse=0;sustos=0;pausa=0;
-  for(const c of cells){c.w=0;c.s=0}
+function iniciarBanho(retomar=false){
+  if(!retomar){minutos=agua=shampoo=energia=estresse=sustos=0;for(const c of cells){c.w=0;c.s=0}}
+  passoAtual='';parts=[];pausa=0;
   const gato=cli.raca.esp==='gato';$('mEbox').classList.toggle('hide',!gato);$('mTbox').classList.toggle('hide',gato);$('mEt').textContent=`Estresse d${artigo()} ${especie()}`;
-  fxDirty=true;tela='banho';mostrar('vBanho');
+  fxDirty=true;irPara('banho');
 }
 // A cena encolhe até sobrar lugar para os botões. Em tela baixa (celular deitado), a conta é sem o cabeçalho.
 // Devolve até onde rolar a página.
@@ -792,10 +1051,10 @@ function passo(){
 }
 function medidores(){
   const set=(id,v)=>{$(id).style.width=Math.round(clamp(v)*100)+'%'};
-  set('mD',avg('d')/.5);set('mW',avg('w'));set('mS',avg('s'));set('mT',minutos/120);set('mE',estresse);
+  set('mD',avg('d')/.5);set('mW',avg('w'));set('mS',avg('s'));set('mT',minutos/REGRAS.demora.banho);set('mE',estresse);
   $('mTv').textContent=Math.floor(minutos)+' min';
 }
-$('bFim').onclick=()=>{down=false;if(cli.corte)iniciarTosa();else irPagamento()};
+$('bFim').onclick=()=>{if(tela!=='banho')return;down=false;if(cli.corte)iniciarTosa();else irPagamento()};
 
 // ================= tosa =================
 const cT=$('cTosa'),ct=cT.getContext('2d'),cF=$('cFoto').getContext('2d');
@@ -804,9 +1063,9 @@ ligarPonteiro(cT);
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ctool=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 cT.addEventListener('traco',()=>{pilha.push(cli.pres.slice());if(pilha.length>40)pilha.shift()});
 function iniciarTosa(){
-  definirAlvo(cli,cli.corte);pilha=[];tPassoAtual='';TV=vista(cli,800,480,24,1.8);
-  $('tCortes').classList.add('hide');$('tResp').textContent='';$('bSugerir').disabled=false;
-  desenharFoto();tela='tosa';mostrar('vTosa');
+  definirAlvo(cli,cli.corte);pilha=[];parts=[];tPassoAtual='';TV=vista(cli,800,480,24,1.8);
+  $('tCortes').classList.add('hide');$('tResp').textContent='';$('bSugerir').disabled=cli.sugeriu;
+  desenharFoto();irPara('tosa');
   dizer([N('tosa-inicio','Compare com a foto e corte o pelo com a máquina e a tesoura. Se errar, toque em Desfazer.')]);
 }
 function desenharFoto(){
@@ -843,17 +1102,17 @@ function responderSugestao(k){
   else{m=`Obrigad${cli.fem?'a':'o'}, mas prefiro o corte da foto.`;voz=T('sugestao-nao',m)}
   $('tResp').textContent=cli.tutor+': '+m;dizer([voz]);
 }
-$('bFimTosa').onclick=()=>{down=false;irPagamento()};
+$('bFimTosa').onclick=()=>{if(tela!=='tosa')return;down=false;irPagamento()};
 
 // ================= laço principal =================
-let last=performance.now(),mTick=0;
+let last=performance.now(),mTick=0,sTick=0,pausado=false;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   if(!cli){requestAnimationFrame(loop);return}
   if(tela==='start')drawStart(t);
-  if(tela==='rec'&&!$('cRec').classList.contains('hide'))drawRec(t);
-  if(tela==='banho'){
-    minutos+=dt;
+  if(tela==='rec'&&!$('cRec').classList.contains('hide'))desenharPet(cR,520,380,t);
+  if((tela==='banho'||tela==='tosa')&&!pausado){minutos+=dt*REGRAS.ritmo;passar(dt*REGRAS.ritmo);if((sTick+=dt)>3){sTick=0;salvar()}}
+  if(tela==='banho'&&!pausado){
     if(pausa>0){pausa-=dt;down=false}
     else if(down)aplicar(dt);
     if(!(down&&(tool==='agua'||tool==='secador')))estresse=Math.max(0,estresse-.3*dt);
@@ -863,15 +1122,14 @@ function loop(now){
     drawRoom(cb);drawPet(cb,cli,t,{fur:cli.pres,happy,shake:pausa>0});cb.drawImage(fx,0,0);drawTubFront(cb);
     stepParts(cb,dt);
     cursor(cb,R);
-    if((mTick+=dt)>.25){mTick=0;medidores();const p=passo();if(p[0]!==passoAtual){passoAtual=p[0];$('passo').textContent=p[1];dizer([N(p[0],p[1])])}}
+    if((mTick+=dt)>.25){mTick=0;medidores();showStats();const p=passo();if(p[0]!==passoAtual){passoAtual=p[0];$('passo').textContent=p[1];dizer([N(p[0],p[1])])}}
   }
-  if(tela==='tosa'){
-    minutos+=dt;
+  if(tela==='tosa'&&!pausado){
     if(down)cortar();
     ct.setTransform(1,0,0,1,0,0);drawGroomRoom(ct);
     ct.setTransform(TV.sc,0,0,TV.sc,TV.ox,TV.oy);drawTable(ct);drawPet(ct,cli,t,{fur:cli.pres,happy:.7});stepParts(ct,dt);
     ct.setTransform(1,0,0,1,0,0);cursor(ct,ctool==='maquina'?26:18);
-    if((mTick+=dt)>.25){mTick=0;const q=igualdade(cli);$('tIgual').textContent=Math.round(q*100)+'%';
+    if((mTick+=dt)>.25){mTick=0;showStats();const q=igualdade(cli);$('tIgual').textContent=Math.round(q*100)+'%';
       const p=q>=.85?'Ficou igualzinho à foto! Toque em Terminar tosa.':'Corte o pelo até ficar igual à foto.';
       if(p!==tPassoAtual){tPassoAtual=p;$('tPasso').textContent=p;if(q>=.85)dizer([N('tosa-pronto',p)])}}
   }
@@ -881,21 +1139,27 @@ function stepParts(c,dt){parts=parts.filter(p=>(p.l-=dt)>0);for(const p of parts
 function cursor(c,r){c.strokeStyle='rgba(255,107,87,.9)';c.lineWidth=3;c.setLineDash([6,6]);c.beginPath();c.arc(px,py,r,0,7);c.stroke();c.setLineDash([])}
 
 // ================= pagamento e troco =================
+// Paga com notas de verdade (a maior é a de R$ 200), sempre sobrando troco.
+function notasPara(v){
+  let r=v<10?10:v<20?20:(Math.floor(v/50)+1)*50;const pago=r,notas=[];
+  for(const n of [200,100,50,20,10])while(r>=n){notas.push(n);r-=n}
+  return {pago,notas};
+}
 function irPagamento(){
-  tela='pag';
-  const nota=[50,100,200,500].find(n=>n>preco)||preco,troco=nota-preco;
-  const fala=`${cli.fem?'Obrigada':'Obrigado'}! Ficou em ${brl(preco)}. Vou pagar com uma nota de ${brl(nota)}.`;
-  $('pgFala').textContent=fala;$('pgNota').textContent=brl(nota);
-  $('pgPerg').textContent=`Quanto de troco você devolve? (${brl(nota)} − ${brl(preco)})`;
+  const {pago,notas}=notasPara(preco),troco=pago-preco,uma=notas.length===1;let certo=false;
+  $('pgFala').textContent=`${cli.fem?'Obrigada':'Obrigado'}! Ficou em ${brl(preco)}. Vou pagar com ${uma?'uma nota de '+brl(pago):brl(pago)+', em '+notas.length+' notas'}.`;
+  $('pgNota').replaceChildren(...notas.map(n=>{const d=document.createElement('div');d.className='note';d.textContent=brl(n);return d}));
+  $('pgPerg').textContent=`Quanto de troco você devolve? (${brl(pago)} − ${brl(preco)})`;
   const set=new Set([troco]),cand=[troco+5,troco-5,troco+10,troco-10,troco+20].filter(v=>v>0);
   while(set.size<3&&cand.length)set.add(cand.splice(Math.floor(Math.random()*cand.length),1)[0]);
   $('pgOpts').innerHTML='';$('pgMsg').textContent='';
   [...set].sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('button');b.className='alt';b.textContent=brl(v);
     b.onclick=()=>{
-      if(v===troco){$('pgMsg').textContent=`Troco certinho! ${cli.fem?'A cliente ficou impressionada.':'O cliente ficou impressionado.'}`;$('pgMsg').style.color='#1f8a4c';dizer([N('troco-certo','Troco certinho!')]);cli.troco=cli.troco!==false;setTimeout(avaliar,1300)}
-      else{$('pgMsg').textContent=`Hmm, confira de novo: ${brl(nota)} menos ${brl(preco)}.`;$('pgMsg').style.color='var(--coral)';dizer([N('troco-errado','Confira de novo a conta.')]);cli.troco=false;b.disabled=true}
+      if(certo)return;
+      if(v===troco){certo=true;$('pgMsg').textContent=`Troco certinho! ${cli.fem?'A cliente ficou impressionada.':'O cliente ficou impressionado.'}`;$('pgMsg').style.color='#1f8a4c';dizer([N('troco-certo','Troco certinho!')]);cli.troco=cli.troco!==false;setTimeout(()=>{if(tela==='pag')avaliar()},1300)}
+      else{$('pgMsg').textContent=`Hmm, confira de novo: ${brl(pago)} menos ${brl(preco)}.`;$('pgMsg').style.color='var(--coral)';dizer([N('troco-errado','Confira de novo a conta.')]);cli.troco=false;b.disabled=true;salvar()}
     };$('pgOpts').append(b)});
-  mostrar('vPag');dizer([T('pagar',`${cli.fem?'Obrigada':'Obrigado'}! Vou pagar com esta nota.`),N('troco-pergunta','Quanto de troco você devolve?')]);
+  irPara('pag');dizer([uma?T('pagar',`${cli.fem?'Obrigada':'Obrigado'}! Vou pagar com esta nota.`):T('pagar-notas',`${cli.fem?'Obrigada':'Obrigado'}! Vou pagar com estas notas.`),N('troco-pergunta','Quanto de troco você devolve?')]);
 }
 
 // ================= avaliação =================
@@ -904,7 +1168,7 @@ function starsHTML(v){
   return `<div style="color:#d9dee3">${s.repeat(5)}</div><div style="color:#f6b81c;width:${v/5*100}%">${s.repeat(5)}</div>`;
 }
 function avaliar(){
-  tela='av';
+  passar(REGRAS.pagamento);const f=jogo.atual;jogo.media=clamp(jogo.media*.7+(jogo.min-f.inicio)*.3,60,300);
   const d=avg('d'),w=frac('w',.2);let nota=5;const why=[],bom=[],mk=[];const ruim=(k,t)=>{why.push(t);mk.push(k)};
   if(d>.03){nota-=Math.min(2.5,d*10);ruim('sujeira','Ainda ficou sujeira no pelo.')}else bom.push(`Ficou bem limpinh${artigo()}.`);
   if(frac('s',.08)>.03){nota-=Math.min(1.5,.5+avg('s')*6);ruim('espuma','Sobrou espuma de shampoo no pelo.')}
@@ -919,41 +1183,86 @@ function avaliar(){
     else{nota-=2;ruim('corte-muito','O corte ficou bem diferente '+(cli.aceitou?'do combinado.':'da foto.'))}
     if(cli.aceitou)bom.push('Gostou da sugestão de corte.');
   }
-  if(minutos>(cli.corte?200:120)){nota-=.5;ruim('demora','O atendimento demorou bastante.')}
+  if(minutos>REGRAS.demora[cli.corte?'tosa':'banho']){nota-=.5;ruim('demora','O atendimento demorou bastante.')}
+  if(f.espera>limiteEspera()){nota-=.5;ruim('espera','Esperou muito na sala de espera.')}
   if(preco>faixa[1]){nota-=preco>faixa[1]*1.25?1:.5;ruim('caro','Achou o preço um pouco alto.')}
   else if(preco>=faixa[0])bom.push('O preço foi justo.');else bom.push('Adorou o preço baixinho.');
   nota=Math.max(1,Math.round(nota*2)/2);
-  const custos={shampoo:shampoo*.04,agua:agua*.02,energia:energia*.2,lamina:cli.corte?2:0};
-  const lucro=preco-custos.shampoo-custos.agua-custos.energia-custos.lamina;
-  stats.caixa+=lucro;stats.at++;stats.soma+=nota;save();showStats();
-  $('avTitle').textContent=`${cli.tutor} avaliou`;$('avStars').innerHTML=starsHTML(nota);
-  $('avNota').textContent=nota.toString().replace('.',',')+(nota===1?' estrela':' de 5 estrelas');
-  const ao=cli.macho?'O':'A';
+  const K=REGRAS.custo,custos={shampoo:r2(shampoo*K.shampoo),agua:r2(agua*K.agua),energia:r2(energia*K.energia),lamina:cli.corte?K.lamina:0};
+  const lucro=r2(preco-custos.shampoo-custos.agua-custos.energia-custos.lamina),H=jogo.hoje;
+  jogo.caixa=r2(jogo.caixa+lucro);jogo.at++;jogo.soma+=nota;
+  H.entrou+=preco;for(const k in custos)H.gastos[k]=r2(H.gastos[k]+custos[k]);
+  H.feitos.push({nome:cli.nome,servico:servico(cli),valor:preco,nota});
   const nivelAv=nota>=4.5?'otima':nota>=3.5?'boa':nota>=2.5?'media':'ruim',mot=mk[0]&&nivelAv!=='otima'?MOTIVOS[mk[0]]:'';
-  const frase=nivelAv==='otima'?`${ao} ${cli.nome} voltou para casa feliz! Recomendo muito.`:`${AVAL[nivelAv]} ${mot}`.trim();
-  $('avTexto').textContent=frase;
-  $('avWhy').innerHTML='';[...bom.map(x=>'+ '+x),...why.map(x=>'− '+x)].forEach(x=>{const li=document.createElement('li');li.textContent=x;$('avWhy').append(li)});
-  const rows=[[cli.corte?'Valor do banho e da tosa':'Valor do banho',brl(preco)],['Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],['Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],['Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)]];
-  if(cli.corte)rows.push(['Desgaste da lâmina','− '+brl(custos.lamina)]);
-  rows.push(['Lucro do atendimento',brl(lucro)]);
-  $('avContas').innerHTML='';rows.forEach(([a,b],i)=>{const r=document.createElement('div');r.className='row';if(i===rows.length-1)r.style.fontSize='20px';const x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;r.append(x,y);$('avContas').append(r)});
-  if(cli.troco===false){const r=document.createElement('p');r.className='tip';r.textContent='Dica: confira sempre o troco antes de devolver.';$('avContas').append(r)}
-  mostrar('vAv');
+  jogo.av={tutor:cli.tutor,nota,frase:nivelAv==='otima'?`${cli.macho?'O':'A'} ${cli.nome} voltou para casa feliz! Recomendo muito.`:`${AVAL[nivelAv]} ${mot}`.trim(),
+    motivos:[...bom.map(x=>'+ '+x),...why.map(x=>'− '+x)],dica:cli.troco===false,
+    contas:[[cli.corte?'Valor do banho e da tosa':'Valor do banho',brl(preco)],['Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],['Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],['Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)],
+      ...(cli.corte?[['Desgaste da lâmina','− '+brl(custos.lamina)]]:[]),[lucro<0?'Prejuízo do atendimento':'Lucro do atendimento',brl(Math.abs(lucro)),1]]};
+  jogo.atual=jogo.lida=null;
+  abrirAvaliacao();
   dizer([N('nota-'+String(nota).replace('.','-'),`A nota foi ${NOTAS[nota]}.`),T('aval-'+nivelAv,AVAL[nivelAv]),...(mot?[T('motivo-'+mk[0],mot)]:[])]);
 }
-$('bProx').onclick=async()=>{$('bProx').disabled=true;await novoCliente();renderFx();$('bProx').disabled=false;abrirRecepcao()};
-$('bZerar').onclick=()=>{stats={caixa:0,at:0,soma:0};save();showStats()};
-
-// ================= navegação =================
-function mostrar(id){
-  ['vStart','vRec','vBanho','vTosa','vPag','vAv'].forEach(v=>$(v).classList.toggle('hide',v!==id));
-  if(id==='vRec')tela='rec';window.scrollTo({top:caberBanho(),behavior:'smooth'});
+function abrirAvaliacao(){
+  const a=jogo.av;
+  $('avTitle').textContent=`${a.tutor} avaliou`;$('avStars').innerHTML=starsHTML(a.nota);
+  $('avNota').textContent=a.nota.toString().replace('.',',')+(a.nota===1?' estrela':' de 5 estrelas');
+  $('avTexto').textContent=a.frase;
+  $('avWhy').replaceChildren(...a.motivos.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
+  linhas($('avContas'),a.contas);
+  if(a.dica){const r=document.createElement('p');r.className='tip';r.textContent='Dica: confira sempre o troco antes de devolver.';$('avContas').append(r)}
+  irPara('av');
 }
-$('bAbrir').onclick=()=>abrirRecepcao();
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},drawAnimal,nivel};
+$('bProx').onclick=()=>{if(tela==='av')abrirSala()};
+
+// ================= navegação, pausa e continuar =================
+const VISTAS={start:'vStart',sala:'vSala',rec:'vRec',banho:'vBanho',tosa:'vTosa',pag:'vPag',av:'vAv',fim:'vFim'};
+function irPara(f){
+  if(f==='start')salvar();else jogo.fase=f;
+  tela=f;for(const k in VISTAS)$(VISTAS[k]).classList.toggle('hide',k!==f);
+  $('bPausa').disabled=f==='start';showStats();salvar();
+  window.scrollTo({top:caberBanho(),behavior:'smooth'});
+}
+$('bPausa').onclick=()=>{
+  if(tela==='start')return;pausado=true;down=false;salvar();
+  $('pTxt').textContent=salvou?'O relógio parou e o jogo está salvo. Pode voltar quando quiser!':'O relógio parou, mas este navegador não deixou salvar o jogo.';
+  $('vPausa').classList.remove('hide');$('bVoltar').focus();
+  dizer([N('pausa','Jogo em pausa.')]);
+};
+function fecharPausa(){pausado=false;pararVoz();$('vPausa').classList.add('hide')}
+$('bVoltar').onclick=fecharPausa;
+$('bSair').onclick=()=>{fecharPausa();irPara('start');inicio()};
+function inicio(){
+  const novo=jogo.fase==='novo';
+  $('sHint').textContent=novo?'Atenda a fila, cuide bem dos pets e feche o caixa no fim do dia!':jogo.fase==='fim'?`Você terminou o dia ${jogo.dia}. Vamos continuar?`:`Você parou no dia ${jogo.dia}, às ${hora(jogo.min)}. Vamos continuar?`;
+  $('bAbrir').textContent=novo?'Abrir a clínica':'Continuar';$('bNovo').classList.toggle('hide',novo);$('sConfirma').classList.add('hide');
+}
+$('bNovo').onclick=()=>{$('sConfirma').classList.remove('hide');$('bNovoNao').focus()};
+$('bNovoNao').onclick=()=>$('sConfirma').classList.add('hide');
+$('bNovoSim').onclick=()=>{if(tela!=='start')return;jogo=jogoNovo();abrirDia()};
+async function continuar(){
+  if(ocupado||tela!=='start')return;
+  const f=jogo.atual,l=jogo.lida,fase=jogo.fase;
+  if(fase==='novo')return abrirDia();
+  if(fase==='av'&&jogo.av)return abrirAvaliacao();
+  if(fase==='fim')return abrirFim();
+  if(f&&l&&['rec','banho','tosa','pag'].includes(fase)){
+    ocupado=true;
+    try{await emVez(async()=>{await montar(f);aplicarLida(l)});abrirRecepcao(true);if(fase==='banho')iniciarBanho(true);if(fase==='tosa')iniciarTosa();if(fase==='pag')irPagamento();return}
+    catch(e){console.error('Não deu para retomar o atendimento; o cliente voltou para a fila.',e)}
+    finally{ocupado=false}
+  }
+  if(f){jogo.fila.unshift(f);jogo.atual=jogo.lida=null}
+  abrirSala();
+}
+$('bAbrir').onclick=continuar;
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
 const boot=async d=>{
-  if(d&&typeof d.caixa==='number')stats=d;showStats();$('bAbrir').disabled=true;requestAnimationFrame(loop);
-  await carregarRecursos();await novoCliente();renderFx();$('bAbrir').disabled=false;
+  if(d)jogo=lerJogo(d);
+  for(const k of ['fila','chegadas','amanha'])jogo[k]=jogo[k].filter(fichaVale); // raça ou cor que saiu do jogo
+  if(jogo.atual&&!fichaVale(jogo.atual))jogo.atual=jogo.lida=null;
+  showStats();inicio();$('bAbrir').disabled=$('bNovo').disabled=true;requestAnimationFrame(loop);
+  await carregarRecursos();await emVez(()=>montar(jogo.atual||jogo.fila[0]||jogo.chegadas[0]||sortearFicha()));
+  $('bAbrir').disabled=$('bNovo').disabled=false;
 };
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
 }

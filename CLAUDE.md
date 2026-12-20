@@ -8,7 +8,7 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 O protótipo fica em **uma pasta só, que evolui**: `prototipos/jogo/index.html` (um arquivo, HTML + CSS + JS puro, canvas 2D). Cada entrega concluída vira uma etiqueta (tag) no Git: `entrega-1`, `entrega-2`… Para ver uma versão antiga: `git checkout entrega-1`. Não crie pastas novas por entrega.
 
-O que o protótipo tem hoje (até a Entrega 2):
+O que o protótipo tem hoje (até a Entrega 3):
 - Recepção, ficha (escrever o nome do pet), preço com faixa por porte e serviço, troco e avaliação de 1 a 5 estrelas.
 - Banho em etapas: chuveiro, shampoo, escova, secador.
 - Três vozes (narrador, tutora, tutor): toca os áudios de `assets/vozes/` quando existem; senão, usa a voz do aparelho (speechSynthesis).
@@ -16,9 +16,16 @@ O que o protótipo tem hoje (até a Entrega 2):
 - Retratos do Nano Banana na recepção para o vira-lata (`assets/caes/web/*.webp`; `RETRATOS` diz quais espelhar).
 - Gatos: medidor de estresse no banho; água ou secador demais assustam e tiram estrela.
 - Tosa para pelo longo, cacheado ou volumoso: foto do corte (`CORTES`), máquina (curto) e tesoura (médio, proporcional ao pelo da raça), Desfazer, Recomeçar, "Sugerir outro corte" (o tutor aceita 70% das vezes). "Igual à foto" vai de 0% (como chegou) a 100%.
+- Um dia de trabalho, das 8h às 16h: sala de espera (o jogador escolhe quem atender), preço livre, hora extra ou remarcar para amanhã, fim do dia com o caixa.
+  - Os valores para equilibrar ficam todos em `REGRAS` (horários, ritmo do relógio, paciência, hora extra, custos).
+  - O relógio só anda no banho e na tosa (`passar(min)`). Ler, escrever e fazer conta gastam um tempo fixo: nunca apressar a criança na leitura.
+  - Quem joga devagar recebe menos clientes, com mais paciência (`jogo.media` é a duração média dos atendimentos dela).
+- Salvar e continuar do mesmo ponto: tudo fica no objeto `jogo` (localStorage, chave `vdv-jogo`).
+  - O cliente é guardado como **ficha** (só dados simples); `montar(ficha)` recria o pet. Pelo e sujeira saem de uma semente (`comSemente`): em `prepararCliente` e `prepararPelo`, sorteie com `rnd`, `pick` ou `sorte()`, nunca com `Math.random`, senão o pet muda ao reabrir.
+  - Troque de tela com `irPara(fase)`, que também salva. O dinheiro entra uma vez só, em `avaliar()` e no botão de fechar o dia; as funções `abrir...()` só mostram, porque rodam de novo ao continuar.
 - `?raca=Poodle` força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
 
-- Próxima entrega: Entrega 3 (um dia de trabalho: fila de clientes, custos, jornada de 8 horas, salvar e continuar).
+- Próxima entrega: Entrega 4 (abrir o negócio: imóvel, licenças com prazo, logomarca, serviços, empréstimo).
 - Produção futura: Phaser (TypeScript) no cliente + Nakama no servidor (Docker no WSL).
 
 ## Regras do projeto
