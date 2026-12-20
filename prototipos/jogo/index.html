@@ -124,6 +124,15 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .tools button[aria-pressed=true]{border-color:var(--coral);background:var(--sand)}
 .tools svg{width:40px;height:40px}
 .toast{min-height:26px;padding:0 16px;color:var(--coral);font-weight:800}
+#cBanho{margin:0 auto}
+@media(max-width:420px){#vBanho .tools button{font-size:13px}}
+/* tela deitada: ferramentas ao lado da cena, para tudo caber sem rolar */
+@media(min-width:560px) and (min-aspect-ratio:1/1){
+  .banho{display:grid;grid-template-columns:minmax(0,1fr) 220px}
+  .lado{display:flex;flex-direction:column}
+  .lado .tools{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 10px}
+  .lado .bar{flex:1;flex-direction:column;align-items:stretch;padding:0 12px 12px}}
+@media(max-height:520px){.lado .tools button{min-height:64px;padding:4px}.lado .tools svg{width:30px;height:30px}.lado .tip{display:none}}
 </style>
 <section id="vBanho" class="stage hide">
   <div class="meters">
@@ -134,8 +143,12 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
     <div class="m hide" id="mEbox"><span id="mEt">Estresse do gato</span><div><i id="mE" style="background:#c2410c"></i></div></div>
   </div>
   <div class="bar" style="padding-bottom:6px"><div class="hint" id="passo">Molhe o pelo com o chuveiro.</div></div>
-  <canvas id="cBanho" width="800" height="480" aria-label="Banheira com o pet. Arraste o dedo ou o mouse sobre ele para usar a ferramenta escolhida."></canvas>
-  <div id="toast" class="toast" role="status"></div>
+  <div class="banho">
+  <div class="cena">
+    <canvas id="cBanho" width="800" height="480" aria-label="Banheira com o pet. Arraste o dedo ou o mouse sobre ele para usar a ferramenta escolhida."></canvas>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+  <div class="lado">
   <div class="tools" role="toolbar" aria-label="Ferramentas do banho">
     <button data-t="agua" aria-pressed="true"><svg viewBox="0 0 40 40"><path d="M8 10h14a6 6 0 0 1 6 6v2" fill="none" stroke="#2f6f9a" stroke-width="4" stroke-linecap="round"/><rect x="22" y="17" width="14" height="6" rx="3" fill="#2f6f9a"/><g fill="#36a3e8"><circle cx="25" cy="29" r="2"/><circle cx="31" cy="31" r="2"/><circle cx="28" cy="36" r="2"/><circle cx="35" cy="36" r="2"/></g></svg>Chuveiro</button>
     <button data-t="shampoo" aria-pressed="false"><svg viewBox="0 0 40 40"><rect x="12" y="13" width="16" height="23" rx="5" fill="#ff6b57"/><rect x="16" y="6" width="8" height="8" rx="2" fill="#7c4a9e"/><rect x="15" y="20" width="10" height="8" rx="2" fill="#fff"/><circle cx="31" cy="8" r="3" fill="#cfe6ff"/><circle cx="35" cy="14" r="2" fill="#cfe6ff"/></svg>Shampoo</button>
@@ -146,6 +159,8 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
     <span class="tip">Arraste o dedo ou o mouse sobre o pet.</span>
     <span style="flex:1"></span>
     <button class="hot" id="bFim">Terminar banho</button>
+  </div>
+  </div>
   </div>
 </section>
 
@@ -727,6 +742,18 @@ function iniciarBanho(){
   const gato=cli.raca.esp==='gato';$('mEbox').classList.toggle('hide',!gato);$('mTbox').classList.toggle('hide',gato);$('mEt').textContent=`Estresse d${artigo()} ${especie()}`;
   fxDirty=true;tela='banho';mostrar('vBanho');
 }
+// A cena encolhe até sobrar lugar para os botões. Em tela baixa (celular deitado), a conta é sem o cabeçalho.
+// Devolve até onde rolar a página.
+function caberBanho(){
+  const sec=$('vBanho');if(sec.classList.contains('hide'))return 0;
+  const cena=cB.parentNode,lado=cena.nextElementSibling,y=e=>e.getBoundingClientRect().top,topo=y(sec)+scrollY;
+  const resto=y(cena)-y(sec)+$('toast').offsetHeight+(y(lado)>y(cena)?lado.offsetHeight:0)+2;
+  const livre=innerHeight-topo-resto-16,cabe=livre>=240;
+  cB.style.maxWidth=Math.max(240,(cabe?livre:innerHeight-resto-8)*W/H)+'px';
+  return cabe?0:topo-4;
+}
+addEventListener('resize',()=>caberBanho());new ResizeObserver(()=>caberBanho()).observe($('passo'));
+matchMedia('(orientation:landscape)').addEventListener('change',()=>{if(tela==='banho')scrollTo({top:caberBanho()})});
 const R=40;
 function aplicar(dt){
   const tough=cli.suj.duro;let mudou=false,seco=0,ensab=0,semShampoo=0;
@@ -920,7 +947,7 @@ $('bZerar').onclick=()=>{stats={caixa:0,at:0,soma:0};save();showStats()};
 // ================= navegação =================
 function mostrar(id){
   ['vStart','vRec','vBanho','vTosa','vPag','vAv'].forEach(v=>$(v).classList.toggle('hide',v!==id));
-  if(id==='vRec')tela='rec';window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='vRec')tela='rec';window.scrollTo({top:caberBanho(),behavior:'smooth'});
 }
 $('bAbrir').onclick=()=>abrirRecepcao();
 if(new URLSearchParams(location.search).has('teste'))window.__vdv={get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},drawAnimal,nivel};
