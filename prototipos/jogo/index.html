@@ -131,7 +131,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
     <div class="m">Molhado<div><i id="mW" style="background:#2b8fd6"></i></div></div>
     <div class="m">Espuma<div><i id="mS" style="background:#9aa7c7"></i></div></div>
     <div class="m" id="mTbox">Tempo <span id="mTv">0 min</span><div><i id="mT" style="background:var(--coral)"></i></div></div>
-    <div class="m hide" id="mEbox">Estresse do gato<div><i id="mE" style="background:#c2410c"></i></div></div>
+    <div class="m hide" id="mEbox"><span id="mEt">Estresse do gato</span><div><i id="mE" style="background:#c2410c"></i></div></div>
   </div>
   <div class="bar" style="padding-bottom:6px"><div class="hint" id="passo">Molhe o pelo com o chuveiro.</div></div>
   <canvas id="cBanho" width="800" height="480" aria-label="Banheira com o pet. Arraste o dedo ou o mouse sobre ele para usar a ferramenta escolhida."></canvas>
@@ -371,7 +371,7 @@ const SUJ=[
   {nome:'poeira',cor:[128,120,104],duro:1.7,fala:g=>'passou a semana na poeira da obra',qtd:.8}
 ];
 // Textos falados (iguais ao catálogo de tools/gerar_vozes.py)
-const MOTIVOS={sujeira:'Ainda ficou sujeira no pelo.',espuma:'Sobrou espuma de shampoo no pelo.',molhado:'Foi embora com o pelo molhado.',susto:'O gato se assustou com a água.','corte-pouco':'O corte ficou um pouco diferente.',corte:'O corte ficou diferente.','corte-muito':'O corte ficou bem diferente.',demora:'O atendimento demorou bastante.',caro:'Achei o preço um pouco alto.'};
+const MOTIVOS={sujeira:'Ainda ficou sujeira no pelo.',espuma:'Sobrou espuma de shampoo no pelo.',molhado:'Foi embora com o pelo molhado.','susto-m':'O gato se assustou com a água.','susto-f':'A gata se assustou com a água.','corte-pouco':'O corte ficou um pouco diferente.',corte:'O corte ficou diferente.','corte-muito':'O corte ficou bem diferente.',demora:'O atendimento demorou bastante.',caro:'Achei o preço um pouco alto.'};
 const AVAL={otima:'Voltou para casa feliz! Recomendo muito.',boa:'Gostei do atendimento.',media:'Foi mais ou menos.',ruim:'Não gostei.'};
 const NOTAS={1:'uma estrela',1.5:'uma estrela e meia',2:'duas estrelas',2.5:'duas estrelas e meia',3:'três estrelas',3.5:'três estrelas e meia',4:'quatro estrelas',4.5:'quatro estrelas e meia',5:'cinco estrelas'};
 const NOMES_M=['Thor','Bob','Paçoca','Café','Toddy','Zeus','Fred','Pingo','Simba','Tom','Billy'];
@@ -667,6 +667,7 @@ function drawRec(t){
   drawPet(cR,cli,t,{fur:cli.pres});cR.drawImage(fx,0,0);cR.setTransform(1,0,0,1,0,0);
 }
 const artigo=()=>cli.macho?'o':'a';
+const sexo=()=>cli.macho?'m':'f'; // final dos ids de fala que mudam com o pet
 function especie(){const g=cli.raca.esp==='gato';return g?(cli.macho?'gato':'gata'):(cli.macho?'cachorro':'cachorra')}
 function abrirRecepcao(){
   const B=cli.raca,pron=cli.macho?'Ele':'Ela';
@@ -676,7 +677,7 @@ function abrirRecepcao(){
   fala+=cli.corte?` Quero banho e tosa. Trouxe a foto do corte: ${CORTES[cli.corte].nome.toLowerCase()}.`:' Quero um banho completo, por favor!';
   if(B.esp==='gato')fala+=' Cuidado, que gato não gosta muito de água!';
   $('rFala').innerHTML='';const sm=document.createElement('small');sm.textContent=cli.tutor+' diz:';$('rFala').append(sm,fala);
-  $('rTag').textContent=`${B.nome} · ${cli.cor.nome} · porte ${B.porte} · pelo ${B.pelo}`;
+  $('rTag').textContent=`${cli.macho?B.nome:B.nome.replace(/^Gato /,'Gata ')} · ${cli.cor.nome} · porte ${B.porte} · pelo ${B.pelo}`;
   const ret=B.nome==='Vira-lata'&&RETRATOS[cli.cor.nome];
   if(ret){$('rImg').src=ASSETS+'caes/web/'+ret[0];$('rImg').classList.toggle('flip',!!ret[1]);$('rImg').alt=`Retrato d${artigo()} ${cli.nome}, vira-lata ${cli.cor.nome}`;$('rImg').classList.remove('hide');$('cRec').classList.add('hide')}
   else{$('rImg').classList.add('hide');$('cRec').classList.remove('hide')}
@@ -723,7 +724,7 @@ function toast(id,m,el='toast'){if(performance.now()-toastT<2500)return;toastT=p
 function iniciarBanho(){
   minutos=0;agua=0;shampoo=0;energia=0;passoAtual='';parts=[];estresse=0;sustos=0;pausa=0;
   for(const c of cells){c.w=0;c.s=0}
-  const gato=cli.raca.esp==='gato';$('mEbox').classList.toggle('hide',!gato);$('mTbox').classList.toggle('hide',gato);
+  const gato=cli.raca.esp==='gato';$('mEbox').classList.toggle('hide',!gato);$('mTbox').classList.toggle('hide',gato);$('mEt').textContent=`Estresse d${artigo()} ${especie()}`;
   fxDirty=true;tela='banho';mostrar('vBanho');
 }
 const R=40;
@@ -755,7 +756,7 @@ function aplicar(dt){
 }
 function passo(){
   const d=avg('d'),wetOk=frac('w',.5),gato=cli.raca.esp==='gato';
-  if(d>.04&&avg('s')<.05&&wetOk<.8)return gato?['passo-molhar-gato','Molhe o gato aos pouquinhos, sem assustar.']:['passo-molhar','Molhe todo o pelo com o chuveiro.'];
+  if(d>.04&&avg('s')<.05&&wetOk<.8)return gato?['passo-molhar-gato-'+sexo(),`Molhe ${artigo()} ${especie()} aos pouquinhos, sem assustar.`]:['passo-molhar','Molhe todo o pelo com o chuveiro.'];
   if(d>.04&&frac('s',.15)<.5)return ['passo-shampoo','Agora passe o shampoo no pelo molhado.'];
   if(d>.04)return ['passo-escova','Esfregue com a escova as partes sujas.'];
   if(frac('s',.05)>.03)return ['passo-enxaguar','Enxágue com o chuveiro até sair toda a espuma.'];
@@ -829,7 +830,7 @@ function loop(now){
     if(pausa>0){pausa-=dt;down=false}
     else if(down)aplicar(dt);
     if(!(down&&(tool==='agua'||tool==='secador')))estresse=Math.max(0,estresse-.3*dt);
-    if(estresse>=1){sustos++;pausa=2.2;estresse=.6;down=false;toastT=0;toast('aviso-susto','O gato se assustou! Espere ele se acalmar.')}
+    if(estresse>=1){sustos++;pausa=2.2;estresse=.6;down=false;toastT=0;toast('aviso-susto-'+sexo(),cli.macho?'O gato se assustou! Espere ele se acalmar.':'A gata se assustou! Espere ela se acalmar.')}
     if(fxDirty)renderFx();
     const happy=clamp(1-avg('d')*6)*clamp(1-avg('s')*4)*clamp(1-avg('w')*1.5);
     drawRoom(cb);drawPet(cb,cli,t,{fur:cli.pres,happy,shake:pausa>0});cb.drawImage(fx,0,0);drawTubFront(cb);
@@ -878,11 +879,11 @@ function starsHTML(v){
 function avaliar(){
   tela='av';
   const d=avg('d'),w=frac('w',.2);let nota=5;const why=[],bom=[],mk=[];const ruim=(k,t)=>{why.push(t);mk.push(k)};
-  if(d>.03){nota-=Math.min(2.5,d*10);ruim('sujeira','Ainda ficou sujeira no pelo.')}else bom.push('Ficou bem limpinho.');
+  if(d>.03){nota-=Math.min(2.5,d*10);ruim('sujeira','Ainda ficou sujeira no pelo.')}else bom.push(`Ficou bem limpinh${artigo()}.`);
   if(frac('s',.08)>.03){nota-=Math.min(1.5,.5+avg('s')*6);ruim('espuma','Sobrou espuma de shampoo no pelo.')}
-  if(w>.1){nota-=Math.min(1,w*1.5);ruim('molhado','Foi embora com o pelo molhado.')}else if(d<=.03)bom.push('Saiu sequinho e cheiroso.');
-  if(sustos){nota-=Math.min(1,.5*sustos);ruim('susto',`O gato se assustou ${sustos===1?'uma vez':sustos+' vezes'} com a água.`)}
-  else if(cli.raca.esp==='gato')bom.push('O gato ficou calminho no banho.');
+  if(w>.1){nota-=Math.min(1,w*1.5);ruim('molhado','Foi embora com o pelo molhado.')}else if(d<=.03)bom.push(`Saiu sequinh${artigo()} e cheiros${artigo()}.`);
+  if(sustos){nota-=Math.min(1,.5*sustos);ruim('susto-'+sexo(),`${cli.macho?'O gato':'A gata'} se assustou ${sustos===1?'uma vez':sustos+' vezes'} com a água.`)}
+  else if(cli.raca.esp==='gato')bom.push(cli.macho?'O gato ficou calminho no banho.':'A gata ficou calminha no banho.');
   let q=null;
   if(cli.corte){q=igualdade(cli);
     if(q>=.85)bom.push('O corte ficou igualzinho '+(cli.aceitou?'ao combinado':'à foto')+'!');
