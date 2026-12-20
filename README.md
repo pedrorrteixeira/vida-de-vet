@@ -15,7 +15,7 @@ O plano completo, com as decisões e as entregas, está em [`docs/plano.md`](doc
 ```
 vida-de-vet/
 ├── docs/          ← plano, decisões, design do jogo
-├── prototipos/    ← protótipos rápidos no navegador (Entregas 1 a 3)
+├── prototipos/    ← protótipos rápidos no navegador
 │   └── jogo/      ← o protótipo jogável, sempre na versão mais nova
 ├── assets/        ← imagens do jogo (originais em PNG, versões leves em web/)
 ├── tools/         ← scripts: gerar imagens (Nano Banana) e otimizar para o jogo
@@ -39,7 +39,7 @@ python3 -m http.server 8000
 Cada entrega concluída tem uma etiqueta no Git. Para jogar uma versão antiga:
 
 ```bash
-git checkout entrega-1    # ou entrega-2, entrega-3
+git checkout entrega-1    # ou entrega-2, entrega-3, entrega-4
 # ... testar ...
 git checkout main         # volta para a versão mais nova
 ```
@@ -49,6 +49,7 @@ git checkout main         # volta para a versão mais nova
 | `entrega-1` | Um atendimento completo: banho, troco e estrelas, com três vozes |
 | `entrega-2` | Raças de cães, gatos e tosa com desfazer |
 | `entrega-3` | Um dia de trabalho: fila, preço livre, jornada de 8 horas, hora extra, caixa do dia, salvar e continuar |
+| `entrega-4` | Abrir o negócio: imóvel, logomarca, serviços, reforma, licenças com prazo, vistoria e empréstimo; aluguel e parcelas toda sexta |
 
 ## Chaves e variáveis de ambiente
 

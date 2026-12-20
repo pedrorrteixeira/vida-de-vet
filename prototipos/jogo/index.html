@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vida de Vet: Entrega 3</title>
+<title>Vida de Vet: Entrega 4</title>
 <meta name="claude:search" content="Protótipo jogável de um jogo infantil de pet shop e clínica veterinária. Chegam cães de várias raças e gatos; o jogador escreve o nome do pet na ficha, combina o preço, dá banho e faz a tosa comparando com a foto do corte que o tutor trouxe, com botão de desfazer. Depois calcula o troco e recebe de 1 a 5 estrelas. Parecido com jogos de banho e tosa e de cuidar de animais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -32,16 +32,18 @@ header h1{font-size:34px;flex:1 1 auto}
 header h1 small{font:700 14px Nunito,sans-serif;opacity:.8;display:block}
 .stat{background:rgba(255,255,255,.14);border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px}
 .stat b{display:block;font-size:20px}
+#hLogo{width:52px;height:52px;flex:none}#hLogo svg{display:block;width:100%;height:100%}
 #narr,#bPausa{background:#fff;color:var(--teal);min-height:44px;font-size:15px}
-@media(max-width:600px){header .in{gap:8px}header h1{font-size:26px;flex:1 1 100%}header h1 small{display:none}
+@media(max-width:600px){header .in{gap:8px}header h1{font-size:26px;flex:1 1 calc(100% - 50px)}header h1 small{display:none}#hLogo{width:34px;height:34px}
   .stat{flex:1 1 auto;padding:4px 8px;font-size:13px}.stat b{font-size:17px}header button{flex:1 1 auto}}
 </style>
 <header><div class="in">
-  <h1>Vida de Vet <small>Entrega 3: um dia de trabalho</small></h1>
-  <div class="stat">Hora<b id="sHora">8:00</b></div>
-  <div class="stat">Na fila<b id="sFila">0</b></div>
+  <span id="hLogo" class="hide" aria-hidden="true"></span>
+  <h1>Vida de Vet <small id="hSub">Entrega 4: abrir o negócio</small></h1>
+  <div class="stat"><span id="lHora">Hora</span><b id="sHora">8:00</b></div>
+  <div class="stat" id="stFila">Na fila<b id="sFila">0</b></div>
   <div class="stat">Caixa<b id="sCaixa">R$ 0</b></div>
-  <div class="stat">Estrelas<b id="sMed">–</b></div>
+  <div class="stat" id="stMed">Estrelas<b id="sMed">–</b></div>
   <button id="narr" aria-pressed="true">Narração: ligada</button>
   <button id="bPausa" disabled>Pausa</button>
 </div></header>
@@ -60,16 +62,64 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <section id="vStart" class="stage">
   <canvas id="cStart" width="800" height="480" aria-label="Um pet sujinho esperando na banheira"></canvas>
   <div class="bar">
-    <div class="hint" id="sHint">Atenda a fila, cuide bem dos pets e feche o caixa no fim do dia!</div>
+    <div class="hint" id="sHint"></div>
     <button class="hot" id="bAbrir">Abrir a clínica</button>
     <button class="alt hide" id="bNovo">Começar tudo de novo</button>
   </div>
   <div class="bar hide" id="sConfirma" style="padding-top:0">
-    <div class="warn" style="flex:1 1 260px">Vai apagar o jogo salvo: os dias, o caixa e as estrelas. Quer mesmo?</div>
+    <div class="warn" style="flex:1 1 260px">Vai apagar o jogo salvo: a clínica, os dias, o caixa e as estrelas. Quer mesmo?</div>
     <button class="alt" id="bNovoNao">Não, voltar</button>
     <button class="hot" id="bNovoSim">Sim, apagar</button>
   </div>
   <p class="sample">Clientes, pets e preços são inventados para o jogo.</p>
+</section>
+
+<!-- ABRIR A CLÍNICA / ESCRITÓRIO -->
+<style>
+.rua{background:#cfeaf6;line-height:0;overflow:hidden}
+.rua svg{overflow:visible;display:block;width:100%;height:auto;max-height:min(34vh,300px)}
+.topo{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:16px 16px 4px}
+.topo h2{font-size:32px;flex:1 1 200px}
+.sub{padding:0 16px 12px;color:var(--soft);font-weight:700}
+.passos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;padding:4px 16px 16px}
+button.passo{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:12px 14px;text-align:left;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:start}
+button.passo b{font:800 20px "Baloo 2",sans-serif;line-height:1.1}
+button.passo span{font-size:15px;font-weight:700;color:var(--soft)}
+button.passo.vez{border-color:var(--coral);background:var(--sand)}
+button.passo.vez span{color:var(--ink)}
+button.passo.pronto{border-color:#1f8a4c}
+.ok{color:light-dark(#1f8a4c,#5fd08a);font-weight:800}
+.itens{display:grid;gap:10px;padding:0 16px 16px}
+.item{border:2px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.item>div{flex:1 1 260px;display:grid;gap:2px}
+.item h3{font-size:22px}
+.item.pronto{border-color:#1f8a4c}
+.filas.casas{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.casas .card{flex-direction:column;max-width:460px}
+.casas .card .pic{width:auto;height:auto;background:none;display:block;line-height:0}
+.casas .pic svg{width:100%;height:auto;display:block}
+.linha{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.linha span:last-child{white-space:nowrap}
+.marca{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px;padding:4px 16px 16px}
+@media(max-width:720px){.marca{grid-template-columns:minmax(0,1fr)}}
+.logoG{display:grid;justify-items:center;gap:8px;background:var(--teal2);border-radius:18px;padding:16px;align-content:center}
+.logoG svg{width:min(60%,200px);height:auto}
+.logoG b{font:800 28px "Baloo 2",sans-serif;line-height:1.1;overflow-wrap:anywhere;text-align:center}
+.opcoes{display:grid;gap:12px;align-content:start}
+.opcoes input{font:800 20px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.esc{display:flex;flex-wrap:wrap;gap:8px}
+.esc button{width:56px;height:56px;padding:5px;background:var(--bg);border:3px solid var(--line)}
+.esc button[aria-pressed=true]{border-color:var(--coral);background:var(--sand)}
+.esc svg{width:100%;height:100%;display:block}
+.esc .cor{border-radius:50%}
+.esc .cor[aria-pressed=true]{outline:3px solid var(--coral);outline-offset:2px}
+.rot{font-weight:800}
+#cVist{touch-action:manipulation;cursor:pointer;margin:0 auto;max-width:calc((100svh - 335px)*5/3);min-width:min(100%,300px)}
+</style>
+<section id="vObra" class="stage hide">
+  <div id="oTopo"></div>
+  <canvas id="cVist" class="hide" width="800" height="480" aria-label="Sala da clínica. Toque nos problemas para arrumar."></canvas>
+  <div id="oCorpo"></div>
 </section>
 
 <!-- SALA DE ESPERA -->
@@ -97,11 +147,12 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <section id="vSala" class="stage hide">
   <div class="dia">
     <svg id="relogio" viewBox="0 0 100 100" role="img"></svg>
-    <div class="txt"><h2 id="dTitulo"></h2><div class="tip" id="dTempo"></div><div class="trilho"><i id="dBarra"></i></div></div>
+    <div class="txt"><h2 id="dTitulo"></h2><div class="tip" id="dTempo"></div><div class="tip" id="dContas"></div><div class="trilho"><i id="dBarra"></i></div></div>
   </div>
   <div class="bar" style="padding-top:0">
     <div class="hint" id="dHint"></div>
     <button class="hot" id="bEsperar">Esperar o próximo cliente</button>
+    <button class="alt" id="bEscritorio">Escritório</button>
     <button class="alt" id="bExtra">Fazer hora extra</button>
     <button class="hot" id="bFechar">Fechar a clínica</button>
   </div>
@@ -123,7 +174,6 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .ficha{border:2px dashed var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
 .ficha label{font-weight:800}
 .ficha input{font:800 20px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.ok{color:#1f8a4c;font-weight:800}
 .price{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .price label{font:800 34px "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px}
 .price input{font:inherit;width:104px;height:56px;text-align:center;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 6px}
@@ -360,7 +410,7 @@ const pick=a=>a[Math.floor(sorte()*a.length)];
 // Com a mesma semente, o pet sai igual (pelo e sujeira). É o que permite continuar do mesmo ponto.
 function comSemente(n,f){sorte=()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{sorte=Math.random}}
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
-const brl=v=>(v<0?'− ':'')+'R$ '+Math.abs(v).toFixed(2).replace('.',',').replace(',00','');
+const brl=v=>(v<0?'−\u00a0':'')+'R$\u00a0'+Math.abs(v).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.').replace(',00','');
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const r5=v=>Math.round(v/5)*5;
 const r2=v=>Math.round(v*100)/100;
@@ -382,21 +432,64 @@ const REGRAS={
   gasto:{pequeno:6,'médio':7,grande:8,tosa:2}, // quanto avisar na hora do preço
   custo:{shampoo:.04,agua:.02,energia:.2,lamina:2} // R$ por ml, litro, minuto e tosa
 };
+// ================= abrir o negócio (valores do jogo, para equilibrar aqui) =================
+const NEGOCIO={
+  inicial:3000,                 // dinheiro para abrir a clínica
+  credito:3000,passo:500,       // quanto o banco empresta no total, de quanto em quanto
+  juros:.02,semanas:[4,8,12],   // juros simples por semana
+  problemas:6                   // quantos problemas achar na vistoria
+};
+// intervalo: tempo entre clientes (menor = mais gente); calma: paciência na fila; folga: quanto a mais aceitam pagar
+const IMOVEIS={
+  sala:{nome:'Sala pequena',desc:'A mais barata. Passa pouca gente na rua.',aluguel:300,compra:6000,intervalo:1.2,calma:1,folga:0,reforma:['rampa','piso','ralo','extintor']},
+  loja:{nome:'Loja na avenida',desc:'Passa muita gente na porta: vêm mais clientes. Já tem rampa.',aluguel:400,compra:8000,intervalo:.9,calma:1,folga:0,reforma:['letreiro','piso','ralo','extintor']},
+  casa:{nome:'Casa com jardim',desc:'Os clientes esperam com mais calma e aceitam pagar mais.',aluguel:650,compra:13000,intervalo:1,calma:1.4,folga:.2,reforma:['rampa','piso','ralo','extintor','portao']}
+};
+const SERVICOS={
+  banho:{nome:'Banho em cães',porque:'Banheira, chuveiro e secador. Toda clínica do jogo começa por aqui.',preco:800},
+  tosa:{nome:'Tosa',porque:'Mesa, máquina e tesouras. Quem quer banho e tosa paga mais.',preco:600},
+  gatos:{nome:'Banho em gatos',porque:'Uma sala silenciosa, para o gato não se assustar.',preco:300}
+};
+// As obras que a prefeitura pede (dias úteis)
+const REFORMAS={
+  rampa:{nome:'Rampa na entrada',porque:'Para cadeira de rodas e carrinho de bebê entrarem.',preco:200,dias:1},
+  piso:{nome:'Piso que não escorrega',porque:'É fácil de lavar, e ninguém cai.',preco:300,dias:2},
+  ralo:{nome:'Ralo e água quente',porque:'Para dar banho sem alagar a clínica.',preco:250,dias:1},
+  extintor:{nome:'Extintor e saída de emergência',porque:'Para todo mundo ficar seguro se pegar fogo.',preco:100,dias:1},
+  letreiro:{nome:'Letreiro na altura certa',porque:'Para ninguém bater a cabeça na calçada da avenida.',preco:200,dias:1},
+  portao:{nome:'Portão no jardim',porque:'Para nenhum pet fugir para a rua.',preco:200,dias:1}
+};
+const LICENCAS={
+  cnpj:{nome:'Registro da empresa (CNPJ)',porque:'É o documento da clínica, como a certidão de uma pessoa.',preco:50,dias:1,pede:['marca']},
+  conselho:{nome:'Veterinário responsável',porque:'O Conselho de Veterinária confere quem cuida dos bichos.',preco:150,dias:1,pede:['cnpj']},
+  alvara:{nome:'Alvará da prefeitura',porque:'A prefeitura autoriza a clínica a funcionar nesse lugar.',preco:120,dias:2,pede:['cnpj']},
+  bombeiros:{nome:'Vistoria dos bombeiros',porque:'Eles conferem se o lugar é seguro.',preco:100,dias:1,pede:['extintor']},
+  sanitaria:{nome:'Vigilância sanitária',porque:'Uma fiscal vem conferir a limpeza.',preco:100,dias:1,pede:['conselho','banho','reforma']}
+};
+const PEDE={marca:'o nome da clínica',cnpj:'o registro da empresa',conselho:'o veterinário responsável',extintor:'o extintor instalado',banho:'os equipamentos de banho',reforma:'a reforma pronta'};
+const clinicaNova=()=>({aberta:false,inaugurou:0,imovel:null,comprado:false,logo:null,marcaOk:false,servicos:{banho:false,tosa:false,gatos:false},prazos:{},vist:null,vistoriaOk:false,emprestimos:[]});
+// Clínica já funcionando: para quem vem da Entrega 3 e para testar sem montar tudo (?pronta ou ?raca=).
+const clinicaPronta=dia=>({...clinicaNova(),aberta:true,inaugurou:dia,imovel:'sala',marcaOk:true,vistoriaOk:true,servicos:{banho:true,tosa:true,gatos:true},
+  logo:{nome:'Minha clínica',simbolo:'pata',forma:'circulo',fundo:'#0f6e6a',cor:'#ffffff'}});
+
 const DIAS=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira'];
 // Quem joga devagar recebe menos clientes, com mais paciência: jogo.media é quanto dura um atendimento desta criança.
-const limiteEspera=()=>Math.max(REGRAS.espera,1.2*jogo.media),paciencia=()=>Math.max(REGRAS.paciencia,2*jogo.media);
+const local=()=>IMOVEIS[jogo.clinica.imovel]||IMOVEIS.sala;
+const limiteEspera=()=>Math.max(REGRAS.espera,1.2*jogo.media)*local().calma,paciencia=()=>Math.max(REGRAS.paciencia,2*jogo.media)*local().calma;
 function horaExtra(min){const m=Math.min(Math.floor(min-REGRAS.fecha),REGRAS.maxExtra);return m<=REGRAS.tolerancia?0:Math.ceil(m/30)/2}
 
 // ================= estado salvo =================
-const KEY='vdv-jogo',KEY_E2='vdv-entrega2';
-const jogoNovo=()=>({v:3,fase:'novo',dia:0,min:REGRAS.abre,caixa:0,at:0,soma:0,media:130,extra:false,fila:[],chegadas:[],amanha:[],atual:null,lida:null,av:null,hoje:null});
+const KEY='vdv-jogo4',KEYS_ANTIGAS=['vdv-jogo','vdv-entrega2']; // Entregas 3 e 2
+const jogoNovo=()=>({v:4,fase:'novo',painel:'hub',clinica:clinicaNova(),novas:[],dia:0,min:REGRAS.abre,caixa:NEGOCIO.inicial,at:0,soma:0,media:130,extra:false,fila:[],chegadas:[],amanha:[],atual:null,lida:null,av:null,hoje:null});
 function lerJogo(d){
-  if(d&&d.v===3&&Array.isArray(d.fila)&&Array.isArray(d.chegadas)&&Array.isArray(d.amanha))return d;
-  const n=jogoNovo();if(d&&typeof d.caixa==='number')Object.assign(n,{caixa:d.caixa,at:d.at||0,soma:d.soma||0}); // caixa da Entrega 2
+  const listas=d&&['fila','chegadas','amanha'].every(k=>Array.isArray(d[k]));
+  if(listas&&d.v===4&&d.clinica)return d;
+  if(listas&&d.v===3&&d.dia>0)return {...d,v:4,painel:'hub',novas:[],hoje:{...d.hoje,contas:[]},clinica:{...clinicaPronta(d.dia),daE3:true}}; // a clínica da Entrega 3 continua aberta
+  const n=jogoNovo();if(d&&!d.v&&typeof d.caixa==='number')Object.assign(n,{caixa:r2(n.caixa+d.caixa),at:d.at||0,soma:d.soma||0}); // o caixa da Entrega 2 vira poupança
   return n;
 }
 let jogo=jogoNovo(),salvou=true;
-try{jogo=lerJogo(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(KEY_E2)||'null'))}catch(e){console.warn('Jogo salvo ilegível, começando outro.',e)}
+try{jogo=lerJogo(JSON.parse([KEY,...KEYS_ANTIGAS].map(k=>localStorage.getItem(k)).find(Boolean)||'null'))}catch(e){console.warn('Jogo salvo ilegível, começando outro.',e)}
 // Guarda o atendimento no meio: preço, gastos, sujeira, água e espuma de cada ponto, e o pelo já cortado.
 function guardarLida(){
   const f=jogo.atual;if(!f||!cli||cli.ficha!==f||!['rec','banho','tosa','pag'].includes(tela))return;
@@ -412,7 +505,9 @@ function salvar(){
 addEventListener('pagehide',()=>salvar());document.addEventListener('visibilitychange',()=>{if(document.hidden)salvar()});
 const escrever=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
 function showStats(){
-  escrever('sHora',hora(jogo.min));escrever('sFila',String(jogo.fila.length));escrever('sCaixa',brl(jogo.caixa));
+  const c=jogo.clinica,obra=!c.aberta;
+  escrever('lHora',obra?'Dia':'Hora');escrever('sHora',obra?String(Math.max(1,jogo.dia)):hora(jogo.min));$('stFila').classList.toggle('hide',obra);$('stMed').classList.toggle('hide',obra);
+  escrever('sFila',String(jogo.fila.length));escrever('sCaixa',brl(jogo.caixa));
   escrever('sMed',jogo.at?(jogo.soma/jogo.at).toFixed(1).replace('.',','):'–');
 }
 window.claude?.hot?.snapshot?.(()=>{salvar();return jogo});
@@ -762,13 +857,13 @@ function prepararCliente(A){
 }
 // Ficha do cliente: só dados simples, para poder salvar. montar() transforma a ficha no pet desenhado.
 function sortearFicha(outras=[]){
-  const q=new URLSearchParams(location.search),livres=(l,ok)=>{const r=l.filter(ok);return r.length?r:l};
-  const raca=RACAS.find(r=>norm(r.nome).startsWith(norm(q.get('raca')||'~')))||pick(RACAS.flatMap(r=>Array(r.peso).fill(r)));
+  const q=new URLSearchParams(location.search),S=jogo.clinica.servicos,livres=(l,ok)=>{const r=l.filter(ok);return r.length?r:l};
+  const raca=RACAS.find(r=>norm(r.nome).startsWith(norm(q.get('raca')||'~')))||pick(RACAS.filter(r=>r.esp!=='gato'||S.gatos).flatMap(r=>Array(r.peso).fill(r)));
   const macho=Math.random()<.5,nome=pick(livres(macho?NOMES_M:NOMES_F,n=>!outras.some(o=>o.nome===n)));
   const [tutor,fem]=pick(livres(TUTORES,x=>!outras.some(o=>o.tutor===x[0])));
-  const corte=raca.cortes&&(q.has('raca')||Math.random()<.85)?pick(raca.cortes):null;
+  const corte=raca.cortes&&(q.has('raca')||S.tosa&&Math.random()<.85)?pick(raca.cortes):null;
   return {sem:Math.floor(Math.random()*2**31),raca:raca.nome,cor:pick(raca.cores).nome,suj:pick(SUJ).nome,nome,macho,tutor,fem:!!fem,corte,sugeriu:false,aceitou:false,
-    folga:rnd(1.1,1.5),chegou:0, // folga: até quanto acima da faixa da região o cliente aceita pagar
+    folga:rnd(1.1,1.5)+local().folga,chegou:0, // folga: até quanto acima da faixa da região o cliente aceita pagar
     spots:Array.from({length:4},()=>({x:rnd(-.6,.7),y:rnd(-.6,.3),rx:rnd(18,34),ry:rnd(14,24)}))};
 }
 const fichaVale=f=>!!f&&RACAS.some(r=>r.nome===f.raca&&r.cores.some(c=>c.nome===f.cor))&&SUJ.some(x=>x.nome===f.suj);
@@ -816,15 +911,15 @@ function drawStart(t){drawRoom(cS);drawPet(cS,cli,t,{fur:cli.pres});cS.drawImage
 // ================= o dia: relógio, fila e fechamento =================
 const especieRaca=f=>f.macho?f.raca:f.raca.replace(/^Gato /,'Gata ');
 const servico=f=>f.corte?'Banho e tosa':'Banho';
-function abrirDia(){
-  const R=REGRAS,m=jogo.media,horas=[R.abre,R.abre+Math.round(rnd(10,30))],fichas=jogo.amanha;
-  for(let h=horas[1]+m*rnd(.8,1);h<=R.fecha-1.5*m;h+=m*rnd(.8,1))horas.push(Math.round(h));
+function abrirDia(saudacao=N('dia-comeca','Bom dia! A clínica está aberta.')){
+  const R=REGRAS,m=jogo.media*local().intervalo,horas=[R.abre,R.abre+Math.round(rnd(10,30))],fichas=jogo.amanha;
+  for(let h=horas[1]+m*rnd(.8,1);h<=R.fecha-1.5*jogo.media;h+=m*rnd(.8,1))horas.push(Math.round(h));
   while(horas.length<fichas.length)horas.push(horas[horas.length-1]+30);
   while(fichas.length<horas.length)fichas.push(sortearFicha(fichas)); // quem remarcou vem primeiro
   fichas.forEach((f,i)=>f.chegou=horas[i]);
   Object.assign(jogo,{dia:jogo.dia+1,min:R.abre,extra:false,fila:[],chegadas:fichas,amanha:[],atual:null,lida:null,av:null,
-    hoje:{feitos:[],entrou:0,gastos:{shampoo:0,agua:0,energia:0,lamina:0},perdidos:[],vistos:0,extra:0,horas:0}});
-  minis.clear();passar(0);abrirSala('',[N('dia-comeca','Bom dia! A clínica está aberta.')]);
+    hoje:{feitos:[],entrou:0,gastos:{shampoo:0,agua:0,energia:0,lamina:0},perdidos:[],vistos:0,extra:0,horas:0,contas:[]}});
+  minis.clear();passar(0);abrirSala('',[saudacao]);
 }
 // O relógio anda: chegam clientes e quem esperou demais vai embora.
 function passar(m){
@@ -868,6 +963,7 @@ function abrirSala(aviso='',antes=[]){
   irPara('sala');desenharRelogio();
   $('dTitulo').textContent=`${DIAS[(jogo.dia-1)%5]}, dia ${jogo.dia}`;
   $('dTempo').textContent=fim?`São ${hora(jogo.min)}. O dia de trabalho acabou às ${hora(R.fecha)}.`:`São ${hora(jogo.min)}. A clínica fecha às ${hora(R.fecha)}.`;
+  const venc=vencimento(),contas=somaContas();$('dContas').textContent=!contas?'':venc===jogo.dia?`Hoje é dia de pagar as contas: ${brl(contas)}.`:`Contas na ${nomeDia(venc)}, dia ${venc}: ${brl(contas)}.`;
   $('dBarra').style.width=clamp((jogo.min-R.abre)/(R.fecha-R.abre))*100+'%';$('dBarra').style.background=fim?'#ff6b57':'';
   const [id,txt]=pode?['escolha-cliente','Quem você vai atender agora?']
     :decide?['hora-fechar','O dia de trabalho acabou! Quer fechar ou fazer hora extra?']
@@ -899,6 +995,10 @@ $('bFechar').onclick=()=>{
   if(tela!=='sala')return;const H=jogo.hoje;
   H.horas=horaExtra(jogo.min);H.extra=r2(H.horas*REGRAS.horaExtra);jogo.caixa=r2(jogo.caixa-H.extra);
   jogo.amanha=[...jogo.fila,...jogo.chegadas];jogo.amanha.forEach(f=>f.voltou=true);jogo.fila=[];jogo.chegadas=[];
+  if(vencimento()===jogo.dia){ // sexta-feira: aluguel e parcelas
+    const E=jogo.clinica.emprestimos;H.contas=contasSemana();jogo.caixa=r2(jogo.caixa-somaContas());
+    E.forEach(e=>e.restam--);H.quitou=E.some(e=>e.restam<=0);jogo.clinica.emprestimos=E.filter(e=>e.restam>0);
+  }
   abrirFim();
 };
 function abrirFim(){
@@ -907,19 +1007,283 @@ function abrirFim(){
   const est='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="currentColor"/></svg>';
   $('fFeitos').replaceChildren(...H.feitos.map(f=>{const d=document.createElement('div'),e=document.createElement('span'),q=document.createElement('small'),b=document.createElement('b');
     d.className='feito';e.textContent=f.nome;q.textContent=`${f.servico} · ${brl(f.valor)}`;e.append(q);b.innerHTML=est;b.append(String(f.nota).replace('.',','));d.append(e,b);return d}));
-  const notas=[...(n?[]:['Nenhum pet foi atendido hoje.']),...H.perdidos.map(p=>p.por==='preco'?`${p.tutor} achou caro e foi embora.`:`${p.tutor} e ${p.nome} cansaram de esperar.`),...jogo.amanha.map(f=>`${f.tutor} e ${f.nome} voltam amanhã.`)];
+  const vermelho=jogo.caixa<0;
+  const notas=[...(vermelho?['O caixa ficou no vermelho: a clínica está devendo. Com mais atendimentos, ela se recupera.']:[]),...(H.quitou?['Você terminou de pagar um empréstimo. Parabéns!']:[]),...(n?[]:['Nenhum pet foi atendido hoje.']),...H.perdidos.map(p=>p.por==='preco'?`${p.tutor} achou caro e foi embora.`:`${p.tutor} e ${p.nome} cansaram de esperar.`),...jogo.amanha.map(f=>`${f.tutor} e ${f.nome} voltam amanhã.`)];
   $('fNotas').replaceChildren(...notas.map(x=>{const l=document.createElement('li');l.textContent=x;return l}));
   linhas($('fContas'),[[`Você recebeu (${n} ${n===1?'pet':'pets'})`,brl(H.entrou)],['Shampoo','− '+brl(g.shampoo)],['Água','− '+brl(g.agua)],['Energia do secador','− '+brl(g.energia)],
     ...(g.lamina?[['Desgaste da lâmina','− '+brl(g.lamina)]]:[]),...(H.extra?[[`Hora extra (${duracao(H.horas*60)})`,'− '+brl(H.extra)]]:[]),
-    [lucro<0?'Prejuízo do dia':'Lucro do dia',brl(Math.abs(lucro)),1],['Caixa da clínica',brl(jogo.caixa),1]]);
+    [lucro<0?'Prejuízo do dia':'Lucro do dia',brl(Math.abs(lucro)),1],...H.contas.map(([a,v])=>[a,'− '+brl(v)]),['Caixa da clínica',brl(jogo.caixa),1]]);
   $('bAmanha').textContent=`Começar o dia ${jogo.dia+1}`;
   irPara('fim');
-  dizer([lucro<0?N('fim-dia-prejuizo','Hoje a clínica gastou mais do que ganhou. Amanhã vai ser melhor!'):N('fim-dia','Fim do dia! Veja quanto a clínica ganhou.')]);
+  dizer([lucro<0?N('fim-dia-prejuizo','Hoje a clínica gastou mais do que ganhou. Amanhã vai ser melhor!'):N('fim-dia','Fim do dia! Veja quanto a clínica ganhou.'),...(H.contas.length?[N('contas-semana','Sexta-feira é dia de pagar as contas da semana.')]:[]),...(vermelho?[N('caixa-vermelho','O caixa ficou no vermelho. Vamos trabalhar para recuperar!')]:[])]);
 }
 $('bAmanha').onclick=()=>{if(tela==='fim')abrirDia()};
+$('bEscritorio').onclick=()=>{if(tela==='sala')abrirObra('hub')};
 function linhas(el,rows){
   el.replaceChildren(...rows.map(([a,b,total])=>{const r=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b');r.className='row'+(total?' total':'');x.textContent=a;y.textContent=b;r.append(x,y);return r}));
 }
+
+// ================= o negócio: contas da semana =================
+const nomeDia=d=>DIAS[(d-1)%5].toLowerCase();
+const quando=d=>d===jogo.dia+1?'amanhã':`na ${nomeDia(d)}, dia ${d}`;
+// As contas vencem na sexta-feira. A primeira semana depois de abrir já foi paga no contrato.
+function vencimento(){let d=jogo.dia;const c=jogo.clinica;while((d-1)%5!==4||d-c.inaugurou<4)d++;return d}
+function contasSemana(){
+  const c=jogo.clinica;
+  return [...(c.comprado?[]:[['Aluguel da semana',local().aluguel]]),...c.emprestimos.map(e=>[`Parcela do empréstimo (${e.n-e.restam+1} de ${e.n})`,e.parcela])];
+}
+const somaContas=()=>contasSemana().reduce((a,[,v])=>a+v,0);
+const creditoLivre=()=>NEGOCIO.credito-jogo.clinica.emprestimos.reduce((a,e)=>a+e.valor,0);
+const parcelaDe=(v,n)=>Math.ceil(v*(1+NEGOCIO.juros*n)/n);
+const quitacao=e=>Math.ceil(e.valor*e.restam/e.n); // pagando antes, some o juro das semanas que faltam
+
+// ================= o negócio: o que falta para abrir =================
+const pronto=id=>{const d=jogo.clinica.prazos[id];return d!=null&&d<=jogo.dia};
+const pedido=id=>jogo.clinica.prazos[id]!=null;
+const reformaOk=()=>!!jogo.clinica.imovel&&local().reforma.every(pronto);
+const licencaOk=id=>id==='sanitaria'?jogo.clinica.vistoriaOk:pronto(id);
+const licencasOk=()=>Object.keys(LICENCAS).every(licencaOk);
+function tem(req){const c=jogo.clinica;return req==='marca'?c.marcaOk:req==='banho'?c.servicos.banho:req==='reforma'?reformaOk():pronto(req)}
+const faltaPara=id=>LICENCAS[id].pede.filter(r=>!tem(r));
+function faltaGastar(){
+  const c=jogo.clinica,soma=(o,ids)=>ids.filter(i=>!pedido(i)).reduce((a,i)=>a+o[i].preco,0);
+  return (c.servicos.banho?0:SERVICOS.banho.preco)+soma(REFORMAS,local().reforma)+soma(LICENCAS,Object.keys(LICENCAS));
+}
+// Orienta a criança: qual é a próxima coisa a fazer.
+function proximoPasso(){
+  const c=jogo.clinica;
+  if(c.aberta)return 'escritorio';
+  if(!c.imovel)return 'imovel';
+  if(!c.marcaOk)return 'marca';
+  if(pronto('sanitaria')&&!c.vistoriaOk)return 'vistoria';
+  const menor=l=>l.length?Math.min(...l.map(x=>x.preco)):null;
+  const abertos=[['licencas',menor(Object.keys(LICENCAS).filter(i=>!pedido(i)&&!faltaPara(i).length).map(i=>LICENCAS[i]))],
+    ['servicos',c.servicos.banho?null:SERVICOS.banho.preco],['reforma',menor(local().reforma.filter(i=>!pedido(i)).map(i=>REFORMAS[i]))]].filter(x=>x[1]!==null);
+  const da=abertos.find(x=>x[1]<=jogo.caixa);
+  if(da)return da[0];
+  if(abertos.length)return 'banco';
+  return reformaOk()&&licencasOk()?'inaugurar':'esperar';
+}
+const PASSOS={ // [o que falar, texto do botão]
+  imovel:['Primeiro, escolha o imóvel da clínica.','Escolher o imóvel'],
+  marca:['Agora, crie o nome e a logomarca.','Criar a logomarca'],
+  servicos:['Compre os equipamentos para dar banho.','Ver os serviços'],
+  reforma:['A prefeitura pede uma reforma. Vamos começar?','Ver a reforma'],
+  licencas:['Tem licença para pedir!','Ver as licenças'],
+  banco:['Falta dinheiro. O banco pode emprestar.','Ir ao banco'],
+  vistoria:['A fiscal da vigilância sanitária vem hoje!','Receber a vistoria'],
+  esperar:['Por hoje é só. Agora é esperar os prazos.','Ir para o próximo dia'],
+  inaugurar:['Tudo pronto! Sua clínica já pode abrir!','Inaugurar a clínica'],
+  escritorio:['Este é o seu escritório. O que você quer fazer?','Voltar para a sala de espera']
+};
+const DICAS={ // [título, explicação falada ao abrir]
+  imovel:['Imóvel','Compare o aluguel e a reforma antes de escolher.'],
+  marca:['Nome e logomarca','Escreva o nome da clínica e escolha o desenho.'],
+  servicos:['Serviços','Cada serviço precisa dos seus equipamentos.'],
+  reforma:['Reforma','Cada obra deixa a clínica mais segura.'],
+  licencas:['Licenças','Cada licença tem um prazo, e algumas precisam de outra antes.'],
+  banco:['Banco','O banco empresta dinheiro, e você devolve um pouco mais. Isso se chama juros.'],
+  vistoria:['Vistoria','Arrume a clínica para a fiscal: ache os problemas e toque neles.']
+};
+
+// ================= o negócio: logomarca e fachada =================
+const CORES=[['#0f6e6a','verde'],['#2b8fd6','azul'],['#7c4a9e','roxo'],['#e86aa6','rosa'],['#ff6b57','coral'],['#f6c945','amarelo'],['#1d2b2a','preto'],['#ffffff','branco']];
+const FORMAS={circulo:['círculo','<circle cx="50" cy="50" r="46"/>'],quadrado:['quadrado','<rect x="5" y="5" width="90" height="90" rx="20"/>'],
+  escudo:['escudo','<path d="M50 4L92 16V50C92 74 72 90 50 97C28 90 8 74 8 50V16Z"/>'],hexagono:['hexágono','<path d="M50 3L92 27V73L50 97L8 73V27Z"/>']};
+// f = cor do fundo, para os olhos e a porta
+const SIMBOLOS={
+  pata:['patinha',()=>'<ellipse cx="50" cy="63" rx="18" ry="15"/><ellipse cx="27" cy="47" rx="8" ry="11"/><ellipse cx="42" cy="32" rx="8" ry="11"/><ellipse cx="58" cy="32" rx="8" ry="11"/><ellipse cx="73" cy="47" rx="8" ry="11"/>'],
+  osso:['osso',()=>'<rect x="30" y="42" width="40" height="16"/><circle cx="29" cy="41" r="10"/><circle cx="29" cy="59" r="10"/><circle cx="71" cy="41" r="10"/><circle cx="71" cy="59" r="10"/>'],
+  coracao:['coração',()=>'<path d="M50 76C18 56 22 28 38 28C45 28 50 33 50 39C50 33 55 28 62 28C78 28 82 56 50 76Z"/>'],
+  casa:['casinha',f=>`<path d="M50 22L80 48H72V76H28V48H20Z"/><path d="M42 76V62A8 8 0 0 1 58 62V76Z" fill="${f}"/>`],
+  gato:['gato',f=>`<path d="M27 50V22L42 34H58L73 22V50A23 25 0 0 1 27 50Z"/><g fill="${f}"><circle cx="41" cy="50" r="4"/><circle cx="59" cy="50" r="4"/><path d="M46 59H54L50 64Z"/></g>`],
+  cachorro:['cachorro',f=>`<ellipse cx="50" cy="52" rx="22" ry="25"/><ellipse cx="25" cy="46" rx="8" ry="19" transform="rotate(14 25 46)"/><ellipse cx="75" cy="46" rx="8" ry="19" transform="rotate(-14 75 46)"/><g fill="${f}"><circle cx="42" cy="47" r="4"/><circle cx="58" cy="47" r="4"/><ellipse cx="50" cy="61" rx="7" ry="5"/></g>`]
+};
+const escapar=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const logoSVG=(L,attr='')=>`<svg viewBox="0 0 100 100" ${attr}><g fill="${L.fundo}" stroke="rgba(0,0,0,.18)" stroke-width="2">${FORMAS[L.forma][1]}</g><g fill="${L.cor}">${SIMBOLOS[L.simbolo][1](L.fundo)}</g></svg>`;
+const nomeClinica=()=>(jogo.clinica.logo?.nome||'').trim()||'Minha clínica';
+function marcaNoTopo(){
+  const c=jogo.clinica,tem=c.marcaOk&&c.logo;$('hLogo').classList.toggle('hide',!tem);
+  $('hLogo').innerHTML=tem?logoSVG(c.logo):'';$('hSub').textContent=tem?nomeClinica():'Entrega 4: abrir o negócio';
+}
+function fachada(tipo,placa=true){
+  const c=jogo.clinica,j=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#bfe6f5" stroke="#fff" stroke-width="5"/>`,
+    porta=(x,y,h)=>`<rect x="${x}" y="${y}" width="40" height="${h}" rx="4" fill="#0f6e6a"/><circle cx="${x+32}" cy="${y+h/2}" r="3" fill="#f6c945"/>`,
+    arv=x=>`<rect x="${x-5}" y="130" width="10" height="42" fill="#8a5a2b"/><circle cx="${x}" cy="112" r="30" fill="#5fb06b"/>`;
+  let p='<rect width="480" height="200" fill="#cfeaf6"/><circle cx="440" cy="34" r="18" fill="#f6c945"/><rect x="-900" y="172" width="2280" height="28" fill="#b9bec4"/><rect x="-900" y="168" width="2280" height="8" fill="#dfe3e6"/>',y=74;
+  if(tipo==='sala')p+='<rect x="20" y="50" width="110" height="120" fill="#d9cdbb"/><rect x="350" y="36" width="110" height="134" fill="#cdbfd6"/><rect x="130" y="56" width="220" height="114" fill="#f4dcc0"/>'+j(152,112,90,44)+porta(282,106,64);
+  else if(tipo==='loja')p+='<rect x="80" y="40" width="320" height="130" fill="#f9e7c8"/>'+j(100,112,90,48)+j(290,112,90,48)+porta(220,104,66)+[...Array(8)].map((_,i)=>`<rect x="${80+i*40}" y="92" width="40" height="14" fill="${i%2?'#fff':'#ff6b57'}"/>`).join(''),y=62;
+  else if(tipo==='casa')p+=arv(60)+arv(420)+'<path d="M110 78L240 14L370 78Z" fill="#b5553f"/><rect x="130" y="76" width="220" height="94" fill="#fdf3df"/>'+j(146,112,60,38)+j(274,112,60,38)+porta(220,108,62)+[...Array(20)].map((_,i)=>i>7&&i<12?'':`<rect x="${8+i*24}" y="146" width="10" height="26" rx="3" fill="#fff" stroke="#cbd3d1"/>`).join(''),y=72;
+  else p+='<rect x="70" y="60" width="340" height="110" fill="#e6dccb"/><rect x="150" y="84" width="180" height="46" rx="8" fill="#fff" stroke="#ff6b57" stroke-width="4"/><text x="240" y="113" text-anchor="middle" font-size="20" font-weight="800" fill="#1d2b2a" font-family="Nunito,sans-serif">Qual será a sua?</text>';
+  if(placa&&tipo&&c.marcaOk){
+    const n=nomeClinica();
+    p+=`<rect x="138" y="${y-20}" width="204" height="40" rx="10" fill="#fff" stroke="#e6dccb" stroke-width="2"/>${logoSVG(c.logo,`x="143" y="${y-17}" width="34" height="34"`)}<text x="258" y="${y+1}" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(19,255/n.length).toFixed(1)}" font-weight="800" fill="#1d2b2a" font-family="'Baloo 2',Nunito,sans-serif">${escapar(n)}</text>`;
+  }
+  if(placa&&tipo&&!c.aberta)p+='<g transform="rotate(-8 240 150)"><rect x="150" y="136" width="180" height="26" fill="#f6c945"/><text x="240" y="150" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="#1d2b2a" font-family="Nunito,sans-serif">EM BREVE</text></g>';
+  return `<svg viewBox="0 0 480 200" role="img" aria-label="${tipo?IMOVEIS[tipo].nome:'Imóvel ainda não escolhido'}">${p}</svg>`;
+}
+
+// ================= o negócio: telas =================
+const el=(tag,p={},...f)=>{const e=document.createElement(tag);
+  for(const k in p){const v=p[k];if(k==='html')e.innerHTML=v;else if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}
+  e.append(...f.flat().filter(x=>x!=null&&x!==false));return e};
+let confirma=null,bValor=1000,bSemanas=8,vistMsg='',vistDica=0;
+function abrirObra(painel='hub',antes=[]){
+  jogo.painel=painel;confirma=null;vistMsg='';irPara('obra');desenharObra();
+  const p=proximoPasso(),fala=painel==='hub'?N('obra-'+p,PASSOS[p][0]):N('painel-'+painel,DICAS[painel][1]);
+  dizer([...antes,fala]);
+}
+function desenharObra(){
+  const p=jogo.painel,c=jogo.clinica;marcaNoTopo();showStats();
+  $('cVist').classList.toggle('hide',p!=='vistoria');
+  $('oTopo').replaceChildren(...(p==='hub'?[el('div',{class:'rua',html:fachada(c.imovel)})]
+    :[el('div',{class:'topo'},el('h2',{},DICAS[p][0]),el('button',{class:'alt',onclick:()=>abrirObra('hub')},'Voltar')),el('div',{class:'sub'},DICAS[p][1])]));
+  $('oCorpo').replaceChildren(...PAINEIS[p]());
+}
+// Compra na hora: confere o caixa, paga uma vez e redesenha.
+function comprar(preco,fazer,falas=[]){
+  if(tela!=='obra'||jogo.caixa<preco)return;
+  jogo.caixa=r2(jogo.caixa-preco);fazer();confirma=null;salvar();desenharObra();if(falas.length)dizer(falas);
+}
+const botaoPagar=(txt,preco,fazer,falas)=>[el('button',{class:'hot',disabled:jogo.caixa<preco,onclick:()=>comprar(preco,fazer,falas)},`${txt} ${brl(preco)}`),
+  jogo.caixa<preco&&el('div',{class:'warn',style:'flex:1 1 100%'},`Falta ${brl(preco-jogo.caixa)} no caixa.`+(jogo.painel!=='banco'&&creditoLivre()>0?' O banco pode emprestar.':''))];
+const item=(x,ok,status,...acao)=>el('div',{class:'item'+(ok?' pronto':'')},el('div',{},el('h3',{},x.nome),el('div',{class:'tip'},x.porque),status&&el('div',{class:ok?'ok':'rot'},status)),...acao);
+const linhaDe=(a,b)=>el('div',{class:'linha'},el('span',{},a),el('span',{},b));
+
+const PAINEIS={
+  hub(){
+    const c=jogo.clinica,p=proximoPasso(),[txt,bt]=PASSOS[p],falta=c.imovel&&!c.aberta?faltaGastar():0,novas=jogo.novas.filter(i=>i!=='sanitaria'||!c.vistoriaOk);
+    const ir=()=>p==='esperar'?outroDia():p==='inaugurar'?inaugurar():p==='escritorio'?abrirSala():abrirObra(p);
+    const conta=(ids,f)=>ids.filter(f).length+' de '+ids.length+' prontas',L=Object.keys(LICENCAS),comprados=Object.keys(SERVICOS).filter(k=>c.servicos[k]);
+    const partes=[
+      ['imovel',!!c.imovel,c.imovel?local().nome+(c.comprado?' (é sua!)':''):'Falta escolher',true],
+      ['marca',c.marcaOk,c.marcaOk?nomeClinica():'Falta criar',!!c.imovel],
+      ['servicos',c.servicos.banho,comprados.length?comprados.map(k=>SERVICOS[k].nome).join(', '):'Falta comprar',!!c.imovel],
+      ...(c.aberta?[]:[['reforma',reformaOk(),c.imovel?conta(local().reforma,pronto):'Escolha o imóvel antes',!!c.imovel],
+        ['licencas',licencasOk(),c.imovel?conta(L,licencaOk):'Escolha o imóvel antes',!!c.imovel]]),
+      ['banco',false,c.emprestimos.length?`Faltam ${c.emprestimos.reduce((a,e)=>a+e.restam,0)} parcelas`:'Pegar dinheiro emprestado',true]];
+    return [
+      el('div',{class:'topo'},el('h2',{},c.aberta?'Escritório':'Abrir a clínica'),el('div',{class:'rot'},`${DIAS[(jogo.dia-1)%5]}, dia ${jogo.dia}`)),
+      novas.length>0&&el('div',{class:'sub ok',role:'status'},novas.map(i=>i==='sanitaria'?'A vistoria é hoje!':`${(REFORMAS[i]||LICENCAS[i]).nome}: pronto!`).join(' ')),
+      el('div',{class:'bar'},el('div',{class:'hint'},txt),el('button',{class:'hot',onclick:ir},bt),
+        !c.aberta&&c.imovel&&!['esperar','inaugurar'].includes(p)&&el('button',{class:'alt',onclick:outroDia},'Ir para o próximo dia')),
+      falta>0&&el('div',{class:'sub'},`Ainda falta pagar ${brl(falta)} para abrir. `+(falta>jogo.caixa?`No caixa tem ${brl(jogo.caixa)}: vão faltar ${brl(falta-jogo.caixa)}.`:`No caixa tem ${brl(jogo.caixa)}: vão sobrar ${brl(jogo.caixa-falta)}.`)),
+      c.aberta&&somaContas()>0&&el('div',{class:'sub'},`Próximas contas: ${contasSemana().map(([a,v])=>`${a}, ${brl(v)}`).join('; ')}. Vencem ${vencimento()===jogo.dia?'hoje':quando(vencimento())}.`),
+      el('div',{class:'passos'},...partes.map(([id,ok,st,livre])=>el('button',{class:'passo'+(ok?' pronto':'')+(id===p?' vez':''),disabled:!livre,onclick:()=>abrirObra(id)},el('b',{},DICAS[id][0]),el('span',{},(ok&&!c.aberta?'✓ ':'')+st))))
+    ].filter(Boolean);
+  },
+  imovel(){
+    const c=jogo.clinica;
+    const ficha=(id,...fim)=>{const m=IMOVEIS[id];return el('div',{class:'card'},el('div',{class:'pic',html:fachada(id,id===c.imovel)}),el('div',{class:'corpo'},el('h3',{},m.nome),el('div',{class:'tip'},m.desc),...fim))};
+    if(c.imovel){
+      const m=local();
+      return [el('div',{class:'filas casas'},ficha(c.imovel,linhaDe('Aluguel por semana',c.comprado?'não paga mais':brl(m.aluguel)),
+        c.comprado?el('div',{class:'ok'},'O imóvel é seu!'):linhaDe('Preço para comprar',brl(m.compra)),
+        !c.comprado&&(!c.aberta?el('div',{class:'tip'},'Depois de abrir, você pode juntar dinheiro e comprar.')
+          :confirma==='comprar'?[el('div',{class:'rot'},`Comprar e nunca mais pagar aluguel? Vão sobrar ${brl(jogo.caixa-m.compra)}.`),...botaoPagar('Sim, comprar por',m.compra,()=>c.comprado=true,[N('comprou','Parabéns! O imóvel agora é seu.')]),el('button',{class:'alt',onclick:()=>{confirma=null;desenharObra()}},'Agora não')]
+          :jogo.caixa>=m.compra?el('button',{class:'hot',onclick:()=>{confirma='comprar';desenharObra()}},'Comprar o imóvel'):el('div',{class:'tip'},`Faltam ${brl(m.compra-jogo.caixa)} para comprar.`))))];
+    }
+    const ids=confirma?[confirma]:Object.keys(IMOVEIS);
+    return [el('div',{class:'filas casas'},ids.map(id=>{const m=IMOVEIS[id];return ficha(id,linhaDe('Aluguel por semana',brl(m.aluguel)),linhaDe('Reforma',brl(m.reforma.reduce((a,r)=>a+REFORMAS[r].preco,0))),linhaDe('Para comprar um dia',brl(m.compra)),
+      confirma?[el('div',{class:'rot'},'Assinar o contrato? A primeira semana é paga agora. Depois não dá para trocar.'),...botaoPagar('Assinar e pagar',m.aluguel,()=>{c.imovel=id;abrirObra('hub')}),el('button',{class:'alt',onclick:()=>{confirma=null;desenharObra()}},'Ver os outros')]
+        :el('button',{class:'hot',onclick:()=>{confirma=id;desenharObra()}},'Quero este'))}))];
+  },
+  marca(){
+    const c=jogo.clinica,L=c.logo??={nome:'',simbolo:'pata',forma:'circulo',fundo:'#0f6e6a',cor:'#ffffff'};
+    const nome=el('b',{},L.nome||'Nome da clínica'),ok=el('button',{class:'hot',disabled:!L.nome.trim(),onclick:()=>{L.nome=L.nome.trim();c.marcaOk=true;abrirObra('hub')}},'Ficou pronta!');
+    const campo=el('input',{id:'oNome',maxlength:18,autocomplete:'off',spellcheck:'false',value:L.nome,oninput:()=>{L.nome=campo.value;nome.textContent=L.nome||'Nome da clínica';ok.disabled=!L.nome.trim();salvar()}});
+    const muda=f=>()=>{f();salvar();desenharObra()};
+    const grade=(rot,k,ids,html,cls)=>el('div',{},el('div',{class:'rot'},rot),el('div',{class:'esc'},ids.map(([id,n])=>el('button',{class:cls||'','aria-label':n,title:n,'aria-pressed':String(L[k]===id),disabled:(k==='cor'&&id===L.fundo)||(k==='fundo'&&id===L.cor),style:cls?'background:'+id:null,html:html?html(id):'',onclick:muda(()=>L[k]=id)}))));
+    const neutro={fundo:'#0f6e6a',cor:'#ffffff'};
+    return [el('div',{class:'marca'},
+      el('div',{class:'logoG'},el('div',{style:'display:contents',html:logoSVG(L)}),nome),
+      el('div',{class:'opcoes'},el('label',{class:'rot',for:'oNome'},'Nome da clínica'),campo,
+        grade('Desenho','simbolo',Object.entries(SIMBOLOS).map(([k,v])=>[k,v[0]]),id=>logoSVG({...neutro,simbolo:id,forma:'quadrado'})),
+        grade('Forma','forma',Object.entries(FORMAS).map(([k,v])=>[k,v[0]]),id=>`<svg viewBox="0 0 100 100" fill="#0f6e6a">${FORMAS[id][1]}</svg>`),
+        grade('Cor do fundo','fundo',CORES,null,'cor'),grade('Cor do desenho','cor',CORES,null,'cor'),
+        el('div',{class:'bar',style:'padding:0'},ok,el('button',{class:'alt',onclick:muda(()=>{L.simbolo=pick(Object.keys(SIMBOLOS));L.forma=pick(Object.keys(FORMAS));L.fundo=pick(CORES)[0];L.cor=pick(CORES.filter(x=>x[0]!==L.fundo))[0]})},'Surpresa'))))];
+  },
+  servicos(){
+    const c=jogo.clinica;
+    return [el('div',{class:'itens'},Object.entries(SERVICOS).map(([id,x])=>item(x,c.servicos[id],c.servicos[id]?'✓ Comprado'+(c.aberta&&c.desde?.[id]>jogo.dia?': os clientes começam a pedir amanhã':''):id==='banho'?'Precisa ter para abrir':'Pode comprar agora ou depois',
+      ...(c.servicos[id]?[]:botaoPagar('Comprar por',x.preco,()=>{c.servicos[id]=true;(c.desde??={})[id]=jogo.dia+1})))))];
+  },
+  reforma(){
+    const c=jogo.clinica;
+    return [el('div',{class:'itens'},local().reforma.map(id=>{const x=REFORMAS[id],ok=pronto(id);
+      return item(x,ok,ok?'✓ Pronto':pedido(id)?`Em obra: fica pronto ${quando(c.prazos[id])}`:`Demora ${x.dias} ${x.dias===1?'dia':'dias'}`,...(pedido(id)?[]:botaoPagar('Fazer por',x.preco,()=>c.prazos[id]=jogo.dia+x.dias)))}))];
+  },
+  licencas(){
+    const c=jogo.clinica;
+    return [el('div',{class:'itens'},Object.entries(LICENCAS).map(([id,x])=>{
+      const ok=licencaOk(id),falta=faltaPara(id),vist=id==='sanitaria'&&pronto(id)&&!ok;
+      return item(x,ok,ok?'✓ Aprovado':vist?'A vistoria é hoje!':pedido(id)?`Pedido feito: ${id==='sanitaria'?'a fiscal vem':'fica pronto'} ${quando(c.prazos[id])}`:falta.length?'Antes, precisa de: '+falta.map(f=>PEDE[f]).join(', ')+'.':`Demora ${x.dias} ${x.dias===1?'dia útil':'dias úteis'}`,
+        ...(vist?[el('button',{class:'hot',onclick:()=>abrirObra('vistoria')},'Receber a vistoria')]:ok||pedido(id)||falta.length?[]:botaoPagar('Pedir por',x.preco,()=>c.prazos[id]=jogo.dia+x.dias,[N('pedido-feito','Pedido feito! Agora é esperar o prazo.')])))}))];
+  },
+  banco(){
+    const c=jogo.clinica,livre=creditoLivre(),B=NEGOCIO;bValor=clamp(bValor,B.passo,Math.max(B.passo,livre));
+    const p=parcelaDe(bValor,bSemanas),total=p*bSemanas,muda=v=>()=>{bValor=clamp(bValor+v,B.passo,livre);desenharObra()};
+    return [el('div',{class:'itens'},
+      ...c.emprestimos.map((e,i)=>item({nome:`Empréstimo de ${brl(e.valor)}`,porque:`Faltam ${e.restam} de ${e.n} parcelas de ${brl(e.parcela)}, toda sexta-feira.`},false,`Pagando tudo agora, economiza ${brl(e.parcela*e.restam-quitacao(e))}`,
+        ...botaoPagar('Quitar por',quitacao(e),()=>c.emprestimos.splice(i,1),[N('quitou','Empréstimo pago! Você não deve mais nada por ele.')]))),
+      livre>=B.passo?el('div',{class:'item'},el('div',{},el('h3',{},'Quanto você quer pegar?'),
+        el('div',{class:'price'},el('button',{class:'alt','aria-label':'Pegar menos',disabled:bValor<=B.passo,onclick:muda(-B.passo)},'−'),el('output',{style:'font:800 34px "Baloo 2",sans-serif;min-width:130px;text-align:center'},brl(bValor)),el('button',{class:'alt','aria-label':'Pegar mais',disabled:bValor>=livre,onclick:muda(B.passo)},'+')),
+        el('div',{class:'rot',style:'margin-top:8px'},'Em quanto tempo vai pagar?'),
+        el('div',{class:'esc'},B.semanas.map(n=>el('button',{style:'width:auto;color:var(--ink);padding:5px 16px','aria-pressed':String(n===bSemanas),onclick:()=>{bSemanas=n;desenharObra()}},`${n} semanas`)))),
+        el('div',{},linhaDe('Você recebe hoje',brl(bValor)),linhaDe(`Paga ${bSemanas} parcelas de`,brl(p)),linhaDe('No fim, devolve',brl(total)),linhaDe('Juros',brl(total-bValor)),
+          el('div',{class:'tip'},c.aberta?`Primeira parcela ${vencimento()===jogo.dia?'hoje':quando(vencimento())}.`:'As parcelas só começam depois que a clínica abrir.'),
+          el('button',{class:'hot',style:'margin-top:8px',onclick:()=>{if(tela!=='obra'||creditoLivre()<bValor)return;c.emprestimos.push({valor:bValor,n:bSemanas,restam:bSemanas,parcela:p});jogo.caixa=r2(jogo.caixa+bValor);salvar();desenharObra();dizer([N('emprestimo','Dinheiro no caixa! Não esqueça das parcelas toda sexta-feira.')])}},`Pegar ${brl(bValor)}`)))
+        :el('div',{class:'item'},el('div',{},el('h3',{},'O banco já emprestou tudo o que podia'),el('div',{class:'tip'},'Pague as parcelas para poder pegar de novo.'))))];
+  },
+  vistoria(){
+    const V=vistoria(),n=V.achados.length,t=V.lista.length,fim=n>=t;
+    return [el('div',{class:'bar'},el('div',{class:'hint',role:'status'},fim?'Tudo em ordem! A clínica foi aprovada!':vistMsg||`Tem ${t} problemas. Toque neles para arrumar.`),el('div',{class:'igual'},`${n} de ${t}`),
+      fim?el('button',{class:'hot',onclick:()=>abrirObra('hub')},'Que bom!'):el('button',{class:'alt',onclick:()=>{vistDica=performance.now()+2500}},'Dica'))];
+  }
+};
+function outroDia(){ // montando a clínica: um dia útil de espera
+  if(tela!=='obra'||jogo.clinica.aberta)return;jogo.dia++;
+  jogo.novas=Object.keys(jogo.clinica.prazos).filter(i=>jogo.clinica.prazos[i]===jogo.dia);
+  abrirObra('hub',jogo.novas.length?[N('ficou-pronto','Boa notícia! Um prazo terminou.')]:[]);
+}
+function inaugurar(){
+  if(tela!=='obra'||proximoPasso()!=='inaugurar')return;
+  Object.assign(jogo.clinica,{aberta:true,inaugurou:jogo.dia+1});jogo.novas=[];
+  abrirDia(N('inaugurou','Parabéns! A sua clínica está aberta!'));
+}
+
+// ---- minijogo da vistoria: achar e arrumar os problemas ----
+const cV=$('cVist').getContext('2d');
+const tracos=(c,cor,w,...ls)=>{c.strokeStyle=cor;c.lineWidth=w;c.lineCap='round';c.beginPath();for(const [x,y,...r] of ls){c.moveTo(x,y);for(let i=0;i<r.length;i+=2)c.lineTo(r[i],r[i+1])}c.stroke()};
+const bola=(c,cor,x,y,rx,ry=rx)=>{c.fillStyle=cor;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
+const PROBLEMAS={
+  poca:{x:270,y:446,txt:'Poça no chão: alguém pode escorregar.',d:(c,x,y)=>{bola(c,'#6db9e8',x,y,52,14);bola(c,'#6db9e8',x+38,y+9,24,8);bola(c,'#cfeafa',x-16,y-4,16,4)}},
+  lixo:{x:722,y:412,txt:'Saco de lixo: junta inseto e cheiro ruim.',d:(c,x,y)=>{bola(c,'#374151',x,y+10,40,36);c.fillStyle='#374151';c.beginPath();c.moveTo(x-12,y-20);c.lineTo(x-20,y-44);c.lineTo(x+20,y-44);c.lineTo(x+12,y-20);c.fill();tracos(c,'#f6c945',5,[x-12,y-22,x+12,y-22])}},
+  fio:{x:560,y:250,txt:'Fio solto: pode dar choque.',d:(c,x,y)=>{c.fillStyle='#fff';c.beginPath();c.roundRect(x-18,y-34,36,36,6);c.fill();c.strokeStyle='#1d2b2a';c.lineWidth=5;c.beginPath();c.moveTo(x,y-12);c.bezierCurveTo(x+40,y+10,x-40,y+30,x+10,y+54);c.stroke();tracos(c,'#f6a623',4,[x+10,y+56,x+24,y+66],[x+10,y+56,x-4,y+70],[x+10,y+56,x+28,y+52])}},
+  teia:{x:44,y:44,txt:'Teia de aranha: falta limpar o cantinho.',d:c=>{tracos(c,'#8b95a1',2.5,[0,0,92,18],[0,0,74,62],[0,0,18,92]);for(const r of[34,62,86]){c.beginPath();c.moveTo(r,r*.2);c.quadraticCurveTo(r*.72,r*.4,r*.78,r*.65);c.quadraticCurveTo(r*.4,r*.7,r*.2,r);c.stroke()}bola(c,'#1d2b2a',60,50,6)}},
+  toalha:{x:380,y:380,txt:'Toalha suja: cada pet usa uma toalha limpa.',d:(c,x,y)=>{c.fillStyle='#f3ece0';c.beginPath();c.moveTo(x-56,y+12);c.quadraticCurveTo(x-40,y-26,x-8,y-14);c.quadraticCurveTo(x+24,y-32,x+56,y+12);c.fill();bola(c,'#a9804f',x-18,y-2,14,6);bola(c,'#a9804f',x+20,y,10,5)}},
+  racao:{x:480,y:448,txt:'Ração no chão: atrai formiga.',d:(c,x,y)=>{c.fillStyle='#ff6b57';c.beginPath();c.moveTo(x-52,y-14);c.lineTo(x-16,y-22);c.lineTo(x-12,y+12);c.lineTo(x-46,y+16);c.fill();for(let i=0;i<12;i++)bola(c,'#8a5a2b',x-4+(i%6)*12,y-8+(i*7%22),5,4)}},
+  lampada:{x:400,y:46,txt:'Lâmpada queimada: precisa enxergar bem para trabalhar.',d:(c,x,y)=>{tracos(c,'#6b7280',4,[x,0,x,y-18]);c.fillStyle='#4b5563';c.fillRect(x-9,y-22,18,12);bola(c,'#9aa3ad',x,y+8,20,22);tracos(c,'#1d2b2a',3,[x-8,y,x,y+10,x-4,y+18,x+8,y+24])}},
+  caixa:{x:62,y:412,txt:'Caixa na passagem: o caminho precisa ficar livre.',d:(c,x,y)=>{c.fillStyle='#d3a165';c.fillRect(x-44,y-34,88,74);c.fillStyle='#b98447';c.fillRect(x-44,y-34,88,12);c.fillStyle='#f0dcb6';c.fillRect(x-8,y-34,16,74)}}
+};
+function vistoria(){
+  const c=jogo.clinica;if(!c.vist){const l=Object.keys(PROBLEMAS);c.vist={lista:[],achados:[]};while(c.vist.lista.length<NEGOCIO.problemas)c.vist.lista.push(...l.splice(Math.floor(Math.random()*l.length),1))}
+  return c.vist;
+}
+function desenharVistoria(agora){
+  const V=vistoria();drawGroomRoom(cV);drawTable(cV);
+  for(const id of V.lista){const p=PROBLEMAS[id];
+    if(V.achados.includes(id)){bola(cV,'#1f8a4c',p.x,p.y,17);tracos(cV,'#fff',5,[p.x-7,p.y,p.x-2,p.y+6,p.x+8,p.y-6])}else p.d(cV,p.x,p.y)}
+  const alvo=V.lista.find(i=>!V.achados.includes(i));
+  if(alvo&&agora<vistDica){const p=PROBLEMAS[alvo];cV.strokeStyle='#ff6b57';cV.lineWidth=7;cV.beginPath();cV.arc(p.x,p.y,58+6*Math.sin(agora/120),0,7);cV.stroke()}
+}
+$('cVist').addEventListener('click',e=>{
+  if(tela!=='obra'||jogo.painel!=='vistoria')return;
+  const r=$('cVist').getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,V=vistoria(),dist=i=>Math.hypot(PROBLEMAS[i].x-x,PROBLEMAS[i].y-y);
+  const id=V.lista.filter(i=>!V.achados.includes(i)&&dist(i)<64).sort((a,b)=>dist(a)-dist(b))[0];if(!id)return;
+  V.achados.push(id);vistMsg=PROBLEMAS[id].txt;vistDica=0;const fim=V.achados.length===V.lista.length;if(fim)jogo.clinica.vistoriaOk=true;
+  salvar();desenharObra();dizer([N('vist-'+id,vistMsg),...(fim?[N('vist-ok','Tudo em ordem! A clínica foi aprovada!')]:[])]);
+});
 
 // ================= recepção =================
 let preco=60,faixa=[50,80],tentativas=0;
@@ -1110,6 +1474,7 @@ function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   if(!cli){requestAnimationFrame(loop);return}
   if(tela==='start')drawStart(t);
+  if(tela==='obra'&&jogo.painel==='vistoria')desenharVistoria(now);
   if(tela==='rec'&&!$('cRec').classList.contains('hide'))desenharPet(cR,520,380,t);
   if((tela==='banho'||tela==='tosa')&&!pausado){minutos+=dt*REGRAS.ritmo;passar(dt*REGRAS.ritmo);if((sTick+=dt)>3){sTick=0;salvar()}}
   if(tela==='banho'&&!pausado){
@@ -1215,7 +1580,7 @@ function abrirAvaliacao(){
 $('bProx').onclick=()=>{if(tela==='av')abrirSala()};
 
 // ================= navegação, pausa e continuar =================
-const VISTAS={start:'vStart',sala:'vSala',rec:'vRec',banho:'vBanho',tosa:'vTosa',pag:'vPag',av:'vAv',fim:'vFim'};
+const VISTAS={start:'vStart',obra:'vObra',sala:'vSala',rec:'vRec',banho:'vBanho',tosa:'vTosa',pag:'vPag',av:'vAv',fim:'vFim'};
 function irPara(f){
   if(f==='start')salvar();else jogo.fase=f;
   tela=f;for(const k in VISTAS)$(VISTAS[k]).classList.toggle('hide',k!==f);
@@ -1233,16 +1598,25 @@ $('bVoltar').onclick=fecharPausa;
 $('bSair').onclick=()=>{fecharPausa();irPara('start');inicio()};
 function inicio(){
   const novo=jogo.fase==='novo';
-  $('sHint').textContent=novo?'Atenda a fila, cuide bem dos pets e feche o caixa no fim do dia!':jogo.fase==='fim'?`Você terminou o dia ${jogo.dia}. Vamos continuar?`:`Você parou no dia ${jogo.dia}, às ${hora(jogo.min)}. Vamos continuar?`;
+  marcaNoTopo();
+  $('sHint').textContent=novo?'Monte a sua clínica, atenda a fila e feche o caixa no fim do dia!'
+    :jogo.clinica.daE3&&jogo.clinica.inaugurou===jogo.dia?'Agora você pode montar a sua própria clínica! Continue a antiga ou comece tudo de novo.'
+    :!jogo.clinica.aberta?`Você está montando a clínica, no dia ${jogo.dia}. Vamos continuar?`:jogo.fase==='fim'?`Você terminou o dia ${jogo.dia}. Vamos continuar?`:`Você parou no dia ${jogo.dia}, às ${hora(jogo.min)}. Vamos continuar?`;
   $('bAbrir').textContent=novo?'Abrir a clínica':'Continuar';$('bNovo').classList.toggle('hide',novo);$('sConfirma').classList.add('hide');
 }
 $('bNovo').onclick=()=>{$('sConfirma').classList.remove('hide');$('bNovoNao').focus()};
 $('bNovoNao').onclick=()=>$('sConfirma').classList.add('hide');
-$('bNovoSim').onclick=()=>{if(tela!=='start')return;jogo=jogoNovo();abrirDia()};
+$('bNovoSim').onclick=()=>{if(tela!=='start')return;jogo=jogoNovo();comecar()};
+function comecar(){
+  const q=new URLSearchParams(location.search);
+  if(q.has('pronta')||q.has('raca')){jogo.clinica=clinicaPronta(1);return abrirDia()}
+  jogo.dia=1;abrirObra('hub');
+}
 async function continuar(){
   if(ocupado||tela!=='start')return;
   const f=jogo.atual,l=jogo.lida,fase=jogo.fase;
-  if(fase==='novo')return abrirDia();
+  if(fase==='novo')return comecar();
+  if(fase==='obra')return abrirObra(PAINEIS[jogo.painel]?jogo.painel:'hub');
   if(fase==='av'&&jogo.av)return abrirAvaliacao();
   if(fase==='fim')return abrirFim();
   if(f&&l&&['rec','banho','tosa','pag'].includes(fase)){
@@ -1255,7 +1629,7 @@ async function continuar(){
   abrirSala();
 }
 $('bAbrir').onclick=continuar;
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
 const boot=async d=>{
   if(d)jogo=lerJogo(d);
   for(const k of ['fila','chegadas','amanha'])jogo[k]=jogo[k].filter(fichaVale); // raça ou cor que saiu do jogo
