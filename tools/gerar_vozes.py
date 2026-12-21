@@ -298,7 +298,13 @@ def main():
         voz = env[f"VOZ_{f['papel'].upper()}"]
         print(f"[{f['papel']}/{voz}] {f['texto']}", flush=True)
         destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_bytes(pedir_audio(chave, modelo, voz, f["texto"], ESTILO[f["papel"]]))
+        try:
+            destino.write_bytes(pedir_audio(chave, modelo, voz, f["texto"], ESTILO[f["papel"]]))
+        except Erro:
+            if not pasta:  # o que já foi gerado vale: rodar de novo continua daqui
+                print(f"Parei com {atualizar_indice(env, catalogo())} falas prontas. "
+                      "Rode o mesmo comando para continuar.")
+            raise
         if not pasta:
             para_mp3(destino)
         feitas += 1

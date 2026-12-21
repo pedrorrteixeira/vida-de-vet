@@ -6,6 +6,7 @@ import base64
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime
@@ -73,20 +74,26 @@ def salvar_json(caminho, dados):
     os.replace(tmp, caminho)
 
 
-def chamar_api(chave, corpo, timeout=300):
-    pedido = urllib.request.Request(
-        API_URL,
-        data=json.dumps(corpo).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Api-Revision": API_REVISAO, "x-goog-api-key": chave},
-    )
-    try:
-        with urllib.request.urlopen(pedido, timeout=timeout) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        detalhe = e.read().decode("utf-8", "replace").replace(chave, "<chave>")
-        raise Erro(f"A API recusou o pedido (HTTP {e.code}): {detalhe[:800]}") from e
-    except (urllib.error.URLError, TimeoutError) as e:
-        raise Erro(f"Sem resposta da API: {e}") from e
+def chamar_api(chave, corpo, timeout=300, esperas=(10, 30, 60, 60)):
+    """Chama a API. Se ela pedir para esperar (limite de uso ou servidor cheio), tenta de novo."""
+    for espera in (*esperas, None):
+        pedido = urllib.request.Request(
+            API_URL,
+            data=json.dumps(corpo).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Api-Revision": API_REVISAO, "x-goog-api-key": chave},
+        )
+        try:
+            with urllib.request.urlopen(pedido, timeout=timeout) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 503) and espera is not None:
+                print(f"  a API pediu para esperar (HTTP {e.code}); tento de novo em {espera} s...", flush=True)
+                time.sleep(espera)
+                continue
+            detalhe = e.read().decode("utf-8", "replace").replace(chave, "<chave>")
+            raise Erro(f"A API recusou o pedido (HTTP {e.code}): {detalhe[:800]}") from e
+        except (urllib.error.URLError, TimeoutError) as e:
+            raise Erro(f"Sem resposta da API: {e}") from e
 
 
 def achar_bloco(resposta, tipo):
