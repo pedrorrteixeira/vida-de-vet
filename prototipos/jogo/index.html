@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vida de Vet: Entrega 4</title>
+<title>Vida de Vet: Entrega 5</title>
 <meta name="claude:search" content="Protótipo jogável de um jogo infantil de pet shop e clínica veterinária. Chegam cães de várias raças e gatos; o jogador escreve o nome do pet na ficha, combina o preço, dá banho e faz a tosa comparando com a foto do corte que o tutor trouxe, com botão de desfazer. Depois calcula o troco e recebe de 1 a 5 estrelas. Parecido com jogos de banho e tosa e de cuidar de animais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ header h1 small{font:700 14px Nunito,sans-serif;opacity:.8;display:block}
 </style>
 <header><div class="in">
   <span id="hLogo" class="hide" aria-hidden="true"></span>
-  <h1>Vida de Vet <small id="hSub">Entrega 4: abrir o negócio</small></h1>
+  <h1>Vida de Vet <small id="hSub">Entrega 5: reputação e marketing</small></h1>
   <div class="stat"><span id="lHora">Hora</span><b id="sHora">8:00</b></div>
   <div class="stat" id="stFila">Na fila<b id="sFila">0</b></div>
   <div class="stat">Caixa<b id="sCaixa">R$ 0</b></div>
@@ -114,6 +114,18 @@ button.passo.pronto{border-color:#1f8a4c}
 .esc .cor{border-radius:50%}
 .esc .cor[aria-pressed=true]{outline:3px solid var(--coral);outline-offset:2px}
 .rot{font-weight:800}
+#oCorpo canvas{touch-action:auto}
+.fotos .card .pic{height:auto;display:block}.fotos .card .pic canvas{width:100%;height:auto}
+@media(max-width:600px){.fotos .card.largo{flex-direction:column}.fotos .card.largo .pic{width:auto}}
+.barra{display:grid;white-space:nowrap;grid-template-columns:34px 1fr 24px;gap:8px;align-items:center;font-weight:800}
+.nota5{position:relative;height:40px;width:210px}
+.nota5 div{position:absolute;inset:0;overflow:hidden;white-space:nowrap}.nota5 svg{width:40px;height:40px;margin-right:2px}
+.cenas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 16px 16px}
+@media(max-width:600px){.cenas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cenas button{background:var(--sand);padding:6px;border:3px solid var(--line);color:var(--ink)}
+.cenas button:disabled{opacity:1;border-color:#1f8a4c}
+.cenas canvas{border-radius:10px}
+.filme{margin:0 auto;max-width:calc((100svh - 300px)*5/3);min-width:min(100%,300px)}
 #cVist{touch-action:manipulation;cursor:pointer;margin:0 auto;max-width:calc((100svh - 335px)*5/3);min-width:min(100%,300px)}
 </style>
 <section id="vObra" class="stage hide">
@@ -466,6 +478,43 @@ const LICENCAS={
   bombeiros:{nome:'Vistoria dos bombeiros',porque:'Eles conferem se o lugar é seguro.',preco:100,dias:1,pede:['extintor']},
   sanitaria:{nome:'Vigilância sanitária',porque:'Uma fiscal vem conferir a limpeza.',preco:100,dias:1,pede:['conselho','banho','reforma']}
 };
+// ================= reputação e marketing (valores do jogo, para equilibrar aqui) =================
+// Tudo de mentira e dentro do jogo: nada é publicado, e não há conversa com outras pessoas.
+// procura: 1 = normal. Mais procura traz mais clientes e deixa cobrar mais.
+const MARKETING={
+  recentes:10,porEstrela:.15,          // média das últimas notas: cada estrela longe de 4 muda a procura
+  seguidores:{cheio:500,vale:.15},     // com 500 seguidores, +15%
+  min:.7,max:1.5,preco:.6,             // quanto da procura vira preço
+  video:{preco:40,vale:.2,dias:5,seguidores:60,descanso:5}
+};
+const CAMPANHAS={
+  panfletos:{nome:'Panfletos no bairro',porque:'Papéis com a logomarca, entregues na rua.',preco:25,dias:3,vale:.1},
+  faixa:{nome:'Faixa na praça',porque:'Todo mundo que passa vê o nome da clínica.',preco:50,dias:5,vale:.15},
+  radio:{nome:'Anúncio na rádio do bairro',porque:'A cidade inteira escuta. É a mais cara.',preco:90,dias:5,vale:.25}
+};
+// Na rede e nas respostas, só uma opção é boa; as outras explicam por que não.
+const LEGENDAS=[
+  [1,f=>`${f.macho?'O':'A'} ${f.nome} tomou banho e ficou ${f.macho?'lindo':'linda'}!`],
+  [0,f=>`Quer ver ${f.macho?'o':'a'} ${f.nome}? Eu conto onde a família mora!`,'legenda-dados','Não conte onde as pessoas moram. Isso é segredo da família!'],
+  [0,()=>'As outras clínicas são horríveis. Só a minha presta!','legenda-feia','Falar mal dos outros não é legal. Conte o que a sua clínica faz de bom!']
+];
+const RESPOSTAS=[
+  [1,'Que pena! Obrigado por avisar. Vamos melhorar!'],
+  [0,'Você está errado. Meu trabalho é perfeito!','resposta-brava','Brigar não ajuda. Quem reclama quer ser ouvido.'],
+  [0,'Tanto faz.','resposta-tantofaz','Assim o cliente fica triste. Mostre que você se importa!']
+];
+const mktNovo=()=>({avals:[],album:[],posts:[],seguidores:0,campanhas:{},diaPost:0,diaVideo:-99,video:null});
+function notaMedia(carinho){ // com carinho: conta também as respostas do jogador (só para a procura)
+  const l=jogo.mkt.avals.slice(0,MARKETING.recentes);
+  if(!l.length)return jogo.at?jogo.soma/jogo.at:4;
+  return l.reduce((a,x)=>a+Math.min(5,x.nota+(carinho&&x.resposta?.5:0)),0)/l.length; // responder com carinho recupera meia estrela
+}
+function procura(){
+  const M=MARKETING,m=jogo.mkt;let v=1+(notaMedia(true)-4)*M.porEstrela+Math.min(1,m.seguidores/M.seguidores.cheio)*M.seguidores.vale;
+  for(const id in m.campanhas)if(m.campanhas[id]>=jogo.dia)v+=id==='video'?M.video.vale:CAMPANHAS[id].vale;
+  return clamp(v,M.min,M.max);
+}
+const fama=()=>1+(procura()-1)*MARKETING.preco;
 const PEDE={marca:'o nome da clínica',cnpj:'o registro da empresa',conselho:'o veterinário responsável',extintor:'o extintor instalado',banho:'os equipamentos de banho',reforma:'a reforma pronta'};
 const clinicaNova=()=>({aberta:false,inaugurou:0,imovel:null,comprado:false,logo:null,marcaOk:false,servicos:{banho:false,tosa:false,gatos:false},prazos:{},vist:null,vistoriaOk:false,emprestimos:[]});
 // Clínica já funcionando: para quem vem da Entrega 3 e para testar sem montar tudo (?pronta ou ?raca=).
@@ -480,11 +529,11 @@ function horaExtra(min){const m=Math.min(Math.floor(min-REGRAS.fecha),REGRAS.max
 
 // ================= estado salvo =================
 const KEY='vdv-jogo4',KEYS_ANTIGAS=['vdv-jogo','vdv-entrega2']; // Entregas 3 e 2
-const jogoNovo=()=>({v:4,fase:'novo',painel:'hub',clinica:clinicaNova(),novas:[],dia:0,min:REGRAS.abre,caixa:NEGOCIO.inicial,at:0,soma:0,media:130,extra:false,fila:[],chegadas:[],amanha:[],atual:null,lida:null,av:null,hoje:null});
+const jogoNovo=()=>({v:4,fase:'novo',painel:'hub',mkt:mktNovo(),clinica:clinicaNova(),novas:[],dia:0,min:REGRAS.abre,caixa:NEGOCIO.inicial,at:0,soma:0,media:130,extra:false,fila:[],chegadas:[],amanha:[],atual:null,lida:null,av:null,hoje:null});
 function lerJogo(d){
   const listas=d&&['fila','chegadas','amanha'].every(k=>Array.isArray(d[k]));
-  if(listas&&d.v===4&&d.clinica)return d;
-  if(listas&&d.v===3&&d.dia>0)return {...d,v:4,painel:'hub',novas:[],hoje:{...d.hoje,contas:[]},clinica:{...clinicaPronta(d.dia),daE3:true}}; // a clínica da Entrega 3 continua aberta
+  if(listas&&d.v===4&&d.clinica)return {...d,mkt:{...mktNovo(),...d.mkt}}; // a Entrega 4 não tinha marketing
+  if(listas&&d.v===3&&d.dia>0)return {...d,v:4,mkt:mktNovo(),painel:'hub',novas:[],hoje:{...d.hoje,contas:[]},clinica:{...clinicaPronta(d.dia),daE3:true}}; // a clínica da Entrega 3 continua aberta
   const n=jogoNovo();if(d&&!d.v&&typeof d.caixa==='number')Object.assign(n,{caixa:r2(n.caixa+d.caixa),at:d.at||0,soma:d.soma||0}); // o caixa da Entrega 2 vira poupança
   return n;
 }
@@ -912,14 +961,14 @@ function drawStart(t){drawRoom(cS);drawPet(cS,cli,t,{fur:cli.pres});cS.drawImage
 const especieRaca=f=>f.macho?f.raca:f.raca.replace(/^Gato /,'Gata ');
 const servico=f=>f.corte?'Banho e tosa':'Banho';
 function abrirDia(saudacao=N('dia-comeca','Bom dia! A clínica está aberta.')){
-  const R=REGRAS,m=jogo.media*local().intervalo,horas=[R.abre,R.abre+Math.round(rnd(10,30))],fichas=jogo.amanha;
+  const R=REGRAS,m=jogo.media*local().intervalo/procura(),horas=[R.abre,R.abre+Math.round(rnd(10,30))],fichas=jogo.amanha;
   for(let h=horas[1]+m*rnd(.8,1);h<=R.fecha-1.5*jogo.media;h+=m*rnd(.8,1))horas.push(Math.round(h));
   while(horas.length<fichas.length)horas.push(horas[horas.length-1]+30);
   while(fichas.length<horas.length)fichas.push(sortearFicha(fichas)); // quem remarcou vem primeiro
   fichas.forEach((f,i)=>f.chegou=horas[i]);
   Object.assign(jogo,{dia:jogo.dia+1,min:R.abre,extra:false,fila:[],chegadas:fichas,amanha:[],atual:null,lida:null,av:null,
     hoje:{feitos:[],entrou:0,gastos:{shampoo:0,agua:0,energia:0,lamina:0},perdidos:[],vistos:0,extra:0,horas:0,contas:[]}});
-  minis.clear();passar(0);abrirSala('',[saudacao]);
+  minis.clear();if(jogo.dia>1)for(const id in jogo.mkt.campanhas)if(jogo.mkt.campanhas[id]<jogo.dia)delete jogo.mkt.campanhas[id];passar(0);abrirSala('',[saudacao]);
 }
 // O relógio anda: chegam clientes e quem esperou demais vai embora.
 function passar(m){
@@ -944,6 +993,22 @@ async function miniatura(f,cv){
   });
   const m=minis.get(f.sem);if(m)cv.getContext('2d').drawImage(m,0,0);
 }
+// Fotos do álbum e do vídeo. cena: 0 chegou, 1 chuveiro, 2 espuma, 3 pronto.
+async function foto(f,cena,cv){
+  const k=f.sem+'-'+cena;
+  if(!minis.has(k))await emVez(async()=>{
+    if(tela!=='obra'||minis.has(k))return;
+    await montar(f);
+    for(const c of cells){if(cena===1||cena===2)c.w=1;if(cena===2){c.s=.4+.5*Math.abs(Math.sin(c.x*7+c.y*3));c.d*=.5}if(cena===3)c.d=0}
+    if(cena===3&&cli.corte){definirAlvo(cli,cli.corte);cli.pres=Uint8Array.from(cli.alvo)}
+    renderFx();const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    if(cena===0||cena===3){const p=document.createElement('canvas');p.width=W;p.height=H;desenharPet(p.getContext('2d'),W,H,1);x.fillStyle=cena?'#ffe3a3':'#d9e3e2';x.fillRect(0,0,W,H);x.drawImage(p,0,0)}
+    else{drawRoom(x);drawPet(x,cli,1,{fur:cli.pres,happy:1});x.drawImage(fx,0,0);drawTubFront(x)}
+    minis.set(k,c);
+  });
+  const m=minis.get(k);if(m)cv.getContext('2d').drawImage(m,0,0,cv.width,cv.height);
+}
+function telaFoto(f,cena,w=400){const c=el('canvas',{width:w,height:w*.6,role:'img','aria-label':'Foto: '+f.nome});foto(f,cena,c);return c}
 function cartao(f,pode){
   const d=document.createElement('div'),pic=document.createElement('div'),corpo=document.createElement('div');d.className='card';pic.className='pic';corpo.className='corpo';
   const ret=f.raca==='Vira-lata'&&RETRATOS[f.cor];
@@ -1083,6 +1148,10 @@ const DICAS={ // [título, explicação falada ao abrir]
   reforma:['Reforma','Cada obra deixa a clínica mais segura.'],
   licencas:['Licenças','Cada licença tem um prazo, e algumas precisam de outra antes.'],
   banco:['Banco','O banco empresta dinheiro, e você devolve um pouco mais. Isso se chama juros.'],
+  avaliacoes:['Avaliações','Veja o que os clientes acharam. Responda com carinho quem não gostou.'],
+  rede:['Rede dos Pets','Antes de postar a foto de um pet, peça autorização para a família.'],
+  campanhas:['Campanhas','Uma campanha custa dinheiro, mas traz mais clientes.'],
+  video:['Vídeo','Faça um vídeo para mostrar como é o banho na sua clínica.'],
   vistoria:['Vistoria','Arrume a clínica para a fiscal: ache os problemas e toque neles.']
 };
 
@@ -1104,7 +1173,7 @@ const logoSVG=(L,attr='')=>`<svg viewBox="0 0 100 100" ${attr}><g fill="${L.fund
 const nomeClinica=()=>(jogo.clinica.logo?.nome||'').trim()||'Minha clínica';
 function marcaNoTopo(){
   const c=jogo.clinica,tem=c.marcaOk&&c.logo;$('hLogo').classList.toggle('hide',!tem);
-  $('hLogo').innerHTML=tem?logoSVG(c.logo):'';$('hSub').textContent=tem?nomeClinica():'Entrega 4: abrir o negócio';
+  $('hLogo').innerHTML=tem?logoSVG(c.logo):'';$('hSub').textContent=tem?nomeClinica():'Entrega 5: reputação e marketing';
 }
 function fachada(tipo,placa=true){
   const c=jogo.clinica,j=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#bfe6f5" stroke="#fff" stroke-width="5"/>`,
@@ -1129,7 +1198,7 @@ const el=(tag,p={},...f)=>{const e=document.createElement(tag);
   e.append(...f.flat().filter(x=>x!=null&&x!==false));return e};
 let confirma=null,bValor=1000,bSemanas=8,vistMsg='',vistDica=0;
 function abrirObra(painel='hub',antes=[]){
-  jogo.painel=painel;confirma=null;vistMsg='';irPara('obra');desenharObra();
+  jogo.painel=painel;confirma=null;vistMsg='';escolha=null;errou='';filme=null;irPara('obra');desenharObra();
   const p=proximoPasso(),fala=painel==='hub'?N('obra-'+p,PASSOS[p][0]):N('painel-'+painel,DICAS[painel][1]);
   dizer([...antes,fala]);
 }
@@ -1161,6 +1230,8 @@ const PAINEIS={
       ['servicos',c.servicos.banho,comprados.length?comprados.map(k=>SERVICOS[k].nome).join(', '):'Falta comprar',!!c.imovel],
       ...(c.aberta?[]:[['reforma',reformaOk(),c.imovel?conta(local().reforma,pronto):'Escolha o imóvel antes',!!c.imovel],
         ['licencas',licencasOk(),c.imovel?conta(L,licencaOk):'Escolha o imóvel antes',!!c.imovel]]),
+      ...(!c.aberta?[]:[['avaliacoes',false,avisoAval(),true],['rede',false,`${jogo.mkt.seguidores} seguidores`,true],
+        ['campanhas',false,ativas().length?ativas().length+' no ar':'Nenhuma no ar',true],['video',false,jogo.mkt.video?'Falta terminar':'Mostrar a clínica',true]]),
       ['banco',false,c.emprestimos.length?`Faltam ${c.emprestimos.reduce((a,e)=>a+e.restam,0)} parcelas`:'Pegar dinheiro emprestado',true]];
     return [
       el('div',{class:'topo'},el('h2',{},c.aberta?'Escritório':'Abrir a clínica'),el('div',{class:'rot'},`${DIAS[(jogo.dia-1)%5]}, dia ${jogo.dia}`)),
@@ -1168,6 +1239,7 @@ const PAINEIS={
       el('div',{class:'bar'},el('div',{class:'hint'},txt),el('button',{class:'hot',onclick:ir},bt),
         !c.aberta&&c.imovel&&!['esperar','inaugurar'].includes(p)&&el('button',{class:'alt',onclick:outroDia},'Ir para o próximo dia')),
       falta>0&&el('div',{class:'sub'},`Ainda falta pagar ${brl(falta)} para abrir. `+(falta>jogo.caixa?`No caixa tem ${brl(jogo.caixa)}: vão faltar ${brl(falta-jogo.caixa)}.`:`No caixa tem ${brl(jogo.caixa)}: vão sobrar ${brl(jogo.caixa-falta)}.`)),
+      c.aberta&&medidorProcura(),
       c.aberta&&somaContas()>0&&el('div',{class:'sub'},`Próximas contas: ${contasSemana().map(([a,v])=>`${a}, ${brl(v)}`).join('; ')}. Vencem ${vencimento()===jogo.dia?'hoje':quando(vencimento())}.`),
       el('div',{class:'passos'},...partes.map(([id,ok,st,livre])=>el('button',{class:'passo'+(ok?' pronto':'')+(id===p?' vez':''),disabled:!livre,onclick:()=>abrirObra(id)},el('b',{},DICAS[id][0]),el('span',{},(ok&&!c.aberta?'✓ ':'')+st))))
     ].filter(Boolean);
@@ -1235,12 +1307,85 @@ const PAINEIS={
           el('button',{class:'hot',style:'margin-top:8px',onclick:()=>{if(tela!=='obra'||creditoLivre()<bValor)return;c.emprestimos.push({valor:bValor,n:bSemanas,restam:bSemanas,parcela:p});jogo.caixa=r2(jogo.caixa+bValor);salvar();desenharObra();dizer([N('emprestimo','Dinheiro no caixa! Não esqueça das parcelas toda sexta-feira.')])}},`Pegar ${brl(bValor)}`)))
         :el('div',{class:'item'},el('div',{},el('h3',{},'O banco já emprestou tudo o que podia'),el('div',{class:'tip'},'Pague as parcelas para poder pegar de novo.'))))];
   },
+  avaliacoes(){
+    const l=jogo.mkt.avals,n=notaMedia();
+    if(!l.length)return [el('div',{class:'sub'},'Ainda não tem avaliação nova. Atenda um cliente para receber a primeira!')];
+    return [el('div',{class:'itens'},el('div',{class:'item'},
+        el('div',{},el('h3',{},'PetGuia: '+nomeClinica()),el('div',{class:'nota5',html:starsHTML(n)}),el('div',{class:'rot'},`${n.toFixed(1).replace('.',',')} de 5, nas últimas ${Math.min(l.length,MARKETING.recentes)}`)),
+        el('div',{},[5,4,3,2,1].map(e=>{const q=l.filter(x=>Math.floor(x.nota)===e).length;return el('div',{class:'barra'},el('span',{},e+' ★'),el('div',{class:'trilho',style:'margin:0'},el('i',{style:`width:${q/l.length*100}%`})),el('span',{},String(q)))}))),
+      l.map((a,i)=>el('div',{class:'item'},el('div',{},el('h3',{},`${a.tutor} e ${a.pet}`),el('div',{class:'rot'},`★ ${String(a.nota).replace('.',',')} · dia ${a.dia}`),el('div',{},a.frase),
+        a.resposta&&el('div',{class:'ok'},'Você respondeu: '+a.resposta),
+        a.nota<4&&!a.resposta&&(escolha===i?opcoes(RESPOSTAS,null,i,txt=>{a.resposta=txt;return [N('resposta-boa','Muito bem! Quem lê vê que você se importa.')]}):el('button',{class:'hot',onclick:()=>{escolha=i;errou='';desenharObra()}},'Responder'))))))];
+  },
+  rede(){
+    const m=jogo.mkt,hoje=m.diaPost===jogo.dia;
+    const album=m.album.map((x,i)=>{const f=x.f,Q=`${f.tutor}`;return el('div',{class:'card'+(escolha===i?' largo':'')},el('div',{class:'pic'},telaFoto(f,3)),el('div',{class:'corpo'},el('h3',{},f.nome),
+      x.postada?el('div',{class:'ok'},'✓ Postada'):x.ok===null?el('button',{class:'alt',onclick:()=>{x.ok=autoriza(x);salvar();desenharObra();dizer([x.ok?N('post-pode','A família autorizou! Pode postar.'):N('post-nao','A família prefere não mostrar. Tudo bem, a gente respeita.')])}},'Pedir autorização')
+      :!x.ok?el('div',{class:'tip'},`${Q} prefere não mostrar.`):hoje?el('div',{class:'tip'},`${Q} autorizou. Poste amanhã: é uma foto por dia.`)
+      :escolha===i?opcoes(LEGENDAS,f,i,txt=>{if(m.diaPost===jogo.dia)return [];x.postada=true;m.diaPost=jogo.dia;const g=Math.round(rnd(12,22)*x.nota/4);m.seguidores+=g;m.posts.unshift({f,txt,dia:jogo.dia,g});m.posts.length=Math.min(5,m.posts.length);return [N('postou','Foto postada! Mais gente conhece a sua clínica.')]})
+      :el('button',{class:'hot',onclick:()=>{escolha=i;errou='';desenharObra()}},'Escolher a legenda')))});
+    return [el('div',{class:'sub'},`${nomeClinica()} tem ${m.seguidores} seguidores.`+(hoje?' A foto de hoje já foi postada!':'')),
+      album.length?el('div',{class:'filas fotos'},album):el('div',{class:'sub'},'O álbum está vazio. Atenda um pet para tirar a primeira foto!'),
+      m.posts.length>0&&el('div',{class:'topo'},el('h2',{},'Suas postagens')),
+      el('div',{class:'filas fotos'},m.posts.map(p=>el('div',{class:'card'},el('div',{class:'pic'},telaFoto(p.f,3)),el('div',{class:'corpo'},el('div',{class:'rot'},p.txt),el('div',{class:'tip'},`Dia ${p.dia} · ${p.g} seguidores novos`)))))].filter(Boolean);
+  },
+  campanhas(){
+    const m=jogo.mkt;
+    return [medidorProcura(),el('div',{class:'itens'},Object.entries(CAMPANHAS).map(([id,x])=>{const ate=m.campanhas[id],no=ate>=jogo.dia;
+      return item(x,no,no?`✓ No ar até ${ate===jogo.dia?'hoje':`o dia ${ate}`}`:`Dura ${x.dias} dias · procura +${Math.round(x.vale*100)}%`,...(no?[]:botaoPagar('Fazer por',x.preco,()=>m.campanhas[id]=jogo.dia+x.dias,[N('campanha','Campanha no ar! Amanhã já faz efeito.')])))}))];
+  },
+  video(){
+    const m=jogo.mkt,V=MARKETING.video,v=m.video;
+    if(filme)return [filme.cv,el('div',{class:'bar'},el('div',{class:'hint',role:'status'},`Vídeo pronto! ${V.seguidores} seguidores novos.`),el('button',{class:'alt',onclick:()=>{filme.t0=performance.now()}},'Ver de novo'),el('button',{class:'hot',onclick:()=>abrirObra('hub')},'Que bom!'))];
+    if(v)return [el('div',{class:'bar'},el('div',{class:'hint',role:'status'},errou||'Toque nas cenas na ordem certa. O que acontece primeiro?')),
+      el('div',{class:'cenas'},v.cartas.map(c=>el('button',{disabled:c<v.certas,'aria-label':'Cena: '+CENAS[c][0],onclick:()=>tocarCena(c)},telaFoto(v.f,c),el('span',{},c<v.certas?`${c+1}ª`:'?'))))];
+    if(m.diaVideo+V.descanso>jogo.dia)return [el('div',{class:'sub'},`Seu último vídeo ainda está fazendo sucesso. Você pode gravar outro no dia ${m.diaVideo+V.descanso}.`)];
+    const pode=m.album.filter(x=>x.ok);
+    if(!pode.length)return [el('div',{class:'sub'},'Para gravar, você precisa de um pet com autorização da família.'),el('div',{class:'bar'},el('button',{class:'hot',onclick:()=>abrirObra('rede')},'Pedir autorização'))];
+    return [el('div',{class:'sub'},'Quem vai ser a estrela do vídeo?'),el('div',{class:'filas fotos'},pode.map(x=>el('div',{class:'card'},el('div',{class:'pic'},telaFoto(x.f,3)),el('div',{class:'corpo'},el('h3',{},x.f.nome),
+      ...botaoPagar('Gravar por',V.preco,()=>{let c;do c=[0,1,2,3].sort(()=>Math.random()-.5);while(c.every((n,i)=>n===i));m.video={f:x.f,cartas:c,certas:0}},[N('video-ordem','Toque nas cenas na ordem certa.')])))))];
+  },
   vistoria(){
     const V=vistoria(),n=V.achados.length,t=V.lista.length,fim=n>=t;
     return [el('div',{class:'bar'},el('div',{class:'hint',role:'status'},fim?'Tudo em ordem! A clínica foi aprovada!':vistMsg||`Tem ${t} problemas. Toque neles para arrumar.`),el('div',{class:'igual'},`${n} de ${t}`),
       fim?el('button',{class:'hot',onclick:()=>abrirObra('hub')},'Que bom!'):el('button',{class:'alt',onclick:()=>{vistDica=performance.now()+2500}},'Dica'))];
   }
 };
+let escolha=null,errou='',filme=null;
+const ativas=()=>Object.keys(jogo.mkt.campanhas).filter(i=>jogo.mkt.campanhas[i]>=jogo.dia);
+function avisoAval(){const n=jogo.mkt.avals.filter(a=>a.nota<4&&!a.resposta).length;return n?`${n} para responder`:notaMedia().toFixed(1).replace('.',',')+' estrelas'}
+function medidorProcura(){
+  const p=procura(),M=MARKETING;
+  return el('div',{class:'sub'},el('div',{},'Procura pela clínica: '+(p<.95?'pouca gente conhece':p<1.1?'normal':p<1.25?'bastante gente':'todo mundo quer vir!')),
+    el('div',{class:'trilho'},el('i',{style:`width:${Math.round((p-M.min)/(M.max-M.min)*100)}%`})));
+}
+// Quem gostou mais costuma autorizar. A resposta sai da semente: perguntar de novo não muda.
+const autoriza=x=>x.nota>=4||x.f.sem%2===0;
+function opcoes(lista,f,gira,certo){ // a ordem muda de um para outro, para a criança ler
+  const l=lista.map((_,i)=>lista[(i+gira+1)%lista.length]);
+  return el('div',{style:'display:grid;gap:8px'},errou&&el('div',{class:'warn',role:'status'},errou),l.map(([bom,txt,id,porque])=>{const x=typeof txt==='function'?txt(f):txt;
+    return el('button',{class:'alt',style:'text-align:left',onclick:()=>{
+      if(bom){escolha=null;errou='';const v=certo(x);salvar();desenharObra();dizer(v)}else{errou=porque;desenharObra();dizer([N(id,porque)])}}},x)}));
+}
+const CENAS=[['chegou',f=>`${f.nome} chegou ${f.macho?'sujinho':'sujinha'}...`],['chuveiro',()=>'Hora do chuveiro!'],['espuma',()=>'Quanta espuma!'],['pronto',f=>`${f.nome} ficou ${f.macho?'lindo':'linda'}!`]];
+function tocarCena(c){
+  const m=jogo.mkt,v=m.video;if(!v||tela!=='obra')return;
+  if(c!==v.certas){errou='Quase! Pense: o que vem antes?';desenharObra();dizer([N('video-quase',errou)]);return}
+  errou='';v.certas++;
+  if(v.certas===4){
+    m.video=null;m.diaVideo=jogo.dia;m.seguidores+=MARKETING.video.seguidores;m.campanhas.video=jogo.dia+MARKETING.video.dias;
+    filme={f:v.f,t0:performance.now(),cv:el('canvas',{class:'filme',width:W,height:H,role:'img','aria-label':'Vídeo da clínica'})};
+  }
+  salvar();desenharObra();if(filme)dizer([N('video-pronto','Seu vídeo ficou ótimo!')]);
+}
+function passarFilme(agora){
+  const c=filme.cv.getContext('2d'),t=Math.max(0,(agora-filme.t0)/2200),i=Math.min(4,Math.floor(t)),k=t-i,txt=(s,y,g)=>{c.font=`800 ${g}px "Baloo 2",Nunito,sans-serif`;c.fillText(s,W/2,y,W-60)};
+  c.textAlign='center';c.textBaseline='middle';
+  if(i===4){c.fillStyle='#0f6e6a';c.fillRect(0,0,W,H);c.fillStyle='#fff';txt(nomeClinica(),H/2-20,76);txt('Venha nos visitar!',H/2+60,38);return}
+  const m=minis.get(filme.f.sem+'-'+i),z=1+.1*k;
+  if(m)c.drawImage(m,W/2-W*z/2,H/2-H*z/2,W*z,H*z);
+  c.fillStyle='rgba(15,40,39,.75)';c.fillRect(0,H-76,W,76);c.fillStyle='#fff';txt(CENAS[i][1](filme.f),H-36,42);
+}
 function outroDia(){ // montando a clínica: um dia útil de espera
   if(tela!=='obra'||jogo.clinica.aberta)return;jogo.dia++;
   jogo.novas=Object.keys(jogo.clinica.prazos).filter(i=>jogo.clinica.prazos[i]===jogo.dia);
@@ -1311,10 +1456,10 @@ function abrirRecepcao(retomar=false){
   if(ret){$('rImg').src=ASSETS+'caes/web/'+ret[0];$('rImg').classList.toggle('flip',!!ret[1]);$('rImg').alt=`Retrato d${artigo()} ${cli.nome}, vira-lata ${cli.cor.nome}`;$('rImg').classList.remove('hide');$('cRec').classList.add('hide')}
   else{$('rImg').classList.add('hide');$('cRec').classList.remove('hide')}
   const f={pequeno:1,'médio':1.2,grande:1.5}[B.porte]*(B.esp==='gato'?1.1:1);
-  const bl=r5(50*f),bh=r5(80*f),tl=r5(60*f),th=r5(100*f);
+  const fm=fama(),bl=r5(50*f*fm),bh=r5(80*f*fm),tl=r5(60*f*fm),th=r5(100*f*fm);
   faixa=cli.corte?[bl+tl,bh+th]:[bl,bh];
   $('pTitulo').textContent=cli.corte?'Quanto vai custar o banho e a tosa?':'Quanto vai custar o banho?';
-  $('pDica').textContent=`Na região, para porte ${B.porte}: banho de ${brl(bl)} a ${brl(bh)}`+(cli.corte?`, tosa de ${brl(tl)} a ${brl(th)}.`:'.')+` Você deve gastar perto de ${brl(REGRAS.gasto[B.porte]+(cli.corte?REGRAS.gasto.tosa:0))}.`;
+  $('pDica').textContent=(fm>=1.05?'Sua clínica é famosa e pode cobrar mais! ':'')+`Na região, para porte ${B.porte}: banho de ${brl(bl)} a ${brl(bh)}`+(cli.corte?`, tosa de ${brl(tl)} a ${brl(th)}.`:'.')+` Você deve gastar perto de ${brl(REGRAS.gasto[B.porte]+(cli.corte?REGRAS.gasto.tosa:0))}.`;
   $('fNome').value='';$('fOk').textContent='';$('fOk').className='tip';$('pMsg').textContent='';
   if(!retomar){preco=r5((faixa[0]+faixa[1])/2);tentativas=0}
   $('pVal').value=preco||'';check();
@@ -1475,6 +1620,7 @@ function loop(now){
   if(!cli){requestAnimationFrame(loop);return}
   if(tela==='start')drawStart(t);
   if(tela==='obra'&&jogo.painel==='vistoria')desenharVistoria(now);
+  if(tela==='obra'&&filme)passarFilme(now);
   if(tela==='rec'&&!$('cRec').classList.contains('hide'))desenharPet(cR,520,380,t);
   if((tela==='banho'||tela==='tosa')&&!pausado){minutos+=dt*REGRAS.ritmo;passar(dt*REGRAS.ritmo);if((sTick+=dt)>3){sTick=0;salvar()}}
   if(tela==='banho'&&!pausado){
@@ -1563,6 +1709,9 @@ function avaliar(){
     motivos:[...bom.map(x=>'+ '+x),...why.map(x=>'− '+x)],dica:cli.troco===false,
     contas:[[cli.corte?'Valor do banho e da tosa':'Valor do banho',brl(preco)],['Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],['Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],['Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)],
       ...(cli.corte?[['Desgaste da lâmina','− '+brl(custos.lamina)]]:[]),[lucro<0?'Prejuízo do atendimento':'Lucro do atendimento',brl(Math.abs(lucro)),1]]};
+  const M=jogo.mkt;
+  M.avals.unshift({tutor:cli.tutor,pet:cli.nome,dia:jogo.dia,nota,frase:jogo.av.frase,resposta:null});M.avals.length=Math.min(30,M.avals.length);
+  if(nota>=3){M.album.unshift({f:{...f,corte:cli.corte},nota,ok:null,postada:false});M.album.length=Math.min(6,M.album.length)}
   jogo.atual=jogo.lida=null;
   abrirAvaliacao();
   dizer([N('nota-'+String(nota).replace('.','-'),`A nota foi ${NOTAS[nota]}.`),T('aval-'+nivelAv,AVAL[nivelAv]),...(mot?[T('motivo-'+mk[0],mot)]:[])]);
@@ -1629,10 +1778,11 @@ async function continuar(){
   abrirSala();
 }
 $('bAbrir').onclick=continuar;
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
 const boot=async d=>{
   if(d)jogo=lerJogo(d);
   for(const k of ['fila','chegadas','amanha'])jogo[k]=jogo[k].filter(fichaVale); // raça ou cor que saiu do jogo
+  jogo.mkt.album=jogo.mkt.album.filter(x=>fichaVale(x.f));jogo.mkt.posts=jogo.mkt.posts.filter(x=>fichaVale(x.f));if(jogo.mkt.video&&!fichaVale(jogo.mkt.video.f))jogo.mkt.video=null;
   if(jogo.atual&&!fichaVale(jogo.atual))jogo.atual=jogo.lida=null;
   showStats();inicio();$('bAbrir').disabled=$('bNovo').disabled=true;requestAnimationFrame(loop);
   await carregarRecursos();await emVez(()=>montar(jogo.atual||jogo.fila[0]||jogo.chegadas[0]||sortearFicha()));

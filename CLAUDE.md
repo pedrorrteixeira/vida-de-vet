@@ -8,7 +8,7 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 O protótipo fica em **uma pasta só, que evolui**: `prototipos/jogo/index.html` (um arquivo, HTML + CSS + JS puro, canvas 2D). Cada entrega concluída vira uma etiqueta (tag) no Git: `entrega-1`, `entrega-2`… Para ver uma versão antiga: `git checkout entrega-1`. Não crie pastas novas por entrega.
 
-O que o protótipo tem hoje (até a Entrega 4):
+O que o protótipo tem hoje (até a Entrega 5):
 - Recepção, ficha (escrever o nome do pet), preço com faixa por porte e serviço, troco e avaliação de 1 a 5 estrelas.
 - Banho em etapas: chuveiro, shampoo, escova, secador.
 - Três vozes (narrador, tutora, tutor): toca os áudios de `assets/vozes/` quando existem; senão, usa a voz do aparelho (speechSynthesis).
@@ -21,6 +21,10 @@ O que o protótipo tem hoje (até a Entrega 4):
   - `proximoPasso()` orienta a criança. Seguir só essa orientação precisa sempre chegar à inauguração, em qualquer imóvel e mesmo gastando com o que é opcional (o crédito do banco cobre).
   - Antes de abrir não há contas. Depois, aluguel e parcelas vencem na sexta (`vencimento()`, `contasSemana()`); faltou dinheiro, o caixa fica negativo e o jogo continua (a falência é da Entrega 11).
   - Só chegam gatos e pedidos de tosa se a clínica tiver esses serviços.
+- Reputação e marketing, no escritório (painéis `avaliacoes`, `rede`, `campanhas`, `video`; estado em `jogo.mkt`; valores em `MARKETING` e `CAMPANHAS`).
+  - `procura()` (0,7 a 1,5; 1 é o normal) junta as últimas notas, os seguidores e as campanhas no ar. Ela divide o intervalo de chegada e, por `fama()`, aumenta a faixa de preço: sem o preço, a campanha não compensaria para quem joga devagar.
+  - A rede é toda de mentira: nada é publicado e não há conversa com outras pessoas. Foto só com autorização da família; legenda com dado pessoal nunca é aceita, e o jogo explica por quê.
+  - Fotos com `telaFoto(ficha, cena)`: passam por `emVez`, porque usam os mesmos rascunhos do banho.
 - Um dia de trabalho, das 8h às 16h: sala de espera (o jogador escolhe quem atender), preço livre, hora extra ou remarcar para amanhã, fim do dia com o caixa.
   - Os valores para equilibrar ficam todos em `REGRAS` (horários, ritmo do relógio, paciência, hora extra, custos).
   - O relógio só anda no banho e na tosa (`passar(min)`). Ler, escrever e fazer conta gastam um tempo fixo: nunca apressar a criança na leitura.
@@ -30,7 +34,7 @@ O que o protótipo tem hoje (até a Entrega 4):
   - Troque de tela com `irPara(fase)`, que também salva. O dinheiro entra uma vez só, em `avaliar()` e no botão de fechar o dia; as funções `abrir...()` só mostram, porque rodam de novo ao continuar.
 - `?pronta` começa com a clínica já aberta; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
 
-- Próxima entrega: Entrega 5 (reputação e marketing: site de avaliações, rede social do jogo, campanhas e vídeos de divulgação).
+- Próxima entrega: Entrega 6 (cursos e exóticos: cursos com prazo liberam coelho, porquinho-da-índia, pato e cobra, ultrassom e cirurgia de pequenos).
 - Produção futura: Phaser (TypeScript) no cliente + Nakama no servidor (Docker no WSL).
 
 ## Regras do projeto

@@ -39,7 +39,7 @@ python3 -m http.server 8000
 Cada entrega concluída tem uma etiqueta no Git. Para jogar uma versão antiga:
 
 ```bash
-git checkout entrega-1    # ou entrega-2, entrega-3, entrega-4
+git checkout entrega-1    # ou entrega-2, entrega-3, entrega-4, entrega-5
 # ... testar ...
 git checkout main         # volta para a versão mais nova
 ```
@@ -50,6 +50,7 @@ git checkout main         # volta para a versão mais nova
 | `entrega-2` | Raças de cães, gatos e tosa com desfazer |
 | `entrega-3` | Um dia de trabalho: fila, preço livre, jornada de 8 horas, hora extra, caixa do dia, salvar e continuar |
 | `entrega-4` | Abrir o negócio: imóvel, logomarca, serviços, reforma, licenças com prazo, vistoria e empréstimo; aluguel e parcelas toda sexta |
+| `entrega-5` | Reputação e marketing: avaliações com resposta, rede social de mentira (com autorização da família), campanhas e vídeo; a procura muda os clientes e os preços |
 
 ## Chaves e variáveis de ambiente
 
