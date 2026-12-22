@@ -1,6 +1,6 @@
 {
   "modelo": "gemini-3.8-flash-tts",
-  "gerado_em": "2026-12-21T20:58:03-03:00",
+  "gerado_em": "2026-12-22T09:16:37-03:00",
   "vozes": {
     "narrador": [
       "sulafat"
@@ -451,6 +451,120 @@
         "sulafat": "vozes/narrador/sulafat/narrador-resposta-brava.mp3"
       }
     },
+    "narrador-resposta-tantofaz": {
+      "texto": "Assim o cliente fica triste. Mostre que você se importa!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-resposta-tantofaz.mp3"
+      }
+    },
+    "narrador-legenda-dados": {
+      "texto": "Não conte onde as pessoas moram. Isso é segredo da família!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-legenda-dados.mp3"
+      }
+    },
+    "narrador-legenda-feia": {
+      "texto": "Falar mal dos outros não é legal. Conte o que a sua clínica faz de bom!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-legenda-feia.mp3"
+      }
+    },
+    "narrador-post-pode": {
+      "texto": "A família autorizou! Pode postar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-post-pode.mp3"
+      }
+    },
+    "narrador-post-nao": {
+      "texto": "A família prefere não mostrar. Tudo bem, a gente respeita.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-post-nao.mp3"
+      }
+    },
+    "narrador-postou": {
+      "texto": "Foto postada! Mais gente conhece a sua clínica.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-postou.mp3"
+      }
+    },
+    "narrador-campanha": {
+      "texto": "Campanha no ar! Amanhã já faz efeito.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-campanha.mp3"
+      }
+    },
+    "narrador-video-ordem": {
+      "texto": "Toque nas cenas na ordem certa.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-video-ordem.mp3"
+      }
+    },
+    "narrador-video-quase": {
+      "texto": "Quase! Pense: o que vem antes?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-video-quase.mp3"
+      }
+    },
+    "narrador-video-pronto": {
+      "texto": "Seu vídeo ficou ótimo!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-video-pronto.mp3"
+      }
+    },
+    "narrador-nota-1": {
+      "texto": "A nota foi uma estrela.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nota-1.mp3"
+      }
+    },
+    "narrador-nota-1-5": {
+      "texto": "A nota foi uma estrela e meia.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nota-1-5.mp3"
+      }
+    },
+    "narrador-nota-2": {
+      "texto": "A nota foi duas estrelas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nota-2.mp3"
+      }
+    },
+    "narrador-nota-2-5": {
+      "texto": "A nota foi duas estrelas e meia.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nota-2-5.mp3"
+      }
+    },
+    "narrador-nota-3": {
+      "texto": "A nota foi três estrelas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nota-3.mp3"
+      }
+    },
+    "narrador-nota-3-5": {
+      "texto": "A nota foi três estrelas e meia.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nota-3-5.mp3"
+      }
+    },
+    "narrador-nota-4": {
+      "texto": "A nota foi quatro estrelas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nota-4.mp3"
+      }
+    },
+    "narrador-nota-4-5": {
+      "texto": "A nota foi quatro estrelas e meia.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nota-4-5.mp3"
+      }
+    },
+    "narrador-nota-5": {
+      "texto": "A nota foi cinco estrelas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nota-5.mp3"
+      }
+    },
     "tutora-apresenta-thor": {
       "texto": "Oi! Este é o Thor.",
       "vozes": {
@@ -571,6 +685,234 @@
         "leda": "vozes/tutora/leda/tutora-apresenta-lua.mp3"
       }
     },
+    "tutora-apresenta-belinha": {
+      "texto": "Oi! Esta é a Belinha.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-belinha.mp3"
+      }
+    },
+    "tutora-apresenta-frida": {
+      "texto": "Oi! Esta é a Frida.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-frida.mp3"
+      }
+    },
+    "tutora-apresenta-jade": {
+      "texto": "Oi! Esta é a Jade.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-jade.mp3"
+      }
+    },
+    "tutora-sujeira-lama-m": {
+      "texto": "Ele rolou na lama do parque e ficou imundo.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-sujeira-lama-m.mp3"
+      }
+    },
+    "tutora-sujeira-lama-f": {
+      "texto": "Ela rolou na lama do parque e ficou imunda.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-sujeira-lama-f.mp3"
+      }
+    },
+    "tutora-sujeira-terra-m": {
+      "texto": "Ele cavou o jardim inteiro e ficou cheio de terra.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-sujeira-terra-m.mp3"
+      }
+    },
+    "tutora-sujeira-terra-f": {
+      "texto": "Ela cavou o jardim inteiro e ficou cheia de terra.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-sujeira-terra-f.mp3"
+      }
+    },
+    "tutora-sujeira-poeira-m": {
+      "texto": "Ele passou a semana na poeira da obra.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-sujeira-poeira-m.mp3"
+      }
+    },
+    "tutora-sujeira-poeira-f": {
+      "texto": "Ela passou a semana na poeira da obra.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-sujeira-poeira-f.mp3"
+      }
+    },
+    "tutora-pedido-banho": {
+      "texto": "Quero um banho completo, por favor!",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-pedido-banho.mp3"
+      }
+    },
+    "tutora-pedido-tosa-bebe": {
+      "texto": "Quero banho e tosa. Trouxe a foto do corte: tosa bebê.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-pedido-tosa-bebe.mp3"
+      }
+    },
+    "tutora-pedido-tosa-leao": {
+      "texto": "Quero banho e tosa. Trouxe a foto do corte: tosa leão.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-pedido-tosa-leao.mp3"
+      }
+    },
+    "tutora-pedido-tosa-pontas": {
+      "texto": "Quero banho e tosa. Trouxe a foto do corte: aparar as pontas.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-pedido-tosa-pontas.mp3"
+      }
+    },
+    "tutora-pedido-tosa-higienica": {
+      "texto": "Quero banho e tosa. Trouxe a foto do corte: tosa higiênica.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-pedido-tosa-higienica.mp3"
+      }
+    },
+    "tutora-aviso-gato": {
+      "texto": "Cuidado, que gato não gosta muito de água!",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-aviso-gato.mp3"
+      }
+    },
+    "tutora-voltei": {
+      "texto": "Voltei, como a gente combinou!",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-voltei.mp3"
+      }
+    },
+    "tutora-caro": {
+      "texto": "Está caro demais! Pode baixar um pouco?",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-caro.mp3"
+      }
+    },
+    "tutora-caro-ainda": {
+      "texto": "Ainda está caro para mim. Pode baixar mais?",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-caro-ainda.mp3"
+      }
+    },
+    "tutora-desistiu": {
+      "texto": "Vou procurar outro lugar. Até mais!",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-desistiu.mp3"
+      }
+    },
+    "tutora-pagar": {
+      "texto": "Obrigada! Vou pagar com esta nota.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-pagar.mp3"
+      }
+    },
+    "tutora-pagar-notas": {
+      "texto": "Obrigada! Vou pagar com estas notas.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-pagar-notas.mp3"
+      }
+    },
+    "tutora-sugestao-sim": {
+      "texto": "Pode ser, adorei a ideia!",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-sugestao-sim.mp3"
+      }
+    },
+    "tutora-sugestao-nao": {
+      "texto": "Obrigada, mas prefiro o corte da foto.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-sugestao-nao.mp3"
+      }
+    },
+    "tutora-aval-otima": {
+      "texto": "Voltou para casa feliz! Recomendo muito.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-aval-otima.mp3"
+      }
+    },
+    "tutora-aval-boa": {
+      "texto": "Gostei do atendimento.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-aval-boa.mp3"
+      }
+    },
+    "tutora-aval-media": {
+      "texto": "Foi mais ou menos.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-aval-media.mp3"
+      }
+    },
+    "tutora-aval-ruim": {
+      "texto": "Não gostei.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-aval-ruim.mp3"
+      }
+    },
+    "tutora-motivo-sujeira": {
+      "texto": "Ainda ficou sujeira no pelo.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-sujeira.mp3"
+      }
+    },
+    "tutora-motivo-espuma": {
+      "texto": "Sobrou espuma de shampoo no pelo.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-espuma.mp3"
+      }
+    },
+    "tutora-motivo-molhado": {
+      "texto": "Foi embora com o pelo molhado.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-molhado.mp3"
+      }
+    },
+    "tutora-motivo-susto-m": {
+      "texto": "O gato se assustou com a água.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-susto-m.mp3"
+      }
+    },
+    "tutora-motivo-susto-f": {
+      "texto": "A gata se assustou com a água.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-susto-f.mp3"
+      }
+    },
+    "tutora-motivo-corte-pouco": {
+      "texto": "O corte ficou um pouco diferente.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-corte-pouco.mp3"
+      }
+    },
+    "tutora-motivo-corte": {
+      "texto": "O corte ficou diferente.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-corte.mp3"
+      }
+    },
+    "tutora-motivo-corte-muito": {
+      "texto": "O corte ficou bem diferente.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-corte-muito.mp3"
+      }
+    },
+    "tutora-motivo-demora": {
+      "texto": "O atendimento demorou bastante.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-demora.mp3"
+      }
+    },
+    "tutora-motivo-caro": {
+      "texto": "Achei o preço um pouco alto.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-caro.mp3"
+      }
+    },
+    "tutora-motivo-espera": {
+      "texto": "Esperei muito na sala de espera.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-motivo-espera.mp3"
+      }
+    },
     "tutor-apresenta-thor": {
       "texto": "Oi! Este é o Thor.",
       "vozes": {
@@ -605,6 +947,228 @@
       "texto": "Oi! Este é o Zeus.",
       "vozes": {
         "achird": "vozes/tutor/achird/tutor-apresenta-zeus.mp3"
+      }
+    },
+    "tutor-apresenta-fred": {
+      "texto": "Oi! Este é o Fred.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-fred.mp3"
+      }
+    },
+    "tutor-apresenta-pingo": {
+      "texto": "Oi! Este é o Pingo.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-pingo.mp3"
+      }
+    },
+    "tutor-apresenta-simba": {
+      "texto": "Oi! Este é o Simba.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-simba.mp3"
+      }
+    },
+    "tutor-apresenta-tom": {
+      "texto": "Oi! Este é o Tom.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-tom.mp3"
+      }
+    },
+    "tutor-apresenta-billy": {
+      "texto": "Oi! Este é o Billy.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-billy.mp3"
+      }
+    },
+    "tutor-apresenta-mel": {
+      "texto": "Oi! Esta é a Mel.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-mel.mp3"
+      }
+    },
+    "tutor-apresenta-luna": {
+      "texto": "Oi! Esta é a Luna.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-luna.mp3"
+      }
+    },
+    "tutor-apresenta-amora": {
+      "texto": "Oi! Esta é a Amora.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-amora.mp3"
+      }
+    },
+    "tutor-apresenta-nina": {
+      "texto": "Oi! Esta é a Nina.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-nina.mp3"
+      }
+    },
+    "tutor-apresenta-pipoca": {
+      "texto": "Oi! Esta é a Pipoca.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-pipoca.mp3"
+      }
+    },
+    "tutor-apresenta-bolinha": {
+      "texto": "Oi! Esta é a Bolinha.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-bolinha.mp3"
+      }
+    },
+    "tutor-apresenta-pandora": {
+      "texto": "Oi! Esta é a Pandora.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-pandora.mp3"
+      }
+    },
+    "tutor-apresenta-mimi": {
+      "texto": "Oi! Esta é a Mimi.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-mimi.mp3"
+      }
+    },
+    "tutor-apresenta-lua": {
+      "texto": "Oi! Esta é a Lua.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-lua.mp3"
+      }
+    },
+    "tutor-apresenta-belinha": {
+      "texto": "Oi! Esta é a Belinha.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-belinha.mp3"
+      }
+    },
+    "tutor-apresenta-frida": {
+      "texto": "Oi! Esta é a Frida.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-frida.mp3"
+      }
+    },
+    "tutor-apresenta-jade": {
+      "texto": "Oi! Esta é a Jade.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-jade.mp3"
+      }
+    },
+    "tutor-sujeira-lama-m": {
+      "texto": "Ele rolou na lama do parque e ficou imundo.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-sujeira-lama-m.mp3"
+      }
+    },
+    "tutor-sujeira-lama-f": {
+      "texto": "Ela rolou na lama do parque e ficou imunda.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-sujeira-lama-f.mp3"
+      }
+    },
+    "tutor-sujeira-terra-m": {
+      "texto": "Ele cavou o jardim inteiro e ficou cheio de terra.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-sujeira-terra-m.mp3"
+      }
+    },
+    "tutor-sujeira-terra-f": {
+      "texto": "Ela cavou o jardim inteiro e ficou cheia de terra.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-sujeira-terra-f.mp3"
+      }
+    },
+    "tutor-sujeira-poeira-m": {
+      "texto": "Ele passou a semana na poeira da obra.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-sujeira-poeira-m.mp3"
+      }
+    },
+    "tutor-sujeira-poeira-f": {
+      "texto": "Ela passou a semana na poeira da obra.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-sujeira-poeira-f.mp3"
+      }
+    },
+    "tutor-pedido-banho": {
+      "texto": "Quero um banho completo, por favor!",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-pedido-banho.mp3"
+      }
+    },
+    "tutor-pedido-tosa-bebe": {
+      "texto": "Quero banho e tosa. Trouxe a foto do corte: tosa bebê.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-pedido-tosa-bebe.mp3"
+      }
+    },
+    "tutor-pedido-tosa-leao": {
+      "texto": "Quero banho e tosa. Trouxe a foto do corte: tosa leão.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-pedido-tosa-leao.mp3"
+      }
+    },
+    "tutor-pedido-tosa-pontas": {
+      "texto": "Quero banho e tosa. Trouxe a foto do corte: aparar as pontas.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-pedido-tosa-pontas.mp3"
+      }
+    },
+    "tutor-pedido-tosa-higienica": {
+      "texto": "Quero banho e tosa. Trouxe a foto do corte: tosa higiênica.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-pedido-tosa-higienica.mp3"
+      }
+    },
+    "tutor-aviso-gato": {
+      "texto": "Cuidado, que gato não gosta muito de água!",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-aviso-gato.mp3"
+      }
+    },
+    "tutor-voltei": {
+      "texto": "Voltei, como a gente combinou!",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-voltei.mp3"
+      }
+    },
+    "tutor-caro": {
+      "texto": "Está caro demais! Pode baixar um pouco?",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-caro.mp3"
+      }
+    },
+    "tutor-caro-ainda": {
+      "texto": "Ainda está caro para mim. Pode baixar mais?",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-caro-ainda.mp3"
+      }
+    },
+    "tutor-desistiu": {
+      "texto": "Vou procurar outro lugar. Até mais!",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-desistiu.mp3"
+      }
+    },
+    "tutor-pagar": {
+      "texto": "Obrigado! Vou pagar com esta nota.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-pagar.mp3"
+      }
+    },
+    "tutor-pagar-notas": {
+      "texto": "Obrigado! Vou pagar com estas notas.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-pagar-notas.mp3"
+      }
+    },
+    "tutor-sugestao-sim": {
+      "texto": "Pode ser, gostei da ideia!",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-sugestao-sim.mp3"
+      }
+    },
+    "tutor-sugestao-nao": {
+      "texto": "Obrigado, mas prefiro o corte da foto.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-sugestao-nao.mp3"
       }
     }
   }
