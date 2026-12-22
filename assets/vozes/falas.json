@@ -1,0 +1,611 @@
+{
+  "modelo": "gemini-3.8-flash-tts",
+  "gerado_em": "2026-12-21T20:58:03-03:00",
+  "vozes": {
+    "narrador": [
+      "sulafat"
+    ],
+    "tutora": [
+      "leda"
+    ],
+    "tutor": [
+      "achird"
+    ]
+  },
+  "falas": {
+    "narrador-ficha": {
+      "texto": "Escreva o nome do pet na ficha.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-ficha.mp3"
+      }
+    },
+    "narrador-passo-molhar": {
+      "texto": "Molhe todo o pelo com o chuveiro.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-molhar.mp3"
+      }
+    },
+    "narrador-passo-molhar-gato-m": {
+      "texto": "Molhe o gato aos pouquinhos, sem assustar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-molhar-gato-m.mp3"
+      }
+    },
+    "narrador-passo-molhar-gato-f": {
+      "texto": "Molhe a gata aos pouquinhos, sem assustar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-molhar-gato-f.mp3"
+      }
+    },
+    "narrador-passo-shampoo": {
+      "texto": "Agora passe o shampoo no pelo molhado.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-shampoo.mp3"
+      }
+    },
+    "narrador-passo-escova": {
+      "texto": "Esfregue com a escova as partes sujas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-escova.mp3"
+      }
+    },
+    "narrador-passo-enxaguar": {
+      "texto": "Enxágue com o chuveiro até sair toda a espuma.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-enxaguar.mp3"
+      }
+    },
+    "narrador-passo-secar": {
+      "texto": "Seque o pelo com o secador.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-secar.mp3"
+      }
+    },
+    "narrador-passo-pronto": {
+      "texto": "Prontinho! Toque em Terminar banho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-pronto.mp3"
+      }
+    },
+    "narrador-passo-pronto-tosa": {
+      "texto": "Banho pronto! Toque em Terminar banho para ir à tosa.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-pronto-tosa.mp3"
+      }
+    },
+    "narrador-aviso-seco": {
+      "texto": "Molhe o pelo antes! No pelo seco o shampoo não espalha.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-aviso-seco.mp3"
+      }
+    },
+    "narrador-aviso-sem-shampoo": {
+      "texto": "Sem shampoo a sujeira não sai toda.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-aviso-sem-shampoo.mp3"
+      }
+    },
+    "narrador-aviso-espuma": {
+      "texto": "Ainda tem espuma! Enxágue antes de secar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-aviso-espuma.mp3"
+      }
+    },
+    "narrador-aviso-susto-m": {
+      "texto": "O gato se assustou! Espere ele se acalmar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-aviso-susto-m.mp3"
+      }
+    },
+    "narrador-aviso-susto-f": {
+      "texto": "A gata se assustou! Espere ela se acalmar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-aviso-susto-f.mp3"
+      }
+    },
+    "narrador-tosa-inicio": {
+      "texto": "Compare com a foto e corte o pelo com a máquina e a tesoura. Se errar, toque em Desfazer.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-tosa-inicio.mp3"
+      }
+    },
+    "narrador-tosa-pronto": {
+      "texto": "Ficou igualzinho à foto! Toque em Terminar tosa.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-tosa-pronto.mp3"
+      }
+    },
+    "narrador-tosa-nada-desfazer": {
+      "texto": "Não tem mais nada para desfazer.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-tosa-nada-desfazer.mp3"
+      }
+    },
+    "narrador-tosa-recomecou": {
+      "texto": "O corte voltou ao começo.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-tosa-recomecou.mp3"
+      }
+    },
+    "narrador-troco-pergunta": {
+      "texto": "Quanto de troco você devolve?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-troco-pergunta.mp3"
+      }
+    },
+    "narrador-troco-certo": {
+      "texto": "Troco certinho!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-troco-certo.mp3"
+      }
+    },
+    "narrador-troco-errado": {
+      "texto": "Confira de novo a conta.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-troco-errado.mp3"
+      }
+    },
+    "narrador-dia-comeca": {
+      "texto": "Bom dia! A clínica está aberta.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-dia-comeca.mp3"
+      }
+    },
+    "narrador-escolha-cliente": {
+      "texto": "Quem você vai atender agora?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-escolha-cliente.mp3"
+      }
+    },
+    "narrador-chegou": {
+      "texto": "Chegou mais um cliente!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-chegou.mp3"
+      }
+    },
+    "narrador-sala-vazia": {
+      "texto": "A sala de espera está vazia.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-sala-vazia.mp3"
+      }
+    },
+    "narrador-foi-embora": {
+      "texto": "Um cliente cansou de esperar e foi embora.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-foi-embora.mp3"
+      }
+    },
+    "narrador-hora-fechar": {
+      "texto": "O dia de trabalho acabou! Quer fechar ou fazer hora extra?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-hora-fechar.mp3"
+      }
+    },
+    "narrador-muito-tarde": {
+      "texto": "Já está muito tarde! Hora de fechar a clínica.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-muito-tarde.mp3"
+      }
+    },
+    "narrador-so-fechar": {
+      "texto": "Por hoje é só! Vamos fechar a clínica.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-so-fechar.mp3"
+      }
+    },
+    "narrador-fim-dia": {
+      "texto": "Fim do dia! Veja quanto a clínica ganhou.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fim-dia.mp3"
+      }
+    },
+    "narrador-fim-dia-prejuizo": {
+      "texto": "Hoje a clínica gastou mais do que ganhou. Amanhã vai ser melhor!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fim-dia-prejuizo.mp3"
+      }
+    },
+    "narrador-pausa": {
+      "texto": "Jogo em pausa.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-pausa.mp3"
+      }
+    },
+    "narrador-contas-semana": {
+      "texto": "Sexta-feira é dia de pagar as contas da semana.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-contas-semana.mp3"
+      }
+    },
+    "narrador-caixa-vermelho": {
+      "texto": "O caixa ficou no vermelho. Vamos trabalhar para recuperar!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-caixa-vermelho.mp3"
+      }
+    },
+    "narrador-obra-imovel": {
+      "texto": "Primeiro, escolha o imóvel da clínica.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-obra-imovel.mp3"
+      }
+    },
+    "narrador-obra-marca": {
+      "texto": "Agora, crie o nome e a logomarca.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-obra-marca.mp3"
+      }
+    },
+    "narrador-obra-servicos": {
+      "texto": "Compre os equipamentos para dar banho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-obra-servicos.mp3"
+      }
+    },
+    "narrador-obra-reforma": {
+      "texto": "A prefeitura pede uma reforma. Vamos começar?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-obra-reforma.mp3"
+      }
+    },
+    "narrador-obra-licencas": {
+      "texto": "Tem licença para pedir!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-obra-licencas.mp3"
+      }
+    },
+    "narrador-obra-banco": {
+      "texto": "Falta dinheiro. O banco pode emprestar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-obra-banco.mp3"
+      }
+    },
+    "narrador-obra-vistoria": {
+      "texto": "A fiscal da vigilância sanitária vem hoje!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-obra-vistoria.mp3"
+      }
+    },
+    "narrador-obra-esperar": {
+      "texto": "Por hoje é só. Agora é esperar os prazos.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-obra-esperar.mp3"
+      }
+    },
+    "narrador-obra-inaugurar": {
+      "texto": "Tudo pronto! Sua clínica já pode abrir!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-obra-inaugurar.mp3"
+      }
+    },
+    "narrador-obra-escritorio": {
+      "texto": "Este é o seu escritório. O que você quer fazer?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-obra-escritorio.mp3"
+      }
+    },
+    "narrador-painel-imovel": {
+      "texto": "Compare o aluguel e a reforma antes de escolher.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-imovel.mp3"
+      }
+    },
+    "narrador-painel-marca": {
+      "texto": "Escreva o nome da clínica e escolha o desenho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-marca.mp3"
+      }
+    },
+    "narrador-painel-servicos": {
+      "texto": "Cada serviço precisa dos seus equipamentos.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-servicos.mp3"
+      }
+    },
+    "narrador-painel-reforma": {
+      "texto": "Cada obra deixa a clínica mais segura.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-reforma.mp3"
+      }
+    },
+    "narrador-painel-licencas": {
+      "texto": "Cada licença tem um prazo, e algumas precisam de outra antes.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-licencas.mp3"
+      }
+    },
+    "narrador-painel-banco": {
+      "texto": "O banco empresta dinheiro, e você devolve um pouco mais. Isso se chama juros.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-banco.mp3"
+      }
+    },
+    "narrador-painel-vistoria": {
+      "texto": "Arrume a clínica para a fiscal: ache os problemas e toque neles.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-vistoria.mp3"
+      }
+    },
+    "narrador-pedido-feito": {
+      "texto": "Pedido feito! Agora é esperar o prazo.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-pedido-feito.mp3"
+      }
+    },
+    "narrador-ficou-pronto": {
+      "texto": "Boa notícia! Um prazo terminou.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-ficou-pronto.mp3"
+      }
+    },
+    "narrador-inaugurou": {
+      "texto": "Parabéns! A sua clínica está aberta!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-inaugurou.mp3"
+      }
+    },
+    "narrador-comprou": {
+      "texto": "Parabéns! O imóvel agora é seu.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-comprou.mp3"
+      }
+    },
+    "narrador-emprestimo": {
+      "texto": "Dinheiro no caixa! Não esqueça das parcelas toda sexta-feira.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-emprestimo.mp3"
+      }
+    },
+    "narrador-quitou": {
+      "texto": "Empréstimo pago! Você não deve mais nada por ele.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-quitou.mp3"
+      }
+    },
+    "narrador-vist-poca": {
+      "texto": "Poça no chão: alguém pode escorregar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-vist-poca.mp3"
+      }
+    },
+    "narrador-vist-lixo": {
+      "texto": "Saco de lixo: junta inseto e cheiro ruim.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-vist-lixo.mp3"
+      }
+    },
+    "narrador-vist-fio": {
+      "texto": "Fio solto: pode dar choque.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-vist-fio.mp3"
+      }
+    },
+    "narrador-vist-teia": {
+      "texto": "Teia de aranha: falta limpar o cantinho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-vist-teia.mp3"
+      }
+    },
+    "narrador-vist-toalha": {
+      "texto": "Toalha suja: cada pet usa uma toalha limpa.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-vist-toalha.mp3"
+      }
+    },
+    "narrador-vist-racao": {
+      "texto": "Ração no chão: atrai formiga.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-vist-racao.mp3"
+      }
+    },
+    "narrador-vist-lampada": {
+      "texto": "Lâmpada queimada: precisa enxergar bem para trabalhar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-vist-lampada.mp3"
+      }
+    },
+    "narrador-vist-caixa": {
+      "texto": "Caixa na passagem: o caminho precisa ficar livre.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-vist-caixa.mp3"
+      }
+    },
+    "narrador-vist-ok": {
+      "texto": "Tudo em ordem! A clínica foi aprovada!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-vist-ok.mp3"
+      }
+    },
+    "narrador-painel-avaliacoes": {
+      "texto": "Veja o que os clientes acharam. Responda com carinho quem não gostou.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-avaliacoes.mp3"
+      }
+    },
+    "narrador-painel-rede": {
+      "texto": "Antes de postar a foto de um pet, peça autorização para a família.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-rede.mp3"
+      }
+    },
+    "narrador-painel-campanhas": {
+      "texto": "Uma campanha custa dinheiro, mas traz mais clientes.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-campanhas.mp3"
+      }
+    },
+    "narrador-painel-video": {
+      "texto": "Faça um vídeo para mostrar como é o banho na sua clínica.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-video.mp3"
+      }
+    },
+    "narrador-resposta-boa": {
+      "texto": "Muito bem! Quem lê vê que você se importa.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-resposta-boa.mp3"
+      }
+    },
+    "narrador-resposta-brava": {
+      "texto": "Brigar não ajuda. Quem reclama quer ser ouvido.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-resposta-brava.mp3"
+      }
+    },
+    "tutora-apresenta-thor": {
+      "texto": "Oi! Este é o Thor.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-thor.mp3"
+      }
+    },
+    "tutora-apresenta-bob": {
+      "texto": "Oi! Este é o Bob.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-bob.mp3"
+      }
+    },
+    "tutora-apresenta-pacoca": {
+      "texto": "Oi! Este é o Paçoca.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-pacoca.mp3"
+      }
+    },
+    "tutora-apresenta-cafe": {
+      "texto": "Oi! Este é o Café.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-cafe.mp3"
+      }
+    },
+    "tutora-apresenta-toddy": {
+      "texto": "Oi! Este é o Toddy.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-toddy.mp3"
+      }
+    },
+    "tutora-apresenta-zeus": {
+      "texto": "Oi! Este é o Zeus.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-zeus.mp3"
+      }
+    },
+    "tutora-apresenta-fred": {
+      "texto": "Oi! Este é o Fred.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-fred.mp3"
+      }
+    },
+    "tutora-apresenta-pingo": {
+      "texto": "Oi! Este é o Pingo.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-pingo.mp3"
+      }
+    },
+    "tutora-apresenta-simba": {
+      "texto": "Oi! Este é o Simba.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-simba.mp3"
+      }
+    },
+    "tutora-apresenta-tom": {
+      "texto": "Oi! Este é o Tom.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-tom.mp3"
+      }
+    },
+    "tutora-apresenta-billy": {
+      "texto": "Oi! Este é o Billy.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-billy.mp3"
+      }
+    },
+    "tutora-apresenta-mel": {
+      "texto": "Oi! Esta é a Mel.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-mel.mp3"
+      }
+    },
+    "tutora-apresenta-luna": {
+      "texto": "Oi! Esta é a Luna.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-luna.mp3"
+      }
+    },
+    "tutora-apresenta-amora": {
+      "texto": "Oi! Esta é a Amora.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-amora.mp3"
+      }
+    },
+    "tutora-apresenta-nina": {
+      "texto": "Oi! Esta é a Nina.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-nina.mp3"
+      }
+    },
+    "tutora-apresenta-pipoca": {
+      "texto": "Oi! Esta é a Pipoca.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-pipoca.mp3"
+      }
+    },
+    "tutora-apresenta-bolinha": {
+      "texto": "Oi! Esta é a Bolinha.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-bolinha.mp3"
+      }
+    },
+    "tutora-apresenta-pandora": {
+      "texto": "Oi! Esta é a Pandora.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-pandora.mp3"
+      }
+    },
+    "tutora-apresenta-mimi": {
+      "texto": "Oi! Esta é a Mimi.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-mimi.mp3"
+      }
+    },
+    "tutora-apresenta-lua": {
+      "texto": "Oi! Esta é a Lua.",
+      "vozes": {
+        "leda": "vozes/tutora/leda/tutora-apresenta-lua.mp3"
+      }
+    },
+    "tutor-apresenta-thor": {
+      "texto": "Oi! Este é o Thor.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-thor.mp3"
+      }
+    },
+    "tutor-apresenta-bob": {
+      "texto": "Oi! Este é o Bob.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-bob.mp3"
+      }
+    },
+    "tutor-apresenta-pacoca": {
+      "texto": "Oi! Este é o Paçoca.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-pacoca.mp3"
+      }
+    },
+    "tutor-apresenta-cafe": {
+      "texto": "Oi! Este é o Café.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-cafe.mp3"
+      }
+    },
+    "tutor-apresenta-toddy": {
+      "texto": "Oi! Este é o Toddy.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-toddy.mp3"
+      }
+    },
+    "tutor-apresenta-zeus": {
+      "texto": "Oi! Este é o Zeus.",
+      "vozes": {
+        "achird": "vozes/tutor/achird/tutor-apresenta-zeus.mp3"
+      }
+    }
+  }
+}
