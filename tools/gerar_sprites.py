@@ -66,10 +66,15 @@ RACAS = {
         "branco": "branca", "creme": "creme", "cinza": "cinza"}),
 }
 NIVEIS = {
-    "medio": "aparado pela metade do comprimento, por igual no corpo todo, ainda fofinho",
-    "curto": "tosado bem curto no corpo todo, como se tivesse passado a máquina; a cabeça, as orelhas, as patas "
-             "e o rabo também ficam com pelo curto",
+    "medio": "aparado de forma bem visível, com menos da metade do comprimento original, por igual no corpo todo: contorno "
+             "liso e arredondado, sem mechas soltas nem franjas, orelhas e rabo nitidamente mais curtos e pernas "
+             "mais finas; ainda macio como pelúcia. A diferença para a referência precisa saltar aos olhos",
+    "curto": "tosado com máquina no corpo todo, com o pelo rente à pele, de poucos milímetros, como veludo: corpo, "
+             "pescoço e pernas bem mais finos, orelhas finas e sem franjas, rabo fino, focinho e testa sem mechas "
+             "compridas. Nenhum tufo aparece no contorno",
 }
+INFANTIL = ("O animal é uma fêmea, personagem de jogo para crianças pequenas: a barriga é lisa e toda coberta de pelo, "
+            "de contorno contínuo, como num bicho de pelúcia.")
 FUNDO = "Fundo totalmente transparente: só o animal, sem cenário, sem chão, sem sombra projetada e sem moldura."
 
 
@@ -101,13 +106,13 @@ def prompt_base(raca, cor, estilo):
             f"as quatro patas, virado para a esquerda, com a cabeça levemente voltada para quem olha e expressão "
             f"alegre e simpática. Coleira {coleira} com uma medalhinha dourada lisa. O corpo inteiro aparece, das "
             f"orelhas à ponta do rabo, com uma pequena margem, e as patas tocam a parte de baixo da imagem."
-            f"{pelo_txt} Estilo: {estilo}. {FUNDO}")
+            f"{pelo_txt} {INFANTIL} Estilo: {estilo}. {FUNDO}")
 
 
 def prompt_variacao(nivel, estilo):
     return (f"A imagem anexada é a referência. Desenhe exatamente o mesmo animal, na mesma pose, no mesmo tamanho e "
             f"na mesma posição dentro da imagem, com a mesma coleira e as mesmas cores. Mude apenas o pelo: "
-            f"{NIVEIS[nivel]}. Estilo: {estilo}. {FUNDO}")
+            f"{NIVEIS[nivel]}. {INFANTIL} Estilo: {estilo}. {FUNDO}")
 
 
 def gerar(chave, modelo, tamanho, prompt, referencia):

@@ -69,7 +69,9 @@ O que o protótipo tem hoje (até a Entrega 5):
 
 - `tools/gerar_vozes.py` gera as falas com vozes naturais. O catálogo de falas fica no próprio script e precisa acompanhar os textos do protótipo.
 - Papéis: `narrador`, `tutora`, `tutor`; vozes e modelo no `.env` (`VOZ_NARRADOR`, `VOZ_TUTORA`, `VOZ_TUTOR`, `TTS_MODEL`).
-- Saída em `assets/vozes/<papel>/<id>.mp3` (precisa do ffmpeg) e o índice `assets/vozes/falas.json`. Os WAV e as amostras não vão para o Git.
+- Tutora e tutor têm várias vozes, separadas por vírgula no `.env`. O jogo escolhe uma por cliente, pela semente da ficha (`audioDe`), e ela não muda durante o atendimento.
+- A conta (Tier 1) só aceita 100 falas por dia. O script gera uma voz completa por vez e o índice só oferece ao jogo as vozes completas; rode `--todas` de novo no dia seguinte para continuar.
+- Saída em `assets/vozes/<papel>/<voz>/<id>.mp3` (precisa do ffmpeg) e o índice `assets/vozes/falas.json`. Os WAV e as amostras não vão para o Git.
 - No jogo, a voz falada é feita de frases fixas (sem preços nem contas); os números aparecem só na tela, o que também estimula a leitura. O que não tiver áudio cai na voz do aparelho.
 - No jogo: `dizer([[id, texto, papel], ...])` toca as partes em fila. Use `N('chave', texto)` para o narrador e `T('chave', texto)` para o cliente (escolhe tutora ou tutor). O id precisa existir no catálogo do script; ao criar uma fala nova no jogo, acrescente-a também em `tools/gerar_vozes.py`.
 - Mesma regra das imagens: na versão web, não gere vozes; ajuste o script e diga qual comando rodar.

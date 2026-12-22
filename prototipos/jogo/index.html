@@ -577,7 +577,7 @@ function carregarVozes(){
 }
 try{carregarVozes();speechSynthesis.onvoiceschanged=carregarVozes}catch(e){}
 // ---- falas: áudios gerados (assets/vozes/falas.json) ou, na falta, a voz do aparelho ----
-let FALAS=null,fila=[],tocando=null;
+let FALAS=null,VOZES={},fila=[],tocando=null;
 function falarTTS(t,quem,depois){
   if(!('speechSynthesis' in window)){setTimeout(depois,0);return}
   try{
@@ -592,11 +592,17 @@ function falarTTS(t,quem,depois){
     speechSynthesis.speak(u);
   }catch(e){setTimeout(depois,0)}
 }
+// Cada cliente tem uma das vozes do papel, tirada da semente da ficha: não muda durante o atendimento nem ao reabrir.
+function audioDe(f,papel,sem=0){
+  if(!f||!f.vozes)return f&&f.arquivo;
+  const l=VOZES[papel]||Object.keys(f.vozes);
+  return f.vozes[l[sem%l.length]]||Object.values(f.vozes)[0];
+}
 function proxima(){
   const p=fila.shift();if(!p){tocando=null;return}
-  const [id,txt,papel]=p,f=id&&FALAS&&FALAS[id];
-  if(!f){falarTTS(txt,papel,proxima);return}
-  const a=new Audio(ASSETS+f.arquivo);tocando=a;
+  const [id,txt,papel,sem]=p,arq=audioDe(id&&FALAS&&FALAS[id],papel,sem);
+  if(!arq){falarTTS(txt,papel,proxima);return}
+  const a=new Audio(ASSETS+arq);tocando=a;
   const falhou=()=>{if(tocando===a){tocando=null;falarTTS(txt,papel,proxima)}};
   a.onended=()=>{if(tocando===a){tocando=null;proxima()}};a.onerror=falhou;a.play().catch(falhou);
 }
@@ -604,7 +610,7 @@ function pararVoz(){fila=[];const t=tocando;tocando=null;if(t)t.pause();try{spee
 // partes: [[id, texto, papel], ...]. Os ids seguem o catálogo de tools/gerar_vozes.py.
 function dizer(partes,manter=false){if(!narr)return;if(!manter)pararVoz();fila.push(...partes);if(!tocando)proxima()}
 const N=(chave,texto)=>['narrador-'+chave,texto,'narr'];
-const T=(chave,texto)=>[vozTutor()+'-'+chave,texto,vozTutor()];
+const T=(chave,texto)=>[vozTutor()+'-'+chave,texto,vozTutor(),cli.sem];
 $('narr').onclick=()=>{narr=!narr;$('narr').textContent='Narração: '+(narr?'ligada':'desligada');$('narr').setAttribute('aria-pressed',narr);if(!narr)pararVoz()};
 
 // ================= raças, cores e cortes =================
@@ -791,7 +797,7 @@ function carregarImg(stem){
     a.src=ASSETS+'sprites/web/'+stem+'.webp'});
 }
 async function carregarRecursos(){
-  try{const r=await fetch(ASSETS+'vozes/falas.json',{cache:'no-cache'});if(r.ok)FALAS=(await r.json()).falas||null}catch(e){}
+  try{const r=await fetch(ASSETS+'vozes/falas.json',{cache:'no-cache'});if(r.ok){const j=await r.json();VOZES=j.vozes||{};FALAS=j.falas||null}}catch(e){}
   try{const r=await fetch(ASSETS+'manifest.json',{cache:'no-cache'});if(r.ok)for(const im of (await r.json()).imagens||[]){
     if(im.tipo!=='sprite'||!im.arquivo)continue;
     ((SPR[im.raca]??={})[slug(im.cor)]??={})[im.nivel]=im.arquivo.split('/').pop().replace(/\.png$/,'')}}catch(e){}
@@ -810,7 +816,8 @@ async function spritesDe(B,cor){
   const imgs=await Promise.all(niveis.map(n=>carregarImg(e[n])));if(imgs.some(i=>!i))return null;
   const S={longo:B.pelo!=='curto'};niveis.forEach((n,i)=>S[n]=imgs[i]);
   const base=S.longo?S.comprido:S.natural,bb=caixaAlfa(base);
-  const k=(B.esp==='gato'?430:480)*B.s/Math.max(1,bb.x1-bb.x0);
+  // Pela largura, mas sem passar do alto da cena (senão a cabeça some); os grandes continuam maiores que os médios.
+  const alto=(CHAO-14)*(B.s>1?1:.88),k=Math.min((B.esp==='gato'?430:480)*B.s/Math.max(1,bb.x1-bb.x0),alto/Math.max(1,bb.y1-bb.y0));
   Object.assign(S,{k,dx:400-k*(bb.x0+bb.x1)/2,dy:CHAO-k*bb.y1,w:base.naturalWidth*k,h:base.naturalHeight*k});
   S.box={x0:S.dx+k*bb.x0,x1:S.dx+k*bb.x1,y0:S.dy+k*bb.y0,y1:CHAO};
   return S;

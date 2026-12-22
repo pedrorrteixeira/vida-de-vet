@@ -11,9 +11,10 @@ Uso, a partir da raiz do repositório:
     python3 tools/gerar_vozes.py --papel tutora                    # só as falas de um papel
 
 Papéis: narrador, tutora (cliente mulher) e tutor (cliente homem). A voz de cada um vem do .env
-(VOZ_NARRADOR, VOZ_TUTORA, VOZ_TUTOR) e o modelo de TTS_MODEL.
+(VOZ_NARRADOR, VOZ_TUTORA, VOZ_TUTOR) e o modelo de TTS_MODEL. Um papel pode ter várias vozes, separadas
+por vírgula: o jogo sorteia uma por cliente. Cada voz a mais gera (e cobra) de novo todas as falas do papel.
 
-Saída: assets/vozes/<papel>/<id>.wav, mais um .mp3 leve se o ffmpeg estiver instalado
+Saída: assets/vozes/<papel>/<voz>/<id>.wav, mais um .mp3 leve se o ffmpeg estiver instalado
 (sudo apt install ffmpeg). O índice assets/vozes/falas.json diz ao jogo quais falas existem;
 o que faltar, o jogo fala com a voz do aparelho. Cada fala gerada é cobrada na conta do Google.
 
@@ -37,8 +38,8 @@ INDICE = PASTA / "falas.json"
 PADRAO = {
     "TTS_MODEL": "gemini-3.8-flash-tts",
     "VOZ_NARRADOR": "Sulafat",
-    "VOZ_TUTORA": "Leda",
-    "VOZ_TUTOR": "Achird",
+    "VOZ_TUTORA": "Leda,Kore,Despina",
+    "VOZ_TUTOR": "Achird,Puck,Umbriel",
 }
 ESTILO = {
     "narrador": "voz calorosa, alegre e acolhedora, falando devagar e com clareza para uma criança de 6 anos",
@@ -193,6 +194,17 @@ def catalogo():
     return falas
 
 
+def vozes_de(env, papel):
+    vozes = [v.strip() for v in env[f"VOZ_{papel.upper()}"].split(",") if v.strip()]
+    if not vozes:
+        raise Erro(f"Preencha VOZ_{papel.upper()} no .env.")
+    return vozes
+
+
+def arquivo_wav(fala, voz):
+    return PASTA / fala["papel"] / slug(voz) / f"{fala['id']}.wav"
+
+
 # ---------- áudio ----------
 def pedir_audio(chave, modelo, voz, texto, estilo):
     corpo = {
@@ -228,14 +240,23 @@ def para_mp3(wav):
 
 
 def atualizar_indice(env, falas):
+    vozes = {p: vozes_de(env, p) for p in ("narrador", "tutora", "tutor")}
     indice = {"modelo": env["TTS_MODEL"], "gerado_em": agora(),
-              "vozes": {p: env[f"VOZ_{p.upper()}"] for p in ("narrador", "tutora", "tutor")}, "falas": {}}
+              "vozes": {p: [slug(v) for v in l] for p, l in vozes.items()}, "falas": {}}
     for fala in falas:
-        base = PASTA / fala["papel"] / fala["id"]
-        arquivo = next((base.with_suffix(ext) for ext in (".mp3", ".wav") if base.with_suffix(ext).exists()), None)
-        if arquivo:
-            indice["falas"][fala["id"]] = {"texto": fala["texto"],
-                                           "arquivo": arquivo.relative_to(RAIZ / "assets").as_posix()}
+        prontos = {}
+        for voz in vozes[fala["papel"]]:
+            wav = arquivo_wav(fala, voz)
+            arquivo = next((a for a in (wav.with_suffix(".mp3"), wav) if a.exists()), None)
+            if arquivo:
+                prontos[slug(voz)] = arquivo.relative_to(RAIZ / "assets").as_posix()
+        if prontos:
+            indice["falas"][fala["id"]] = {"texto": fala["texto"], "vozes": prontos}
+    # O jogo só sorteia vozes completas, para o cliente não mudar de voz no meio da conversa.
+    for papel, lista in indice["vozes"].items():
+        do_papel = [f["id"] for f in falas if f["papel"] == papel]
+        n = {v: sum(v in indice["falas"].get(i, {}).get("vozes", {}) for i in do_papel) for v in lista}
+        indice["vozes"][papel] = [v for v in lista if n[v] == len(do_papel)] or [max(lista, key=n.get)]
     salvar_json(INDICE, indice)
     return len(indice["falas"])
 
@@ -254,11 +275,14 @@ def main():
     falas = [f for f in catalogo() if not args.papel or f["papel"] == args.papel]
 
     if args.listar or not (args.amostra or args.testar_vozes or args.todas or args.papel):
-        feitas = sum((PASTA / f["papel"] / f["id"]).with_suffix(".wav").exists() for f in falas)
+        total = feitas = 0
         for f in falas:
-            marca = "ok" if (PASTA / f["papel"] / f["id"]).with_suffix(".wav").exists() else "  "
-            print(f"[{marca}] {f['papel']:8} {f['id']:34} {f['texto']}")
-        print(f"\n{len(falas)} falas, {feitas} já geradas. Vozes: narrador={env['VOZ_NARRADOR']}, "
+            vozes = vozes_de(env, f["papel"])
+            # vale o MP3 também: os WAV não vão para o Git
+            ok = sum(any(arquivo_wav(f, v).with_suffix(e).exists() for e in (".wav", ".mp3")) for v in vozes)
+            total, feitas = total + len(vozes), feitas + ok
+            print(f"[{ok}/{len(vozes)}] {f['papel']:8} {f['id']:34} {f['texto']}")
+        print(f"\n{len(falas)} falas, {feitas} de {total} áudios já gerados. Vozes: narrador={env['VOZ_NARRADOR']}, "
               f"tutora={env['VOZ_TUTORA']}, tutor={env['VOZ_TUTOR']}; modelo {env['TTS_MODEL']}.")
         if not shutil.which("ffmpeg"):
             print("Aviso: ffmpeg não encontrado. As falas ficarão só em WAV (mais pesado). "
@@ -284,18 +308,20 @@ def main():
 
     if args.amostra:
         ids = {"narrador-tosa-inicio", "tutora-apresenta-luna", "tutor-apresenta-thor"}
-        lote, pasta = [f for f in falas if f["id"] in ids], PASTA / "amostras"
+        lote, pasta = [(f, vozes_de(env, f["papel"])[0]) for f in falas if f["id"] in ids], PASTA / "amostras"
     else:
-        lote, pasta = falas, None
+        # Uma voz completa por vez: com o limite diário da API, a primeira voz de cada papel fica pronta antes.
+        lote = [(f, v, i) for f in falas for i, v in enumerate(vozes_de(env, f["papel"]))]
+        lote, pasta = [(f, v) for f, v, _ in sorted(lote, key=lambda x: x[2])], None
 
     feitas = 0
-    for f in lote:
-        destino = (pasta / f"{f['id']}.wav") if pasta else (PASTA / f["papel"] / f"{f['id']}.wav")
-        if destino.exists() and not args.refazer and not pasta:
-            if not destino.with_suffix(".mp3").exists():
+    for f, voz in lote:
+        destino = (pasta / f"{f['id']}.wav") if pasta else arquivo_wav(f, voz)
+        mp3 = destino.with_suffix(".mp3")
+        if (destino.exists() or mp3.exists()) and not args.refazer and not pasta:
+            if not mp3.exists():
                 para_mp3(destino)  # ffmpeg instalado depois: cria o MP3 sem gastar
             continue
-        voz = env[f"VOZ_{f['papel'].upper()}"]
         print(f"[{f['papel']}/{voz}] {f['texto']}", flush=True)
         destino.parent.mkdir(parents=True, exist_ok=True)
         try:
@@ -312,7 +338,7 @@ def main():
         print(f"Amostras em {pasta.relative_to(RAIZ)}. Ouça antes de gerar todas.")
         return
     total = atualizar_indice(env, catalogo())
-    print(f"{feitas} falas geradas agora. O índice assets/vozes/falas.json tem {total} falas.")
+    print(f"{feitas} áudios gerados agora. O índice assets/vozes/falas.json tem {total} falas.")
     if not shutil.which("ffmpeg"):
         print("Aviso: sem ffmpeg, ficaram só os WAV. Instale (sudo apt install ffmpeg) e rode de novo "
               "com --todas para criar os MP3 leves.")
