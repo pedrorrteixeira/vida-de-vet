@@ -131,7 +131,8 @@ button.passo.pronto{border-color:#1f8a4c}
 .rot{font-weight:800}
 #oCorpo canvas{touch-action:auto}
 .fotos .card .pic{height:auto;display:block}.fotos .card .pic canvas{width:100%;height:auto}
-@media(max-width:600px){.fotos .card.largo{flex-direction:column}.fotos .card.largo .pic{width:auto}}
+#oCorpo .quer{display:grid;grid-template-columns:minmax(0,300px) 1fr}
+@media(max-width:600px){#oCorpo .quer{grid-template-columns:1fr}.fotos .card.largo{flex-direction:column}.fotos .card.largo .pic{width:auto}}
 .barra{display:grid;white-space:nowrap;grid-template-columns:34px 1fr 24px;gap:8px;align-items:center;font-weight:800}
 .nota5{position:relative;height:40px;width:210px}
 .nota5 div{position:absolute;inset:0;overflow:hidden;white-space:nowrap}.nota5 svg{width:40px;height:40px;margin-right:2px}
@@ -599,24 +600,24 @@ const TRATOS={
 };
 // ================= ONG (valores do jogo) =================
 // Sem lucro e sem prejuízo: o cofre da ONG só recebe doações e só paga coisas da ONG; a clínica nunca paga.
-// A doação do dia (no mínimo `base`) tem de cobrir o maior gasto do dia: vagas*racao + resgate. Ela para quando o cofre chega à reserva.
+// A doação do dia (no mínimo `base`) tem de cobrir o maior gasto do dia: vagas*(racao + 2*cuidado) + resgate. Ela para quando o cofre chega à reserva.
 const ONG={
   inicial:120,registro:3,van:450,reserva:200,   // primeira doação, dias úteis do registro, preço da van, quanto o cofre guarda
   base:90,fama:60,                              // doação por dia, e quanto a mais com muitos seguidores
-  racao:10,resgate:15,vagas:3,descanso:3,       // gasto por bicho e por resgate, vagas do abrigo, dias até o lar temporário
+  racao:10,resgate:15,vagas:3,descanso:3,       // gasto por bicho e por resgate, vagas do abrigo, dias de descanso antes da adoção
+  cuidado:5,fotos:9,                            // gasto de cada banho ou exame no abrigo, e quantas fotos de famílias guardar
   descuido:true,                                // chamado de maus-tratos (textos aprovados pelo Pedro em 23/12/2026); false desliga
   chance:.6,seguidores:5                        // chance de chamado por dia (o primeiro é certo) e seguidores por resgate
 };
 const ONG_NOMES=['Turma do Focinho','Patas Contentes','Amigos do Bigode','Rabinho Feliz','Casa dos Miados'];
-const ongNova=()=>({nome:null,registro:0,van:false,cofre:0,total:{doacoes:0,racao:0,resgates:0,van:0},dia:null,animais:[],chamado:null,resg:null,resgates:0,tipos:{},lares:0});
-const ongPaga=(k,v)=>{const o=jogo.ong;o.cofre=r2(o.cofre-v);o.total[k]=r2(o.total[k]+v)},ongRecebe=v=>{const o=jogo.ong;o.cofre=r2(o.cofre+v);o.total.doacoes=r2(o.total.doacoes+v)};
+const ongNova=()=>({nome:null,registro:0,van:false,cofre:0,total:{doacoes:0,racao:0,resgates:0,cuidados:0,van:0},dia:null,animais:[],adota:null,familias:[],chamado:null,resg:null,resgates:0,tipos:{},lares:0});
+const ongPaga=(k,v)=>{const o=jogo.ong;o.cofre=r2(o.cofre-v);o.total[k]=r2((o.total[k]||0)+v)},ongRecebe=v=>{const o=jogo.ong;o.cofre=r2(o.cofre+v);o.total.doacoes=r2(o.total.doacoes+v)};
 function fecharDiaOng(){ // uma vez por dia, ao fechar a clínica
   const o=jogo.ong;if(!o.nome)return;
   const racao=o.animais.length*ONG.racao,falta=(o.van?0:ONG.van)+ONG.reserva+racao-o.cofre;
   const doacoes=Math.round(clamp(ONG.base+ONG.fama*Math.min(1,jogo.mkt.seguidores/MARKETING.seguidores.cheio),0,Math.max(0,falta)));
   ongRecebe(doacoes);if(racao)ongPaga('racao',racao);
-  const vao=o.animais.filter(a=>jogo.dia-a.dia>=ONG.descanso);o.animais=o.animais.filter(a=>!vao.includes(a));o.lares+=vao.length;
-  o.dia={doacoes,racao,resgate:0,cheio:falta<=0,lares:vao.map(a=>a.f.nome)};
+  o.dia={doacoes,racao,resgate:0,cheio:falta<=0};
   o.chamado=o.van&&o.animais.length<ONG.vagas&&(!o.resgates||Math.random()<ONG.chance)?fichaResgate():null;
 }
 const CHAMADOS={ // [texto na tela e na voz, raças]
@@ -630,9 +631,35 @@ function tipoChamado(){
   const l=Object.keys(CHAMADOS).filter(k=>k!=='descuido'||ONG.descuido),novo=l.find(k=>!o.tipos[k]&&!(k==='arvore'&&o.resgates));
   return novo||pick(l.filter(k=>k!==o.ultimo));
 }
-function fichaResgate(){
-  const tipo=tipoChamado(),nome=pick(CHAMADOS[tipo][1]),r=RACAS.find(x=>x.nome===nome);
+function fichaResgate(tipo=tipoChamado()){
+  const nome=pick(CHAMADOS[tipo][1]),r=RACAS.find(x=>x.nome===nome);
   return {...sortearFicha(),tipo,raca:r.nome,cor:pick(r.cores).nome,corte:null,exame:null,caso:null,obj:null,n:1};
+}
+// Abrigo: banho, exame e descanso, nesta ordem. Só depois o bicho procura uma família.
+const descansa=a=>Math.max(0,ONG.descanso-(jogo.dia-a.dia)),podeAdotar=a=>!!a.banho&&!!a.exame&&!descansa(a);
+const acharBicho=sem=>jogo.ong.animais.find(a=>a.f.sem===sem)||null;
+// O que o bicho precisa e o que cada casa tem: [ele quer, a casa tem, a casa não tem, por que não combina], cada um com o id da fala.
+const TEM_BICHO=['tem-bicho','Já tem um bichinho em casa.'],SEM_BICHO=['sem-bicho','Não tem outros bichos.'];
+const QUER={
+  quintal:[['quer-quintal','Adora correr.'],['tem-quintal','Tem quintal com cerca.'],['sem-quintal','Mora em apartamento, sem quintal.'],['nao-quintal','Nesta casa não tem quintal para correr.']],
+  tela:[['quer-tela','Gosta de olhar pela janela.'],['tem-tela','Tem tela nas janelas.'],['sem-tela','Ainda não tem tela nas janelas.'],['nao-tela','Gato precisa de tela na janela, para ficar seguro.']],
+  passeio:[['quer-passeio','Precisa passear todo dia.'],['tem-passeio','Passeia no parque todo dia.'],['sem-passeio','Tem pouco tempo para passear.'],['nao-passeio','Esta família tem pouco tempo para passear.']],
+  companhia:[['quer-companhia','Gosta de gente por perto.'],['tem-companhia','Sempre tem alguém em casa.'],['sem-companhia','Todo mundo fica fora o dia inteiro.'],['nao-companhia','Nesta casa não fica ninguém durante o dia.']],
+  amigos:[['quer-amigos','Adora brincar com outros bichos.'],TEM_BICHO,SEM_BICHO,['nao-amigos','Nesta casa não tem outro bicho para brincar.']],
+  unico:[['quer-unico','Tem medo de outros bichos.'],SEM_BICHO,TEM_BICHO,['nao-unico','Nesta casa já tem outro bicho.']]
+};
+const FAMILIAS=['Souza','Lima','Rocha','Nunes','Prado','Reis','Alves','Moreira','Castro','Dias'];
+const GENTE=[['adulto','adulto','crianca'],['avo','crianca'],['adulto','crianca','crianca'],['adulto','adulto'],['avo','adulto','crianca']];
+const PELES=['#f6cfb0','#e3a87c','#b97a4e','#7d4e30'],CABELOS=['#2b1d16','#5b3820','#a9682a','#d9a441'],ROUPAS=['#ff6b57','#2b8fd6','#7c4a9e','#1f8a4c','#e7a43c','#e86aa6'];
+// Tudo sai da semente do bicho: as mesmas três famílias ao reabrir. Só uma tem as duas coisas de que ele precisa; às outras falta uma, e uma diferente em cada.
+function familiasPara(f){
+  return comSemente(f.sem+11,()=>{
+    const gato=RACAS.find(r=>r.nome===f.raca).esp==='gato',l=[gato?'tela':'quintal',gato?'companhia':pick(['passeio','companhia']),pick(['amigos','unico'])];l.splice(Math.floor(sorte()*3),1);
+    const nomes=[...FAMILIAS],gente=[...GENTE],tira=x=>x.splice(Math.floor(sorte()*x.length),1)[0];
+    const casas=[[1,1],[0,1],[1,0]].map(v=>{const pele=pick(PELES);return {nome:'Família '+tira(nomes),tem:{[l[0]]:!!v[0],[l[1]]:!!v[1]},
+      gente:tira(gente).map(tipo=>({tipo,pele:sorte()<.75?pele:pick(PELES),cabelo:tipo==='avo'?'#d5d8dc':pick(CABELOS),longo:sorte()<.5,roupa:pick(ROUPAS)}))}});
+    const ordem=[];while(casas.length)ordem.push(tira(casas));return {quer:l,casas:ordem};
+  });
 }
 const mktNovo=()=>({avals:[],album:[],posts:[],seguidores:0,campanhas:{},diaPost:0,diaVideo:-99,video:null});
 function notaMedia(carinho){ // com carinho: conta também as respostas do jogador (só para a procura)
@@ -1244,16 +1271,17 @@ async function miniatura(f,cv){
   });
   const m=minis.get(f.sem);if(m)cv.getContext('2d').drawImage(m,0,0);
 }
-// Fotos do álbum e do vídeo. cena: 0 chegou, 1 chuveiro, 2 espuma, 3 pronto.
+// Fotos do álbum e do vídeo. cena: 0 chegou, 1 chuveiro, 2 espuma, 3 pronto, 4 com a família nova (f.fam).
 async function foto(f,cena,cv){
   const k=f.sem+'-'+cena;
   if(!minis.has(k))await emVez(async()=>{
     if(tela!=='obra'||minis.has(k))return;
     await montar(f);
-    for(const c of cells){if(cena===1||cena===2)c.w=1;if(cena===2){c.s=.4+.5*Math.abs(Math.sin(c.x*7+c.y*3));c.d*=.5}if(cena===3)c.d=0}
+    for(const c of cells){if(cena===1||cena===2)c.w=1;if(cena===2){c.s=.4+.5*Math.abs(Math.sin(c.x*7+c.y*3));c.d*=.5}if(cena>2)c.d=0}
     if(cena===3&&cli.corte){definirAlvo(cli,cli.corte);cli.pres=Uint8Array.from(cli.alvo)}
     renderFx();const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-    if(cena===0||cena===3){const p=document.createElement('canvas');p.width=W;p.height=H;desenharPet(p.getContext('2d'),W,H,1);x.fillStyle=cena?'#ffe3a3':'#d9e3e2';x.fillRect(0,0,W,H);x.drawImage(p,0,0)}
+    if(cena===4){const p=document.createElement('canvas');p.width=W;p.height=H;desenharPet(p.getContext('2d'),W,H,1);cenaFamilia(x,f.fam,true);x.drawImage(p,190,228,420,252)}
+    else if(cena===0||cena===3){const p=document.createElement('canvas');p.width=W;p.height=H;desenharPet(p.getContext('2d'),W,H,1);x.fillStyle=cena?'#ffe3a3':'#d9e3e2';x.fillRect(0,0,W,H);x.drawImage(p,0,0)}
     else{drawRoom(x);drawPet(x,cli,1,{fur:cli.pres,happy:1});x.drawImage(fx,0,0);drawTubFront(x)}
     minis.set(k,c);
   });
@@ -1421,6 +1449,7 @@ const DICAS={ // [título, explicação falada ao abrir]
   cursos:['Cursos','Estude para cuidar de outros bichos e fazer coisas novas.'],
   aula:['Aula','Preste atenção: depois tem três perguntas.'],
   ong:['ONG','A ONG ajuda bichos que precisam. Quem paga são as doações.'],
+  adocao:['Adoção','Toda família é boa. Ache a que combina mais!'],
   vistoria:['Vistoria','Arrume a clínica para a fiscal: ache os problemas e toque neles.']
 };
 
@@ -1477,7 +1506,7 @@ function desenharObra(){
   const p=jogo.painel,c=jogo.clinica;marcaNoTopo();showStats();
   $('cVist').classList.toggle('hide',p!=='vistoria');
   $('oTopo').replaceChildren(...(p==='hub'?[el('div',{class:'rua',html:fachada(c.imovel)})]
-    :[el('div',{class:'topo'},el('h2',{},DICAS[p][0]),el('button',{class:'alt',onclick:()=>abrirObra(p==='aula'?'cursos':'hub')},'Voltar')),el('div',{class:'sub'},DICAS[p][1])]));
+    :[el('div',{class:'topo'},el('h2',{},DICAS[p][0]),el('button',{class:'alt',onclick:()=>abrirObra(p==='aula'?'cursos':p==='adocao'?'ong':'hub')},'Voltar')),el('div',{class:'sub'},DICAS[p][1])]));
   $('oCorpo').replaceChildren(...PAINEIS[p]());
 }
 // Compra na hora: confere o caixa, paga uma vez e redesenha.
@@ -1491,8 +1520,72 @@ const item=(x,ok,status,...acao)=>el('div',{class:'item'+(ok?' pronto':'')},el('
 const linhaDe=(a,b)=>el('div',{class:'linha'},el('span',{},a),el('span',{},b));
 
 const ongRegistrada=()=>!!jogo.ong.nome&&jogo.ong.registro<=jogo.dia;
-function statusOng(){const o=jogo.ong,n=o.animais.length;return !o.nome?'Ajudar bichos sem casa':!ongRegistrada()?'Esperando o registro':!o.van?(o.cofre>=ONG.van?'Já dá para comprar a van!':'Juntando para a van'):n?`${n} ${n===1?'bicho':'bichos'} no abrigo`:'Pronta para ajudar'}
+function statusOng(){const o=jogo.ong,n=o.animais.length;return !o.nome?'Ajudar bichos sem casa':!ongRegistrada()?'Esperando o registro':!o.van?(o.cofre>=ONG.van?'Já dá para comprar a van!':'Juntando para a van'):n?(o.animais.some(podeAdotar)?'Tem bicho pronto para a adoção!':`${n} ${n===1?'bicho':'bichos'} no abrigo`):'Pronta para ajudar'}
 let ongNome=0;
+// Cada bicho fica com uma pessoa só: quem resgatou dá o banho, faz o exame e escolhe a família.
+const donoDoCuidado=a=>comNome().length>1&&el('div',{class:'tip'},`Quem cuida: ${quem(a.quem)?.apelido||a.por||quem(eu)?.apelido}`);
+function cartaoAbrigo(a){
+  const d=descansa(a),f=a.f,feito=(ok,x)=>el('div',{class:ok?'ok':'tip'},(ok?'✓ ':'')+x);
+  return el('div',{class:'card'},el('div',{class:'pic'},telaFoto(f,a.banho?3:0)),el('div',{class:'corpo'},el('h3',{},f.nome),el('div',{class:'tip'},especieRaca(f)),donoDoCuidado(a),
+    a.banho?feito(true,'Banho'):el('button',{class:'hot',onclick:()=>cuidar(a,'banho')},'Dar banho'),
+    a.exame?feito(true,'Exame'):a.banho?el('button',{class:'hot',onclick:()=>cuidar(a,'exame')},'Fazer o exame'):feito(false,'Exame: depois do banho'),
+    feito(!d,d?`Descansa mais ${d} ${d===1?'dia':'dias'}`:'Descanso'),
+    podeAdotar(a)&&el('button',{class:'hot',onclick:()=>{jogo.ong.adota=f.sem;abrirObra('adocao')}},'Achar uma família')));
+}
+// Banho e exame usam os minijogos da clínica, com a ficha marcada (abrigo). O relógio não anda, e quem paga é a ONG.
+async function cuidar(a,qual){
+  const aqui=()=>tela==='obra'&&jogo.painel==='ong';if(ocupado||!aqui()||a[qual])return;ocupado=true;
+  const f={...a.f,abrigo:qual,por:a.quem||null,corte:null};
+  if(qual==='exame')Object.assign(f,{exame:'ultra',n:1},comSemente(f.sem+17,()=>sorte()<.5?{caso:'comida',obj:'racao'}:{caso:'engoliu',obj:pick(Object.keys(OBJETOS))}));
+  try{await emVez(()=>montar(f))}finally{ocupado=false}
+  if(!aqui())return;
+  jogo.atual=f;jogo.lida=null;if(qual==='banho')iniciarBanho();else iniciarClinica();marcaNoTopo();
+}
+function fimCuidado(){ // conta uma vez só
+  const f=jogo.atual,a=acharBicho(f.sem),q=f.abrigo;
+  if(a&&!a[q]){a[q]=true;ongPaga('cuidados',ONG.cuidado)}
+  jogo.atual=jogo.lida=null;abrirObra('ong',[q==='banho'?N('abrigo-banho-ok','Que cheirinho bom! Agora falta o exame.'):N('abrigo-exame-ok','Exame feito! A saúde está ótima.')]);
+}
+function escolherFamilia(a,i){
+  const o=jogo.ong,P=familiasPara(a.f),x=P.casas[i],falta=P.quer.find(k=>!x.tem[k]);if(tela!=='obra'||jogo.painel!=='adocao'||!o.animais.includes(a))return;
+  if(falta){const y=QUER[falta][3];if(!(a.nao??=[]).includes(i))a.nao.push(i);salvar();desenharObra();return dizer([N('fam-'+y[0],y[1]),N('fam-outra','Tente outra família.')])}
+  o.animais=o.animais.filter(y=>y!==a);o.adota=null;o.lares++;o.familias.unshift({f:{...a.f,fam:x},dia:jogo.dia});o.familias.length=Math.min(ONG.fotos,o.familias.length);jogo.mkt.seguidores+=ONG.seguidores;
+  salvar();desenharObra();scrollTo({top:0});dizer([N('adotou','Que família feliz! Eles mandaram uma foto.')]);
+}
+// ---- desenho das famílias ----
+function pessoa(c,x,base,p,alto=1){
+  const crianca=p.tipo==='crianca',h=(crianca?215:p.tipo==='avo'?300:330)*alto,r=(crianca?38:42)*alto,y=base-h+r,w=(crianca?44:58)*alto;
+  if(p.longo){c.fillStyle=p.cabelo;c.beginPath();c.roundRect(x-r*1.12,y-r*.6,r*2.24,r*2.1,r*.7);c.fill()}
+  curva(c,p.roupa,24*alto,x-w*.8,y+r*1.75,x-w*1.35,y+r*2.6,x-w*1.05,y+r*3.4);curva(c,p.roupa,24*alto,x+w*.8,y+r*1.75,x+w*1.35,y+r*2.6,x+w*1.05,y+r*3.4);
+  const pe=base-h*.27;for(const k of [-1,1]){tracos(c,'#3d4f66',w*.62,[x+k*w*.42,pe-8,x+k*w*.42,base-w*.4]);bola(c,'#2b2320',x+k*w*.5,base-6,w*.42,w*.2)}
+  c.fillStyle=p.pele;c.fillRect(x-r*.28,y+r*.7,r*.56,r*.7);c.fillStyle=p.roupa;c.beginPath();c.roundRect(x-w,y+r*1.2,w*2,pe-y-r*1.2,[w*.6,w*.6,14,14]);c.fill();
+  bola(c,p.pele,x-r*.95,y+r*.1,r*.18,r*.24);bola(c,p.pele,x+r*.95,y+r*.1,r*.18,r*.24);vol(c,p.pele,x,y,r*.95,r);
+  c.fillStyle=p.cabelo;c.beginPath();c.moveTo(x-r,y);c.bezierCurveTo(x-r*1.15,y-r*1.45,x+r*1.15,y-r*1.45,x+r,y);c.quadraticCurveTo(x+r*.7,y-r*.62,x-r*.1,y-r*.58);c.quadraticCurveTo(x-r*.75,y-r*.52,x-r,y);c.fill();
+  if(p.tipo==='avo'&&p.longo)bola(c,p.cabelo,x,y-r*1.12,r*.42);
+  for(const k of [-1,1]){bola(c,'#2b2320',x+k*r*.36,y+r*.08,r*.1,r*.13);bola(c,'rgba(255,110,100,.32)',x+k*r*.56,y+r*.42,r*.18,r*.12);if(p.tipo==='avo'){c.strokeStyle='#4b5563';c.lineWidth=3*alto;c.beginPath();c.arc(x+k*r*.36,y+r*.08,r*.27,0,7);c.stroke()}}
+  curva(c,'#a5473c',4*alto,x-r*.3,y+r*.42,x,y+r*.74,x+r*.3,y+r*.42);
+}
+function bichinhoDaCasa(c,x,y){ // o gato que já mora lá
+  bola(c,'#8d99a6',x,y-34,30,36);curva(c,'#8d99a6',11,x+24,y-10,x+62,y-14,x+50,y-58);c.fillStyle='#8d99a6';for(const k of [-1,1]){c.beginPath();c.moveTo(x+k*28,y-84);c.lineTo(x+k*24,y-122);c.lineTo(x+k*4,y-100);c.fill()}
+  bola(c,'#8d99a6',x,y-82,31,27);for(const k of [-1,1])bola(c,'#2b2320',x+k*11,y-84,4,5);bola(c,'#f2a0a0',x,y-74,4,3);curva(c,'#2b2320',2.5,x-8,y-68,x,y-62,x+8,y-68);
+}
+function cenaFamilia(c,x,comPet){ // a casa mostra o que o texto diz: quintal, tela na janela, outro bicho
+  const T=x.tem;
+  if(T.quintal){
+    c.fillStyle='#cfeaf6';c.fillRect(0,0,W,H);bola(c,'#f6c945',90,70,34);c.fillStyle='#fdf3df';c.fillRect(470,120,270,210);c.fillStyle='#b5553f';c.beginPath();c.moveTo(440,130);c.lineTo(605,30);c.lineTo(770,130);c.fill();
+    c.fillStyle='#bfe6f5';c.fillRect(500,170,70,60);c.fillStyle='#0f6e6a';c.fillRect(640,190,64,140);c.fillStyle='#8fcf88';c.fillRect(0,320,W,H);
+    tracos(c,'#fff',10,[0,270,470,270],[0,305,470,305]);for(let i=0;i<12;i++)tracos(c,'#fff',14,[16+i*40,250,16+i*40,330]);
+  }else{
+    c.fillStyle='#fbe6cf';c.fillRect(0,0,W,H);c.fillStyle='#d9b98a';c.fillRect(0,370,W,H);c.fillStyle='#bfe6f5';c.fillRect(56,60,190,180);
+    c.fillStyle='#9fb9c7';for(const [a,b] of [[70,120],[118,160],[176,100]])c.fillRect(a,b,42,240-b);
+    if(T.tela){for(let i=1;i<10;i++)tracos(c,'rgba(70,90,100,.65)',2,[56+i*19,60,56+i*19,240],[56,60+i*18,246,60+i*18])}
+    c.strokeStyle='#fff';c.lineWidth=12;c.strokeRect(56,60,190,180);if(T.tela==null)tracos(c,'#fff',8,[151,60,151,240]);
+    c.fillStyle='#7fb3c8';c.beginPath();c.roundRect(560,250,300,150,30);c.fill();c.fillStyle='#e7a43c';c.fillRect(600,80,110,80);coracaoSVG(c,655,118,22,'#fff');
+  }
+  const n=x.gente.length;x.gente.forEach((p,i)=>pessoa(c,400+(i-(n-1)/2)*(n>2?165:185),comPet?440:466,p));
+  if(T.amigos===true||T.unico===false)bichinhoDaCasa(c,90,460);
+}
+function telaFamilia(x){const c=el('canvas',{width:400,height:240,role:'img','aria-label':x.nome}),k=c.getContext('2d');k.scale(.5,.5);cenaFamilia(k,x);return c}
 const PAINEIS={
   ong(){
     const o=jogo.ong,T=o.total;
@@ -1502,15 +1595,28 @@ const PAINEIS={
       el('div',{class:'bar',style:'padding-top:0'},el('button',{class:'hot',onclick:()=>{if(o.nome)return;o.nome=ONG_NOMES[ongNome];o.registro=jogo.dia+ONG.registro;ongRecebe(ONG.inicial);salvar();desenharObra();dizer([N('ong-fundou','Sua ONG nasceu! As primeiras doações já chegaram.')])}},'Criar a ONG'))];
     const reg=ongRegistrada(),falta=r2(ONG.van-o.cofre);
     return [el('div',{class:'bar'},el('div',{class:'hint'},o.nome),el('div',{class:'rot'},'Cofre da ONG: '+brl(o.cofre))),
+      o.animais.length>0&&el('div',{class:'filas fotos'},o.animais.map(cartaoAbrigo)),
       el('div',{class:'itens'},
         item({nome:'Registro',porque:'O papel que diz que a ONG existe de verdade. É de graça.'},reg,reg?'✓ Pronto':`Fica pronto ${quando(o.registro)}`),
         item({nome:'Van de resgate',porque:'Para buscar os bichos. Quem paga são as doações.'},o.van,o.van?'✓ Pronta para sair':falta>0?`Faltam ${brl(falta)}. As doações chegam no fim do dia.`:reg?'O cofre já tem o dinheiro!':'Falta esperar o registro',
           ...(o.van?[]:[el('button',{class:'hot',disabled:falta>0||!reg,onclick:()=>{if(o.van||o.cofre<ONG.van)return;o.van=true;ongPaga('van',ONG.van);salvar();desenharObra();dizer([N('ong-van','A van chegou! Agora a ONG já pode fazer resgates.')])}},'Comprar por '+brl(ONG.van))])),
-        o.van&&item({nome:'Abrigo',porque:`Tem ${ONG.vagas} vagas. Depois de descansar, o bicho vai para um lar temporário.`},false,`${o.animais.length} de ${ONG.vagas} vagas ocupadas`+(o.lares?` · ${o.lares} já ${o.lares===1?'foi':'foram'} para um lar`:''))),
-      o.animais.length>0&&el('div',{class:'filas fotos'},o.animais.map(a=>{const d=Math.max(0,ONG.descanso-(jogo.dia-a.dia));return el('div',{class:'card'},el('div',{class:'pic'},telaFoto(a.f,3)),
-        el('div',{class:'corpo'},el('h3',{},a.f.nome),el('div',{class:'tip'},especieRaca(a.f)+(a.por?` · resgate de ${a.por}`:'')),el('div',{class:'ok'},d?`Descansa mais ${d} ${d===1?'dia':'dias'}`:'Hoje vai para um lar temporário')))})),
-      el('div',{class:'itens'},el('div',{class:'rot'},'Para onde foi o dinheiro'),linhaDe('Doações que chegaram',brl(T.doacoes)),T.van>0&&linhaDe('Van','− '+brl(T.van)),T.racao>0&&linhaDe('Ração','− '+brl(T.racao)),T.resgates>0&&linhaDe('Resgates','− '+brl(T.resgates)),linhaDe('Está no cofre',brl(o.cofre)),
-        el('div',{class:'tip'},'Quando o cofre fica cheio, as doações vão para outras ONGs.'))].filter(Boolean);
+        o.van&&item({nome:'Abrigo',porque:`Tem ${ONG.vagas} vagas. Cada bicho ganha banho, exame e descanso. Depois, uma família!`},false,`${o.animais.length} de ${ONG.vagas} vagas ocupadas`+(o.lares?` · ${o.lares} já ${o.lares===1?'ganhou':'ganharam'} uma casa`:''))),
+      el('div',{class:'itens'},el('div',{class:'rot'},'Para onde foi o dinheiro'),linhaDe('Doações que chegaram',brl(T.doacoes)),T.van>0&&linhaDe('Van','− '+brl(T.van)),T.racao>0&&linhaDe('Ração','− '+brl(T.racao)),T.resgates>0&&linhaDe('Resgates','− '+brl(T.resgates)),T.cuidados>0&&linhaDe('Banhos e exames','− '+brl(T.cuidados)),linhaDe('Está no cofre',brl(o.cofre)),
+        el('div',{class:'tip'},'Quando o cofre fica cheio, as doações vão para outras ONGs.')),
+      o.familias.length>0&&el('div',{class:'sub rot'},'Fotos que as famílias mandaram'),
+      o.familias.length>0&&el('div',{class:'filas fotos'},o.familias.map(x=>el('div',{class:'card'},el('div',{class:'pic'},telaFoto(x.f,4)),el('div',{class:'corpo'},el('h3',{},x.f.nome),el('div',{class:'tip'},`Mora com a ${x.f.fam.nome}`)))))].filter(Boolean);
+  },
+  adocao(){
+    const o=jogo.ong,a=acharBicho(o.adota),ouvir=l=>el('button',{class:'alt',onclick:()=>dizer(l.map(x=>N('fam-'+x[0],x[1])))},'Ouvir');
+    if(!a){const x=o.familias[0];return [el('div',{class:'bar'},el('div',{class:'hint'},`${x.f.nome} tem uma família!`)),
+      el('div',{class:'filas fotos',style:'grid-template-columns:minmax(0,640px);justify-content:center'},el('div',{class:'card largo'},el('div',{class:'pic'},telaFoto(x.f,4,800)),el('div',{class:'corpo'},el('h3',{},x.f.fam.nome),el('div',{},`“Obrigado por cuidar ${x.f.macho?'do':'da'} ${x.f.nome}. Aqui tem muito carinho!”`)))),
+      el('div',{class:'bar',style:'justify-content:center'},el('button',{class:'hot',onclick:()=>abrirObra('ong')},'Voltar ao abrigo'))]}
+    const f=a.f,P=familiasPara(f),quer=P.quer.map(k=>QUER[k][0]);
+    return [el('div',{class:'filas fotos',style:'grid-template-columns:minmax(0,1fr)'},el('div',{class:'card largo quer'},el('div',{class:'pic'},telaFoto(f,3)),el('div',{class:'corpo'},el('h3',{},f.nome),donoDoCuidado(a),quer.map(x=>el('div',{class:'rot'},x[1])),ouvir(quer)))),
+      el('div',{class:'sub rot'},`Leia sobre as três famílias. Qual combina com ${f.macho?'o':'a'} ${f.nome}?`),
+      el('div',{class:'filas fotos',style:'grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))'},P.casas.map((x,i)=>{const fatos=P.quer.map(k=>QUER[k][x.tem[k]?1:2]),nao=(a.nao||[]).includes(i);
+        return el('div',{class:'card'},el('div',{class:'pic'},telaFamilia(x)),el('div',{class:'corpo'},el('h3',{},x.nome),fatos.map(y=>el('div',{},y[1])),ouvir(fatos),
+          nao?[el('div',{class:'warn',role:'status'},QUER[P.quer.find(k=>!x.tem[k])][3][1]),el('div',{class:'tip'},'Esta família vai conhecer outro bichinho.')]:el('button',{class:'hot',onclick:()=>escolherFamilia(a,i)},'Escolher esta')))}))].filter(Boolean);
   },
   hub(){
     const c=jogo.clinica,p=proximoPasso(),[txt,bt]=PASSOS[p],falta=c.imovel&&!c.aberta?faltaGastar():0,novas=jogo.novas.filter(i=>i!=='sanitaria'||!c.vistoriaOk);
@@ -1533,7 +1639,7 @@ const PAINEIS={
       falta>0&&el('div',{class:'sub'},`Ainda falta pagar ${brl(falta)} para abrir. `+(falta>jogo.caixa?`No caixa tem ${brl(jogo.caixa)}: vão faltar ${brl(falta-jogo.caixa)}.`:`No caixa tem ${brl(jogo.caixa)}: vão sobrar ${brl(jogo.caixa-falta)}.`)),
       c.aberta&&medidorProcura(),
       c.aberta&&somaContas()>0&&el('div',{class:'sub'},`Próximas contas: ${contasSemana().map(([a,v])=>`${a}, ${brl(v)}`).join('; ')}. Vencem ${vencimento()===jogo.dia?'hoje':quando(vencimento())}.`),
-      el('div',{class:'passos'},...partes.map(([id,ok,st,livre])=>el('button',{class:'passo'+(ok?' pronto':'')+(id===p||id==='cursos'&&provaHoje()?' vez':''),disabled:!livre,onclick:()=>abrirObra(id)},el('b',{},DICAS[id][0]),el('span',{},(ok&&!c.aberta?'✓ ':'')+st))))
+      el('div',{class:'passos'},...partes.map(([id,ok,st,livre])=>el('button',{class:'passo'+(ok?' pronto':'')+(id===p||id==='cursos'&&provaHoje()||id==='ong'&&jogo.ong.animais.some(podeAdotar)?' vez':''),disabled:!livre,onclick:()=>abrirObra(id)},el('b',{},DICAS[id][0]),el('span',{},(ok&&!c.aberta?'✓ ':'')+st))))
     ].filter(Boolean);
   },
   imovel(){
@@ -1833,7 +1939,7 @@ function toast(id,m,el='toast'){if(performance.now()-toastT<2500)return;toastT=p
 function iniciarBanho(retomar=false){
   if(!retomar){minutos=agua=shampoo=energia=estresse=sustos=0;for(const c of cells){c.w=0;c.s=0}}
   passoAtual='';parts=[];pausa=0;
-  const X=TRATOS[cli.raca.esp],gato=cli.raca.esp==='gato'||!!X;$('mEbox').classList.toggle('hide',!gato);$('mTbox').classList.toggle('hide',gato);
+  const X=TRATOS[cli.raca.esp],gato=cli.raca.esp==='gato'||!!X;$('mEbox').classList.toggle('hide',!gato);$('mTbox').classList.toggle('hide',gato||!!jogo.atual?.abrigo);faltou=false;
   $('tPano').classList.toggle('hide',!X);$('tPano').parentNode.classList.toggle('t5',!!X);$('mSbox').classList.toggle('hide',!!X&&!X.espuma);$('bFim').textContent=X?'Terminar limpeza':'Terminar banho';
   if(!X&&tool==='pano')usar('agua');$('mEt').textContent=`Estresse d${artEsp()} ${especie().replace(/-da-índia/,'')}`;
   fxDirty=true;irPara('banho');
@@ -1913,7 +2019,12 @@ function medidores(){
   set('mD',avg('d')/.5);set('mW',avg('w'));set('mS',avg('s'));set('mT',minutos/REGRAS.demora.banho);set('mE',estresse);
   $('mTv').textContent=Math.floor(minutos)+' min';
 }
-$('bFim').onclick=()=>{if(tela!=='banho')return;down=false;if(cli.corte)iniciarTosa();else irPagamento()};
+let faltou=false; // no abrigo: já avisou que falta um pouco
+$('bFim').onclick=()=>{if(tela!=='banho')return;down=false;
+  if(jogo.atual?.abrigo){
+    if(!faltou&&!passo()[0].startsWith('passo-pronto')){faltou=true;toastT=-9999;return toast('abrigo-falta','Ainda falta um pouquinho. Olhe o que fazer ali em cima.')}
+    return fimCuidado()}
+  if(cli.corte)iniciarTosa();else irPagamento()};
 
 // ================= tosa =================
 const cT=$('cTosa'),ct=cT.getContext('2d'),cF=$('cFoto').getContext('2d');
@@ -1980,7 +2091,7 @@ const ficha=()=>cli.ficha,etapa=()=>ETAPAS[ficha().exame][ficha().clin.et];
 const rolarClinica=()=>innerHeight<=520?$(VISTAS[tela]).getBoundingClientRect().top+scrollY-4:0;
 matchMedia('(orientation:landscape)').addEventListener('change',()=>{if(tela==='clin'||tela==='resg')scrollTo({top:rolarClinica()})});
 function iniciarClinica(retomar=false){
-  if(!retomar||!ficha().clin){ficha().clin={et:0,erros:0,tremeu:0};minutos=agua=shampoo=energia=estresse=sustos=0;pausa=0;passar(EXAMES[ficha().exame].min)}
+  if(!retomar||!ficha().clin){ficha().clin={et:0,erros:0,tremeu:0};minutos=agua=shampoo=energia=estresse=sustos=0;pausa=0;if(!ficha().abrigo)passar(EXAMES[ficha().exame].min)}
   irPara('clin');entrarEtapa();
 }
 // Onde fica a barriga e o focinho, tirados da silhueta: serve para qualquer raça, com ou sem sprite.
@@ -2005,8 +2116,8 @@ function entrarEtapa(){
   }
   if(e==='contar'){
     const fil=f.caso==='filhotes';txt=fil?'Quantos filhotes apareceram na tela?':'O que apareceu na tela?';id=fil?'cl-contar-filhotes':'cl-contar-objeto';
-    const ops=fil?[f.n-1,f.n,f.n+1].map(n=>[n===f.n,String(n)]):Object.keys(OBJETOS).map(o=>[o===f.obj,OBJETOS[o].replace(/^uma /,'').replace(/^./,x=>x.toUpperCase())]);
-    bot.push(...ops.map(([bom,t])=>el('button',{class:'alt',onclick:ev=>{if(K.fim)return;if(bom){K.fim=1;avisar(fil?'cl-filhotes-ok':'cl-objeto-ok',fil?'Isso! A família vai crescer!':'Isso! É pequeno e vai sair sozinho.');setTimeout(()=>proximaEtapa('contar'),1900)}
+    const ops=fil?[f.n-1,f.n,f.n+1].map(n=>[n===f.n,String(n)]):Object.entries({...OBJETOS,...(f.abrigo?{racao:'ração'}:{})}).map(([o,x])=>[o===f.obj,x.replace(/^uma /,'').replace(/^./,x=>x.toUpperCase())]);
+    bot.push(...ops.map(([bom,t])=>el('button',{class:'alt',onclick:ev=>{if(K.fim)return;if(bom){K.fim=1;avisar(...(fil?['cl-filhotes-ok','Isso! A família vai crescer!']:f.obj==='racao'?['cl-racao-ok','Isso! É só a comidinha. Está tudo bem!']:['cl-objeto-ok','Isso! É pequeno e vai sair sozinho.']));setTimeout(()=>proximaEtapa('contar'),1900)}
       else{f.clin.erros++;ev.currentTarget.disabled=true;avisar('cl-contar-erro','Olhe a tela de novo, com calma.')}}},t)));
   }
   if(e==='preparar'||e==='recuperar'){
@@ -2026,7 +2137,7 @@ function avisar(id,txt){$('clMsg').textContent=txt;dizer([N(id,txt)])}
 function proximaEtapa(de){ // de: a etapa que terminou (o aviso demorado pode chegar depois de a criança sair)
   if(tela!=='clin'||etapa()!==de)return;if(pausado){setTimeout(()=>proximaEtapa(de),400);return}
   down=false;const f=ficha();
-  if(f.clin.et+1>=ETAPAS[f.exame].length){irPagamento();return}
+  if(f.clin.et+1>=ETAPAS[f.exame].length){if(f.abrigo)fimCuidado();else irPagamento();return}
   f.clin.et++;salvar();entrarEtapa();
 }
 const terminar=(ms=700)=>{if(!K.fim){K.fim=1;const e=K.e;setTimeout(()=>proximaEtapa(e),ms)}};
@@ -2047,6 +2158,7 @@ function objeto(c,q,x,y,s,cinza){
   else if(q==='bolinha'){vol(c,k('#ff6b57','#d5dde0'),0,0,22);curva(c,k('#fff','#7f8c91'),4,-20,-6,0,8,20,-6)}
   else if(q==='meia'){c.fillStyle=k('#36a3e8','#d5dde0');c.beginPath();c.roundRect(-14,-28,20,38,5);c.fill();c.beginPath();c.roundRect(-14,-4,40,20,10);c.fill();c.fillStyle=k('#f6c945','#8d999e');c.fillRect(-14,-28,20,8)}
   else if(q==='chave'){c.strokeStyle=k('#e0a93a','#d5dde0');c.lineWidth=7;c.beginPath();c.arc(-16,0,11,0,7);c.stroke();tracos(c,c.strokeStyle,7,[-4,0,26,0],[16,0,16,11],[26,0,26,11])}
+  else if(q==='racao'){for(const [a,b] of [[-16,8],[2,12],[18,6],[-8,-6],[10,-8]])vol(c,k('#a9682a','#d5dde0'),a,b,10,8)}
   else{vol(c,'#b58ac9',0,0,25,21);vol(c,'#c7a2d8',11,-7,11)} // carocinho
   c.restore();
 }
@@ -2181,7 +2293,7 @@ let Z={}; // rascunho da etapa
 function desenharFimOng(){
   const o=jogo.ong,d=o.dia,L=$('fOng');L.replaceChildren();if(!o.nome||!d)return;
   const caixa=el('div',{});linhas(caixa,[['Doações',brl(d.doacoes)],...(d.racao?[['Ração dos bichos','− '+brl(d.racao)]]:[]),...(d.resgate?[['Gasolina e petisco','− '+brl(d.resgate)]]:[]),['Cofre da ONG',brl(o.cofre),1]]);
-  L.append(el('h3',{style:'font-size:22px;margin-top:14px'},o.nome),caixa,...(d.cheio?[el('p',{class:'tip'},'O cofre está cheio! As doações de hoje foram para outra ONG.')]:[]),...(d.lares.length?[el('p',{class:'ok'},`${d.lares.join(', ')}: já em um lar temporário!`)]:[]));
+  L.append(el('h3',{style:'font-size:22px;margin-top:14px'},o.nome),caixa,...(d.cheio?[el('p',{class:'tip'},'O cofre está cheio! As doações de hoje foram para outra ONG.')]:[]),...(o.van&&o.animais.length>=ONG.vagas?[el('p',{class:'tip'},'O abrigo está cheio. Ache uma família para os bichos!')]:[]));
   if(o.chamado){
     const l=comNome(),ir=id=>()=>iniciarResgate(id);
     L.append(el('div',{class:'rot',style:'margin:10px 0'},'Chamado! '+CHAMADOS[tipoDe(o.chamado)][0]+(l.length>1?' Quem vai ajudar?':'')),
@@ -2226,7 +2338,7 @@ function acabarEtapa(ms){if(Z.fim)return;Z.fim=1;Z.pega=false;const z=Z,vai=()=>
 // O resgate só conta aqui, uma vez: o bicho entra no abrigo e o gasto sai do cofre.
 function darNome(n){
   const o=jogo.ong,R=o.resg;if(tela!=='resg'||!R||Z.e!=='nome')return;
-  R.f.nome=n;o.animais.push({f:R.f,dia:jogo.dia,por:quem(R.por)?.apelido||null});o.resg=null;o.resgates++;o.ultimo=tipoDe(R.f);o.tipos[o.ultimo]=(o.tipos[o.ultimo]||0)+1;ongPaga('resgates',ONG.resgate);if(o.dia)o.dia.resgate=ONG.resgate;jogo.mkt.seguidores+=ONG.seguidores;
+  R.f.nome=n;o.animais.push({f:R.f,dia:jogo.dia,por:quem(R.por)?.apelido||null,quem:R.por||null});o.resg=null;o.resgates++;o.ultimo=tipoDe(R.f);o.tipos[o.ultimo]=(o.tipos[o.ultimo]||0)+1;ongPaga('resgates',ONG.resgate);if(o.dia)o.dia.resgate=ONG.resgate;jogo.mkt.seguidores+=ONG.seguidores;
   minis.clear();abrirFim([N('rs-fim','Resgate feito! Agora tem um lugar quentinho para descansar.')]);
   $('fOng').append(el('p',{class:'ok'},`Resgate feito! ${n} já está no abrigo. Veja no escritório.`));
 }
@@ -2412,7 +2524,7 @@ function loop(now){
   if(tela==='obra'&&jogo.painel==='vistoria')desenharVistoria(now);
   if(tela==='obra'&&filme)passarFilme(now);
   if(tela==='rec'&&!$('cRec').classList.contains('hide'))desenharPet(cR,520,380,t);
-  if((tela==='banho'||tela==='tosa'||tela==='clin')&&!pausado){minutos+=dt*REGRAS.ritmo;passar(dt*REGRAS.ritmo);if((sTick+=dt)>3){sTick=0;salvar()}}
+  if((tela==='banho'||tela==='tosa'||tela==='clin')&&!pausado){minutos+=dt*REGRAS.ritmo;if(!jogo.atual?.abrigo)passar(dt*REGRAS.ritmo);if((sTick+=dt)>3){sTick=0;salvar()}}
   if(tela==='banho'&&!pausado){
     if(pausa>0){pausa-=dt;down=false}
     else if(down)aplicar(dt);
@@ -2560,6 +2672,9 @@ function arrumar(j){ // tira raça ou cor que saiu do jogo
   j.mkt.album=j.mkt.album.filter(x=>fichaVale(x.f));j.mkt.posts=j.mkt.posts.filter(x=>fichaVale(x.f));if(j.mkt.video&&!fichaVale(j.mkt.video.f))j.mkt.video=null;
   if(j.atual&&!fichaVale(j.atual))j.atual=j.lida=null;
   j.ong.animais=j.ong.animais.filter(a=>fichaVale(a.f));if(j.ong.chamado&&!fichaVale(j.ong.chamado))j.ong.chamado=null;if(j.ong.resg&&!fichaVale(j.ong.resg.f)){j.ong.resg=null;if(j.fase==='resg')j.fase='fim'}
+  const o=j.ong,ha=sem=>o.animais.some(a=>a.f.sem===sem);o.familias=o.familias.filter(x=>fichaVale(x.f)&&x.f.fam);if(!ha(o.adota))o.adota=null;
+  if(j.painel==='adocao'&&!o.adota&&!o.familias.length)j.painel='ong';
+  if(j.atual?.abrigo&&!ha(j.atual.sem)){j.atual=j.lida=null;j.fase='obra';j.painel='ong'}
   return j;
 }
 const petInicio=()=>emVez(async()=>{if(tela==='start')await montar(jogo.atual||jogo.fila[0]||jogo.chegadas[0]||sortearFicha())});
@@ -2643,7 +2758,9 @@ async function entrar(novo=false){
 function comecar(){
   const q=new URLSearchParams(location.search);
   if(q.has('pronta')||q.has('raca')){jogo.clinica=clinicaPronta(1);if(q.has('cursos'))for(const i in CURSOS)jogo.clinica.cursos[i]={ok:true};
-    if(q.has('ong'))Object.assign(jogo.ong,{nome:ONG_NOMES[0],van:true,cofre:ONG.reserva,total:{doacoes:ONG.reserva+ONG.van,racao:0,resgates:0,van:ONG.van}});return abrirDia()}
+    if(q.has('ong'))Object.assign(jogo.ong,{nome:ONG_NOMES[0],van:true,cofre:ONG.reserva,total:{doacoes:ONG.reserva+ONG.van,racao:0,resgates:0,van:ONG.van}});
+    if(q.has('abrigo'))for(const [tipo,ok] of [['descuido',false],['arvore',true]])jogo.ong.animais.push({f:fichaResgate(tipo),dia:1-ONG.descanso,por:null,quem:null,banho:ok,exame:ok}); // para testar o abrigo e a adoção
+    return abrirDia()}
   jogo.dia=1;abrirObra('hub');
 }
 async function continuar(){
@@ -2659,15 +2776,16 @@ async function continuar(){
   }
   if(f&&l&&['rec','banho','tosa','clin','pag'].includes(fase)){
     ocupado=true;
-    try{await emVez(async()=>{await montar(f);aplicarLida(l)});abrirRecepcao(true);if(fase==='banho')iniciarBanho(true);if(fase==='tosa')iniciarTosa();if(fase==='clin')iniciarClinica(true);if(fase==='pag')irPagamento();return}
+    try{await emVez(async()=>{await montar(f);aplicarLida(l)});if(!f.abrigo)abrirRecepcao(true);if(fase==='banho')iniciarBanho(true);if(fase==='tosa')iniciarTosa();if(fase==='clin')iniciarClinica(true);if(fase==='pag')irPagamento();return}
     catch(e){console.error('Não deu para retomar o atendimento; o cliente voltou para a fila.',e)}
     finally{ocupado=false}
   }
+  if(f?.abrigo){jogo.atual=jogo.lida=null;return abrirObra('ong')}
   if(f){jogo.fila.unshift(f);jogo.atual=jogo.lida=null}
   abrirSala();
 }
 $('bAbrir').onclick=()=>entrar();
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={ONG,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={ONG,QUER,familiasPara,podeAdotar,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
 const boot=async d=>{
   jogadores=lerLista();const l=comNome();
   if(l.length&&!guardado(LISTA))salvarLista(); // o jogador criado pelos atalhos de teste

@@ -8,7 +8,7 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 O protótipo fica em **uma pasta só, que evolui**: `prototipos/jogo/index.html` (um arquivo, HTML + CSS + JS puro, canvas 2D). Cada entrega concluída vira uma etiqueta (tag) no Git: `entrega-1`, `entrega-2`… Para ver uma versão antiga: `git checkout entrega-1`. Não crie pastas novas por entrega.
 
-O que o protótipo tem hoje (até a etapa 8.2):
+O que o protótipo tem hoje (até a etapa 8.3):
 - Recepção, ficha (escrever o nome do pet), preço com faixa por porte e serviço, troco e avaliação de 1 a 5 estrelas.
 - Banho em etapas: chuveiro, shampoo, escova, secador.
 - Três vozes (narrador, tutora, tutor): toca os áudios de `assets/vozes/` quando existem; senão, usa a voz do aparelho (speechSynthesis).
@@ -40,13 +40,15 @@ O que o protótipo tem hoje (até a etapa 8.2):
   - Jogar junto é revezando: na sala, `jogo.quem` diz quem cuida do próximo pet (null é a própria pessoa) e fica em `ficha.por`. Quem ajuda ganha `EQUIPE.parte` do preço, por um recado (`vdv-ganho-<id>-…`) que entra no caixa em `entrar()`. Nunca escreva no jogo salvo de outra pessoa.
   - Mesmo jogador em duas janelas: vale a última que abriu (`pegar`, `minha`); a outra para de salvar e volta ao início. Na tela inicial, `salvar()` não grava.
 - ONG, no escritório (painel `ong`; estado em `jogo.ong`; valores em `ONG`): nome, registro com prazo e van. No fim do expediente pode vir um chamado (`fecharDiaOng`, `desenharFimOng`), no máximo um por dia, e a criança pode dizer "Hoje não".
-  - **Sem lucro e sem prejuízo:** o cofre da ONG é separado do caixa da clínica, só recebe doações e só paga coisas da ONG (`ongRecebe`, `ongPaga`). A doação mínima (`ONG.base`) tem de cobrir o maior gasto do dia (`vagas*racao + resgate`), e para quando o cofre chega à reserva. Se mudar um valor, confira isso.
+  - **Sem lucro e sem prejuízo:** o cofre da ONG é separado do caixa da clínica, só recebe doações e só paga coisas da ONG (`ongRecebe`, `ongPaga`). A doação mínima (`ONG.base`) tem de cobrir o maior gasto do dia (`vagas*(racao + 2*cuidado) + resgate`), e para quando o cofre chega à reserva. Se mudar um valor, confira isso.
   - Chamados (`CHAMADOS`): gato na árvore, bichinho no buraco e maus-tratos (`descuido`). Tela `resg`, etapas em `ET_RESG`, andamento em `jogo.ong.resg`; ao reabrir, a etapa atual recomeça. Depressa demais assusta, mas nenhum bicho cai nem se machuca.
   - **Maus-tratos:** só descuido (sem água, sem sombra, corrente curta), sem violência nem culpado na tela; a criança olha da rua e chama um adulto, e é ele quem chama a polícia. Textos aprovados pelo Pedro em 23/12/2026: não mude sem ele aprovar de novo. `ONG.descuido` liga e desliga o chamado; para ver, `?pronta&ong&chamado=descuido`.
-  Só `darNome()` conta o resgate, uma vez.
-- `?pronta` começa com a clínica já aberta; `&cursos` dá todos os diplomas; `&ong` dá a ONG com a van; `&chamado=arvore`, `buraco` ou `descuido` força o chamado; `&exame=ultra` ou `&exame=cirurgia` força o exame; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
+  - Só `darNome()` conta o resgate, uma vez.
+  - **Abrigo:** banho, exame e `ONG.descanso` dias, nesta ordem (`cuidar`, `fimCuidado`). Usa as telas do banho e do ultrassom com `jogo.atual.abrigo`: o relógio não anda, não há preço nem nota, e quem paga é a ONG. Quem resgatou (`a.quem`) cuida do bicho até a adoção.
+  - **Adoção** (painel `adocao`): `familiasPara(f)` sai da semente; só uma das três famílias tem as duas coisas de que o bicho precisa (`QUER`), e às outras falta uma. O desenho da casa (`cenaFamilia`) mostra o que o texto diz. Errar só explica; toda adoção termina bem, com foto em `ong.familias`.
+- `?pronta` começa com a clínica já aberta; `&cursos` dá todos os diplomas; `&ong` dá a ONG com a van; `&ong&abrigo` já traz dois bichos, um para cuidar e um pronto para a adoção; `&chamado=arvore`, `buraco` ou `descuido` força o chamado; `&exame=ultra` ou `&exame=cirurgia` força o exame; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
 
-- Próxima etapa: 8.3 (abrigo e adoção), depois a Entrega 9 (loja, hotel e creche), tudo local; plano em `docs/plano-entregas-8-e-9.md`. A etapa 7.2 (contas, área dos pais e servidor) está adiada: só quando o Pedro pedir.
+- Próxima etapa: teste da Júlia na Entrega 8, depois a Entrega 9 (loja, hotel e creche), tudo local; plano em `docs/plano-entregas-8-e-9.md`. A etapa 7.2 (contas, área dos pais e servidor) está adiada: só quando o Pedro pedir.
 - Cada pet fica com uma pessoa só, do começo ao fim: não dividir o atendimento entre dois jogadores (decisão do Pedro).
 - Produção futura: Phaser (TypeScript) no cliente + Nakama no servidor (Docker no WSL).
 

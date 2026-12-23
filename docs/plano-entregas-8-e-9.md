@@ -34,13 +34,13 @@ Tudo continua local, na mesma máquina, sem servidor. A etapa 7.2 fica para depo
 
 **Depois do resgate:** banho e exame com os minijogos que já existem, alguns dias de descanso no abrigo e a **adoção**. A criança lê sobre três famílias e escolhe a que combina: quintal, tempo para passear, outros bichos. Toda adoção termina bem, e a família manda uma foto.
 
-**Dinheiro:** a ONG tem um cofre próprio, que só recebe doações e só paga coisas da ONG (van, ração, resgates). A clínica nunca paga. A doação do dia sempre cobre os gastos do dia e para quando o cofre chega à reserva: nem prejuízo, nem lucro acumulado.
+**Dinheiro:** a ONG tem um cofre próprio, que só recebe doações e só paga coisas da ONG (van, ração, resgates, banhos e exames). A clínica nunca paga. A doação do dia sempre cobre os gastos do dia e para quando o cofre chega à reserva: nem prejuízo, nem lucro acumulado.
 
 | Etapa | Pronta quando |
 | --- | --- |
-| 8.1 ONG, van e gato na árvore (feita; até a 8.3, quem descansou vai para um lar temporário) | Um resgate completo, do chamado ao abrigo |
+| 8.1 ONG, van e gato na árvore (feita) | Um resgate completo, do chamado ao abrigo |
 | 8.2 Buraco e maus-tratos (feita; textos aprovados em 23/12/2026) | Os três chamados funcionam, e um adulto aprovou os textos |
-| 8.3 Abrigo e adoção | Um animal vai do resgate até a família nova |
+| 8.3 Abrigo e adoção (feita) | Um animal vai do resgate até a família nova |
 
 ## Entrega 9: loja, hotel e creche
 
