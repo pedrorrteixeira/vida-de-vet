@@ -8,7 +8,7 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 O protótipo fica em **uma pasta só, que evolui**: `prototipos/jogo/index.html` (um arquivo, HTML + CSS + JS puro, canvas 2D). Cada entrega concluída vira uma etiqueta (tag) no Git: `entrega-1`, `entrega-2`… Para ver uma versão antiga: `git checkout entrega-1`. Não crie pastas novas por entrega.
 
-O que o protótipo tem hoje (até a Entrega 5):
+O que o protótipo tem hoje (até a Entrega 6):
 - Recepção, ficha (escrever o nome do pet), preço com faixa por porte e serviço, troco e avaliação de 1 a 5 estrelas.
 - Banho em etapas: chuveiro, shampoo, escova, secador.
 - Três vozes (narrador, tutora, tutor): toca os áudios de `assets/vozes/` quando existem; senão, usa a voz do aparelho (speechSynthesis).
@@ -25,6 +25,9 @@ O que o protótipo tem hoje (até a Entrega 5):
   - `procura()` (0,7 a 1,5; 1 é o normal) junta as últimas notas, os seguidores e as campanhas no ar. Ela divide o intervalo de chegada e, por `fama()`, aumenta a faixa de preço: sem o preço, a campanha não compensaria para quem joga devagar.
   - A rede é toda de mentira: nada é publicado e não há conversa com outras pessoas. Foto só com autorização da família; legenda com dado pessoal nunca é aceita, e o jogo explica por quê.
   - Fotos com `telaFoto(ficha, cena)`: passam por `emVez`, porque usam os mesmos rascunhos do banho.
+- Cursos, no escritório (painéis `cursos` e `aula`; estado em `jogo.clinica.cursos`; dados em `CURSOS`): um por vez, com prazo em dias úteis, aula de 3 cuidados e prova de 3 perguntas. Quem erra ouve o cuidado de novo. O diploma traz um cliente certo no dia seguinte (`estreia`).
+  - Exóticos (`RACAS` com `curso`; desenhos em `EXOTICOS`): cada um tem o cuidado certo em `TRATOS`. Ferramenta errada não limpa: explica e sobe o estresse. Coelho nunca vai ao chuveiro; pato não usa shampoo nem secador; cobra só água morna e paninho. Não simplifique para um banho igual ao dos cães.
+  - Ultrassom e cirurgia, em cães e gatos (`EXAMES`, tela `clin`, etapas em `ETAPAS`): o andamento fica em `ficha.clin`, e ao reabrir a etapa atual recomeça. Cirurgia sem sangue; enquanto dorme, o pet vira uma sombra azul, porque os sprites têm os olhos abertos.
 - Um dia de trabalho, das 8h às 16h: sala de espera (o jogador escolhe quem atender), preço livre, hora extra ou remarcar para amanhã, fim do dia com o caixa.
   - Os valores para equilibrar ficam todos em `REGRAS` (horários, ritmo do relógio, paciência, hora extra, custos).
   - O relógio só anda no banho e na tosa (`passar(min)`). Ler, escrever e fazer conta gastam um tempo fixo: nunca apressar a criança na leitura.
@@ -32,9 +35,9 @@ O que o protótipo tem hoje (até a Entrega 5):
 - Salvar e continuar do mesmo ponto: tudo fica no objeto `jogo` (localStorage, chave `vdv-jogo4`). Se o formato mudar, troque a chave e converta o antigo em `lerJogo`, sem apagar o jogo da criança.
   - O cliente é guardado como **ficha** (só dados simples); `montar(ficha)` recria o pet. Pelo e sujeira saem de uma semente (`comSemente`): em `prepararCliente` e `prepararPelo`, sorteie com `rnd`, `pick` ou `sorte()`, nunca com `Math.random`, senão o pet muda ao reabrir.
   - Troque de tela com `irPara(fase)`, que também salva. O dinheiro entra uma vez só, em `avaliar()` e no botão de fechar o dia; as funções `abrir...()` só mostram, porque rodam de novo ao continuar.
-- `?pronta` começa com a clínica já aberta; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
+- `?pronta` começa com a clínica já aberta; `&cursos` dá todos os diplomas; `&exame=ultra` ou `&exame=cirurgia` força o exame; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
 
-- Próxima entrega: Entrega 6 (cursos e exóticos: cursos com prazo liberam coelho, porquinho-da-índia, pato e cobra, ultrassom e cirurgia de pequenos).
+- Próxima entrega: Entrega 7 (online: contas, jogo salvo no servidor, contratar amigos).
 - Produção futura: Phaser (TypeScript) no cliente + Nakama no servidor (Docker no WSL).
 
 ## Regras do projeto
@@ -59,6 +62,7 @@ O que o protótipo tem hoje (até a Entrega 5):
 ## Sprites de corpo inteiro (banho e tosa)
 
 - `tools/gerar_sprites.py` gera os pets de lado, virados para a esquerda, em `assets/sprites/<raca>-<cor>-<nivel>-NN.png` (4:3, fundo transparente).
+- Exóticos: nível `natural`, sem coleira, com a pose em `POSES`. Enquanto não houver imagem, o jogo usa os desenhos de `EXOTICOS`.
 - Pelo curto: nível `natural`. Pelo longo, cacheado ou volumoso: `comprido` (base) e, a partir dela como referência, `medio` e `curto` na mesma pose.
 - O vira-lata usa o retrato aprovado em `assets/caes/` como referência.
 - `tools/otimizar_retratos.py` cria as versões leves em `assets/sprites/web/` (800 px de largura).

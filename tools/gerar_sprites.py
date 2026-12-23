@@ -64,6 +64,22 @@ RACAS = {
         "laranja": "laranja rajada", "cinza": "cinza", "preto": "preta", "branco": "branca"}),
     "gato-persa": ("gato", "longo", "um gato Persa, de rosto achatado e orelhas pequenas", {
         "branco": "branca", "creme": "creme", "cinza": "cinza"}),
+    "coelho": ("coelho", "curto", "um coelho doméstico, de orelhas compridas em pé", {
+        "branco": "branca", "marrom": "marrom, com peito e focinho creme", "cinza": "cinza, com peito cinza-claro"}),
+    "porquinho-da-india": ("porquinho", "curto", "um porquinho-da-índia, de corpo comprido e redondinho, orelhas "
+                           "pequenas e sem rabo", {
+        "caramelo e branco": "caramelo com uma faixa branca", "três cores": "caramelo, branca e marrom-escura"}),
+    "pato": ("pato", "curto", "um pato doméstico, de bico e patas laranja", {
+        "branco": "branca", "marrom de cabeça verde": "marrom, com a cabeça verde e um anel branco no pescoço"}),
+    "cobra": ("cobra", "curto", "uma jiboia mansinha e simpática, sem presas à mostra", {
+        "marrom": "marrom-clara com manchas marrom-escuras", "dourada": "dourada com manchas alaranjadas"}),
+}
+# Exóticos: (cobertura do corpo, pose). Sem coleira: não é seguro para eles.
+POSES = {
+    "coelho": ("Pelagem", "sentado, com as quatro patas no chão"),
+    "porquinho": ("Pelagem", "em pé sobre as quatro patinhas"),
+    "pato": ("Plumagem", "em pé, com as asas fechadas"),
+    "cobra": ("Pele", "enrolada em três voltas, com a cabeça erguida à esquerda"),
 }
 NIVEIS = {
     "medio": "aparado de forma bem visível, com menos da metade do comprimento original, por igual no corpo todo: contorno "
@@ -100,6 +116,13 @@ def proximo(raca, cor, nivel):
 
 def prompt_base(raca, cor, estilo):
     esp, pelo, animal, cores = RACAS[raca]
+    if esp in POSES:
+        cobertura, pose = POSES[esp]
+        return (f"Ilustração de corpo inteiro de {animal}. {cobertura} {cores[cor]}. Vista de lado (perfil), {pose}, "
+                f"virado para a esquerda, com a cabeça levemente voltada para quem olha e expressão alegre e "
+                f"simpática. Sem coleira e sem acessórios. O corpo inteiro aparece, com uma pequena margem, e toca a "
+                f"parte de baixo da imagem. Personagem de jogo para crianças pequenas, fofo e nada assustador. "
+                f"Estilo: {estilo}. {FUNDO}")
     coleira = "azul" if esp == "gato" else "vermelha"
     pelo_txt = "" if pelo == "curto" else " Pelo comprido, cheio e solto, ainda sem tosa."
     return (f"Ilustração de corpo inteiro de {animal}. Pelagem {cores[cor]}. Vista de lado (perfil), em pé sobre "

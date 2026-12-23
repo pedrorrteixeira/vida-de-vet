@@ -68,6 +68,11 @@ MOTIVOS = {
     "demora": "O atendimento demorou bastante.",
     "caro": "Achei o preço um pouco alto.",
     "espera": "Esperei muito na sala de espera.",
+    "sujeira-geral": "Ainda ficou um pouco de sujeira.",
+    "molhado-geral": "Faltou secar direitinho.",
+    "susto-geral": "Levou um susto na limpeza.",
+    "exame": "O resultado do exame demorou a sair.",
+    "cirurgia": "A mão tremeu um pouco na cirurgia.",
 }
 NARRADOR = {
     "ficha": "Escreva o nome do pet na ficha.",
@@ -153,6 +158,100 @@ NARRADOR = {
     "video-ordem": "Toque nas cenas na ordem certa.",
     "video-quase": "Quase! Pense: o que vem antes?",
     "video-pronto": "Seu vídeo ficou ótimo!",
+    "nao-coelho-agua": "Coelho não toma banho de chuveiro! Use o paninho úmido.",
+    "nao-coelho-shampoo": "Shampoo não é para coelho. Use o paninho úmido.",
+    "nao-coelho-secador": "O barulho do secador assusta o coelho. Use a escova.",
+    "nao-porquinho-secador": "O barulho do secador assusta o porquinho-da-índia. Use o paninho.",
+    "nao-pato-shampoo": "Shampoo tira o óleo das penas. Use água e escova.",
+    "nao-pato-secar": "O pato se seca sozinho! Não precisa secar.",
+    "nao-cobra-escamas": "As escamas são delicadas. Use água morna e o paninho.",
+    "nao-cobra-secador": "O ar quente queima a pele da cobra. Use o paninho.",
+    "passo-coelho-pano": "Limpe a sujeira com o paninho úmido.",
+    "passo-coelho-escova": "Agora penteie com a escova até secar.",
+    "passo-pato-agua": "O pato adora água! Molhe bem as penas.",
+    "passo-pato-escova": "Passe a escova macia nas penas sujas.",
+    "passo-cobra-agua": "Molhe a cobra com água morna.",
+    "passo-cobra-pano": "Passe o paninho nas escamas sujas.",
+    "passo-pano-secar": "Seque bem com o paninho.",
+    "passo-porquinho-agua": "Molhe aos pouquinhos, com água morna.",
+    "passo-pronto-limpeza": "Prontinho! Toque em Terminar limpeza.",
+    "aviso-pano": "Primeiro, passe o paninho na sujeira.",
+    "aviso-molhe": "Molhe antes, para soltar a sujeira.",
+    "aviso-susto": "Que susto! Espere um pouquinho.",
+    "cl-gel": "Passe o gel na barriga. É geladinho!",
+    "cl-procurar": "Passe o aparelho devagar e olhe a tela.",
+    "cl-preparar": "Prepare-se para operar. O que vem primeiro?",
+    "cl-dormir": "Segure o dedo até a barrinha ficar no verde. O pet vai dormir.",
+    "cl-cortar": "Siga a linha com o dedo, bem devagar.",
+    "cl-tirar": "Tire com cuidado e ponha na bandeja.",
+    "cl-fechar": "Agora, dê os pontos: passe o dedo em cada um.",
+    "cl-coracao": "Toque no coração quando ele bater, cinco vezes.",
+    "cl-recuperar": "Deu tudo certo! Agora, cuide do descanso.",
+    "cl-contar-erro": "Olhe a tela de novo, com calma.",
+    "cl-acordou": "Acordou! A cirurgia foi um sucesso!",
+    "cl-devagar": "Devagar! Volte para a linha.",
+    "cl-contar-filhotes": "Quantos filhotes apareceram na tela?",
+    "cl-contar-objeto": "O que apareceu na tela?",
+    "cl-filhotes-ok": "Isso! A família vai crescer!",
+    "cl-objeto-ok": "Isso! É pequeno e vai sair sozinho.",
+    "cl-maos-antes": "Primeiro, lave bem as mãos.",
+    "cl-mascara-antes": "A máscara vem antes das luvas, para não sujar as luvas.",
+    "painel-cursos": "Estude para cuidar de outros bichos e fazer coisas novas.",
+    "curso-comecou": "Matrícula feita! Você estuda à noite e faz a prova no dia marcado.",
+    "curso-terminou": "Seu curso terminou! Faça a prova no escritório.",
+    "curso-certo": "Isso mesmo!",
+    "curso-diploma": "Parabéns! Você ganhou o diploma!",
+}
+# Cursos: por curso, 3 pares (cuidado ensinado na aula, pergunta da prova).
+CURSOS = {
+    "coelho": [
+        ("Coelho não toma banho de chuveiro: ele leva um susto muito grande.",
+         "O que limpa o coelho sem assustar?"),
+        ("Depois do paninho, a escova macia seca e penteia o pelo.",
+         "O que a gente usa depois do paninho?"),
+        ("As orelhas são delicadas. Nunca segure o coelho por elas.",
+         "Por onde a gente nunca segura o coelho?"),
+    ],
+    "porquinho": [
+        ("O porquinho-da-índia toma um banho rapidinho, com pouca água morna.",
+         "Como é o banho do porquinho-da-índia?"),
+        ("Ele sente muito frio. Seque bem com o paninho.",
+         "O que fazer depois do banho dele?"),
+        ("O secador faz barulho e assusta o porquinho-da-índia.",
+         "O que assusta o porquinho-da-índia?"),
+    ],
+    "pato": [
+        ("O pato adora água! Pode molhar bem as penas.",
+         "O pato gosta de água?"),
+        ("Shampoo tira o óleo das penas, e o pato fica sem proteção.",
+         "Por que o pato não usa shampoo?"),
+        ("O pato se seca sozinho: ele sacode as penas.",
+         "Como o pato se seca?"),
+    ],
+    "cobra": [
+        ("A água morna ajuda a soltar a sujeira da cobra.",
+         "Como é a água para a cobra?"),
+        ("As escamas são delicadas. Use o paninho, nunca a escova nem o shampoo.",
+         "O que limpa as escamas sem machucar?"),
+        ("O ar quente queima a pele da cobra. Seque com o paninho.",
+         "Como a gente seca a cobra?"),
+    ],
+    "ultrassom": [
+        ("O gel ajuda o aparelho a enxergar lá dentro. Não dói nada!",
+         "Para que serve o gel?"),
+        ("Passe o aparelho devagar na barriga e olhe a tela.",
+         "Como a gente passa o aparelho?"),
+        ("O ultrassom mostra os filhotes e o que o pet engoliu.",
+         "O que o ultrassom mostra?"),
+    ],
+    "cirurgia": [
+        ("Antes de operar, lave as mãos. Depois, ponha a máscara e as luvas.",
+         "O que vem primeiro?"),
+        ("Com a anestesia, o pet dorme e não sente dor.",
+         "Para que serve a anestesia?"),
+        ("O coração aparece na tela. Depois da cirurgia, o pet descansa quentinho.",
+         "Do que o pet precisa depois da cirurgia?"),
+    ],
 }
 NOTAS = {"1": "uma estrela", "1.5": "uma estrela e meia", "2": "duas estrelas", "2.5": "duas estrelas e meia",
          "3": "três estrelas", "3.5": "três estrelas e meia", "4": "quatro estrelas",
@@ -163,6 +262,10 @@ def catalogo():
     falas = [{"id": f"narrador-{k}", "papel": "narrador", "texto": v} for k, v in NARRADOR.items()]
     falas += [{"id": f"narrador-nota-{k.replace('.', '-')}", "papel": "narrador", "texto": f"A nota foi {v}."}
               for k, v in NOTAS.items()]
+    for k, aula in CURSOS.items():
+        for i, (cuidado, pergunta) in enumerate(aula, 1):
+            falas.append({"id": f"narrador-curso-{k}-{i}", "papel": "narrador", "texto": cuidado})
+            falas.append({"id": f"narrador-prova-{k}-{i}", "papel": "narrador", "texto": pergunta})
     for papel, fem in (("tutora", True), ("tutor", False)):
         def f(chave, texto):
             falas.append({"id": f"{papel}-{chave}", "papel": papel, "texto": texto})
@@ -176,6 +279,11 @@ def catalogo():
         f("pedido-banho", "Quero um banho completo, por favor!")
         for k, nome in CORTES.items():
             f(f"pedido-tosa-{k}", f"Quero banho e tosa. Trouxe a foto do corte: {nome}.")
+        f("pedido-limpeza", "Quero uma limpeza completa, do jeito certo!")
+        f("caso-ultra-filhotes", "Acho que tem filhotes na barriga. Quantos serão?")
+        f("caso-ultra-engoliu", "Acho que engoliu alguma coisa. Pode olhar a barriga?")
+        f("caso-cirurgia-engoliu", "Engoliu uma coisa e precisa operar para tirar.")
+        f("caso-cirurgia-caroco", "Tem um carocinho na barriga e precisa operar para tirar.")
         f("aviso-gato", "Cuidado, que gato não gosta muito de água!")
         f("voltei", "Voltei, como a gente combinou!")
         f("caro", "Está caro demais! Pode baixar um pouco?")
