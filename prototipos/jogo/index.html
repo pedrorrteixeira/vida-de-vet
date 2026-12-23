@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vida de Vet: Entrega 6</title>
+<title>Vida de Vet: Entrega 7</title>
 <meta name="claude:search" content="Protótipo jogável de um jogo infantil de clínica veterinária e pet shop. O jogador abre a clínica (imóvel, logomarca, serviços, reforma, licenças e banco) e trabalha o dia das 8h às 16h: escolhe quem atender, combina o preço, dá banho e faz tosa em cães e gatos, estuda para cuidar de coelho, porquinho-da-índia, pato e cobra, faz ultrassom e cirurgia, calcula o troco e recebe de 1 a 5 estrelas. Salva e continua do mesmo ponto. Parecido com simuladores de negócio e jogos de cuidar de animais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ header h1 small{font:700 14px Nunito,sans-serif;opacity:.8;display:block}
 </style>
 <header><div class="in">
   <span id="hLogo" class="hide" aria-hidden="true"></span>
-  <h1>Vida de Vet <small id="hSub">Entrega 6: cursos e exóticos</small></h1>
+  <h1>Vida de Vet <small id="hSub">Entrega 7: cada um com o seu jogo</small></h1>
   <div class="stat"><span id="lHora">Hora</span><b id="sHora">8:00</b></div>
   <div class="stat" id="stFila">Na fila<b id="sFila">0</b></div>
   <div class="stat">Caixa<b id="sCaixa">R$ 0</b></div>
@@ -59,18 +59,33 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <main>
 
 <!-- INÍCIO -->
+<style>
+#cStart{max-height:max(52vh,300px);object-fit:cover;object-position:50% 35%}
+.passos.jogs{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+button.passo.jog{grid-template-columns:52px minmax(0,1fr);align-items:center;gap:2px 12px}
+.jog svg{width:52px;height:52px;grid-row:1/3}
+button.passo.jog[aria-pressed=true]{border-color:var(--coral);background:var(--sand)}
+button.passo.jog[aria-pressed=true] span{color:var(--ink)}
+.apelidos,.equipe{display:flex;flex-wrap:wrap;gap:8px}
+.apelidos button,.equipe button{background:var(--bg);color:var(--ink);border:3px solid var(--line);padding:6px 14px}
+.apelidos button[aria-pressed=true],.equipe button[aria-pressed=true]{border-color:var(--coral);background:var(--sand)}
+.equipe{padding:0 16px 14px;align-items:center}.equipe .rot{flex:1 1 100%}
+.equipe button{display:flex;align-items:center;gap:8px}.equipe svg{width:32px;height:32px}
+</style>
 <section id="vStart" class="stage">
   <canvas id="cStart" width="800" height="480" aria-label="Um pet sujinho esperando na banheira"></canvas>
   <div class="bar">
     <div class="hint" id="sHint"></div>
     <button class="hot" id="bAbrir">Abrir a clínica</button>
     <button class="alt hide" id="bNovo">Começar tudo de novo</button>
+    <button class="alt hide" id="bTirar">Tirar jogador</button>
   </div>
   <div class="bar hide" id="sConfirma" style="padding-top:0">
-    <div class="warn" style="flex:1 1 260px">Vai apagar o jogo salvo: a clínica, os dias, o caixa e as estrelas. Quer mesmo?</div>
+    <div class="warn" id="sAviso" style="flex:1 1 260px"></div>
     <button class="alt" id="bNovoNao">Não, voltar</button>
     <button class="hot" id="bNovoSim">Sim, apagar</button>
   </div>
+  <div id="sJog"></div>
   <p class="sample">Clientes, pets e preços são inventados para o jogo.</p>
 </section>
 
@@ -174,6 +189,7 @@ button.passo.pronto{border-color:#1f8a4c}
     <button class="hot" id="bFechar">Fechar a clínica</button>
   </div>
   <div id="dAviso" class="warn" role="status" style="padding:0 16px 12px"></div>
+  <div class="equipe hide" id="dEquipe"></div>
   <div class="filas" id="dFila"></div>
 </section>
 
@@ -205,6 +221,7 @@ button.passo.pronto{border-color:#1f8a4c}
     </div>
     <div class="info">
       <h2 id="rTitle" style="font-size:36px">Novo cliente</h2>
+      <div class="ok" id="rQuem"></div>
       <div class="bubble" id="rFala"></div>
       <div class="ficha">
         <label for="fNome">Escreva o nome do pet na ficha</label>
@@ -604,8 +621,39 @@ function lerJogo(d){
   const n=jogoNovo();if(d&&!d.v&&typeof d.caixa==='number')Object.assign(n,{caixa:r2(n.caixa+d.caixa),at:d.at||0,soma:d.soma||0}); // o caixa da Entrega 2 vira poupança
   return n;
 }
-let jogo=jogoNovo(),salvou=true;
-try{jogo=lerJogo(JSON.parse([KEY,...KEYS_ANTIGAS].map(k=>localStorage.getItem(k)).find(Boolean)||'null'))}catch(e){console.warn('Jogo salvo ilegível, começando outro.',e)}
+// ================= jogadores: cada pessoa tem o seu jogo, na mesma máquina =================
+// O jogo que já existia (chave KEY) é do jogador 'j1' e fica no mesmo lugar; os outros usam KEY-<id>.
+const LISTA='vdv-jogadores',EQUIPE={parte:.3,max:20}; // parte: quanto do preço fica com quem ajuda na clínica de outra pessoa
+const APELIDOS=['Cometa','Estrela','Foguete','Girassol','Vagalume','Arco-íris','Capivara','Golfinho','Coala','Panda','Tucano','Beija-flor','Jujuba','Morango','Pitanga','Amendoim','Cristal','Brisa','Raio','Trovão','Planeta','Violeta','Pipa','Sabiá'];
+const guardado=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const chave=id=>id==='j1'?KEY:KEY+'-'+id;
+let jogadores=[],eu=null,lido=null,salvou=true; // eu: quem está jogando nesta janela; lido: o jogo salvo como foi lido
+const quem=id=>jogadores.find(j=>j.id===id)||null,comNome=()=>jogadores.filter(j=>j.apelido);
+function lerLista(){
+  const t=guardado(LISTA);
+  if(t)try{const l=JSON.parse(t).lista.filter(j=>j&&typeof j.id==='string');return l}catch(e){console.warn('Lista de jogadores ilegível.',e)}
+  const q=new URLSearchParams(location.search),j={id:'j1',apelido:null,simbolo:'pata',fundo:'#0f6e6a'};
+  if([KEY,...KEYS_ANTIGAS].some(guardado))return [j];
+  return q.has('pronta')||q.has('raca')?[{...j,apelido:APELIDOS[0]}]:[];
+}
+function salvarLista(){try{localStorage.setItem(LISTA,JSON.stringify({v:1,lista:jogadores}));return true}catch(e){return false}}
+function lerDe(id){
+  const t=id==='j1'?[KEY,...KEYS_ANTIGAS].map(guardado).find(Boolean):guardado(chave(id));
+  try{return lerJogo(JSON.parse(t||'null'))}catch(e){
+    console.warn('Jogo salvo ilegível, começando outro.',e);try{localStorage.setItem('vdv-ilegivel-'+id,t)}catch(_){}
+    return jogoNovo();
+  }
+}
+// O mesmo jogador em duas janelas estragaria o jogo salvo: vale a última que abriu, e a outra para de salvar e volta ao início.
+const janela=Math.random().toString(36).slice(2),aberto=id=>'vdv-aberto-'+id;
+const pegar=id=>{try{localStorage.setItem(aberto(id),janela)}catch(e){}};
+const minha=()=>{const v=guardado(aberto(eu));return !v||v===janela};
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()}); // página guardada pelo navegador: lê o jogo de novo
+// Quem ajuda ganha uma parte. Ela espera num recado e entra no caixa quando a pessoa abre o próprio jogo.
+const recadosDe=id=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(`vdv-ganho-${id}-`))}catch(e){return []}};
+const somaRecados=l=>r2(l.reduce((a,k)=>a+(Number(guardado(k))||0),0));
+function mandarParte(id,valor){try{localStorage.setItem(`vdv-ganho-${id}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}`,String(valor));return true}catch(e){return false}}
+let jogo=jogoNovo();
 // Guarda o atendimento no meio: preço, gastos, sujeira, água e espuma de cada ponto, e o pelo já cortado.
 function guardarLida(){
   const f=jogo.atual;if(!f||!cli||cli.ficha!==f||!['rec','banho','tosa','clin','pag'].includes(tela))return;
@@ -614,19 +662,19 @@ function guardarLida(){
   jogo.lida={preco,tentativas,minutos,agua,shampoo,energia,sustos,estresse,d:q('d'),w:q('w'),s:q('s'),pres:cod(cli.pres)};
 }
 function salvar(){
-  if(jogo.fase==='novo')return;
+  if(!eu||tela==='start'||jogo.fase==='novo'||!minha())return; // no início, outra janela pode estar jogando
   guardarLida();
-  try{localStorage.setItem(KEY,JSON.stringify(jogo));salvou=true}catch(e){salvou=false}
+  try{localStorage.setItem(chave(eu),JSON.stringify(jogo));salvou=true}catch(e){salvou=false}
 }
 addEventListener('pagehide',()=>salvar());document.addEventListener('visibilitychange',()=>{if(document.hidden)salvar()});
 const escrever=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
 function showStats(){
   const c=jogo.clinica,obra=!c.aberta;
   escrever('lHora',obra?'Dia':'Hora');escrever('sHora',obra?String(Math.max(1,jogo.dia)):hora(jogo.min));$('stFila').classList.toggle('hide',obra);$('stMed').classList.toggle('hide',obra);
-  escrever('sFila',String(jogo.fila.length));escrever('sCaixa',brl(jogo.caixa));
+  escrever('sFila',String(jogo.fila.length));escrever('sCaixa',eu?brl(jogo.caixa):'–');
   escrever('sMed',jogo.at?(jogo.soma/jogo.at).toFixed(1).replace('.',','):'–');
 }
-window.claude?.hot?.snapshot?.(()=>{salvar();return jogo});
+window.claude?.hot?.snapshot?.(()=>{salvar();return {eu,jogo}});
 
 // ================= vozes =================
 let narr=true;
@@ -1121,7 +1169,7 @@ function abrirDia(saudacao=N('dia-comeca','Bom dia! A clínica está aberta.')){
   while(horas.length<fichas.length)horas.push(horas[horas.length-1]+30);
   while(fichas.length<horas.length)fichas.push(sortearFicha(fichas,jogo.clinica.estreia.shift())); // quem remarcou vem primeiro
   fichas.forEach((f,i)=>f.chegou=horas[i]);
-  Object.assign(jogo,{dia:jogo.dia+1,min:R.abre,extra:false,fila:[],chegadas:fichas,amanha:[],atual:null,lida:null,av:null,
+  Object.assign(jogo,{dia:jogo.dia+1,min:R.abre,extra:false,fila:[],chegadas:fichas,amanha:[],atual:null,lida:null,av:null,quem:null,
     hoje:{feitos:[],entrou:0,gastos:{shampoo:0,agua:0,energia:0,lamina:0,material:0},perdidos:[],vistos:0,extra:0,horas:0,contas:[]}});
   minis.clear();if(jogo.dia>1)for(const id in jogo.mkt.campanhas)if(jogo.mkt.campanhas[id]<jogo.dia)delete jogo.mkt.campanhas[id];passar(0);
   const p=provaHoje();abrirSala(p?`O curso terminou: ${CURSOS[p].nome}. Faça a prova no escritório!`:'',[saudacao,...(p?[N('curso-terminou','Seu curso terminou! Faça a prova no escritório.')]:[])]);
@@ -1174,8 +1222,23 @@ function cartao(f,pode){
   linha('h3',f.nome);linha('div',`${especieRaca(f)} · com ${f.tutor}`,'tip');linha('div',servico(f),'serv');
   linha('div',f.voltou&&e<5?'Voltou, como combinado':e<5?'Chegou agora':'Espera há '+duracao(e),'tip');
   const b=document.createElement('div');b.className='trilho';b.style.marginTop='0';b.innerHTML=`<i style="width:${Math.round(clamp(k)*100)}%;background:${e>limiteEspera()?'#c2410c':k>.35?'#e7a43c':'#1f8a4c'}"></i>`;corpo.append(b);
-  if(pode){const a=linha('button','Atender '+f.nome,'hot');a.onclick=()=>atender(f)}
+  if(pode){const falta=faltaCurso(f),a=linha('button','Atender '+f.nome,'hot');a.disabled=!!falta;a.onclick=()=>atender(f);
+    if(falta)linha('div',`${quem(jogo.quem).apelido} ainda não fez o curso: ${CURSOS[falta].nome}.`,'warn')}
   d.append(pic,corpo);return d;
+}
+// Jogar junto: quem está na máquina cuida do próximo pet na clínica do dono (jogo.quem; null é o próprio dono).
+let diplomas={};
+const faltaCurso=f=>{const c=f.exame?EXAMES[f.exame].curso:RACAS.find(r=>r.nome===f.raca)?.curso;return c&&jogo.quem&&!diplomas[c]?.ok?c:null};
+const bolinha=j=>logoSVG({simbolo:SIMBOLOS[j.simbolo]?j.simbolo:'pata',forma:'circulo',fundo:j.fundo,cor:'#ffffff'},'aria-hidden="true"');
+function desenharFila(pode){
+  jogadores=lerLista();if(!quem(jogo.quem))jogo.quem=null;
+  diplomas=jogo.quem?lerDe(jogo.quem).clinica.cursos:{};
+  const l=comNome(),d=$('dEquipe');d.classList.toggle('hide',l.length<2||!pode);
+  if(l.length>1)d.replaceChildren(el('div',{class:'rot'},'Quem vai cuidar do próximo pet?'),
+    ...[...l.filter(j=>j.id===eu),...l.filter(j=>j.id!==eu)].map(j=>{const id=j.id===eu?null:j.id;return el('button',{'aria-pressed':String(id===jogo.quem),onclick:()=>{
+      if(tela!=='sala'||jogo.quem===id)return;jogo.quem=id;salvar();desenharFila(pode);dizer([N('troca-vez','Troca de lugar! Agora é a vez de outra pessoa.')])}},el('span',{style:'display:contents',html:bolinha(j)}),j.apelido+(id?'':' (da clínica)'))}),
+    el('div',{class:'tip',style:'flex:1 1 100%'},jogo.quem?`${quem(jogo.quem).apelido} vai receber ${Math.round(EQUIPE.parte*100)}% do preço, no próprio jogo.`:'Quem ajuda ganha uma parte do pagamento.'));
+  $('dFila').replaceChildren(...jogo.fila.map(f=>cartao(f,pode)));
 }
 function abrirSala(aviso='',antes=[]){
   const R=REGRAS,n=jogo.fila.length,fim=jogo.min>=R.fecha,tarde=jogo.min>=R.fecha+R.maxExtra,quase=!fim&&jogo.min>=R.fecha-60,vem=jogo.chegadas.length>0;
@@ -1199,15 +1262,15 @@ function abrirSala(aviso='',antes=[]){
   if(decide)av.push(`Cada hora extra custa ${brl(R.horaExtra)}.`);
   if(quase&&n)av.push('Falta menos de 1 hora para fechar. Dá tempo de mais um?');
   $('dAviso').textContent=av.filter(Boolean).join(' ');
-  $('dFila').replaceChildren(...jogo.fila.map(f=>cartao(f,pode)));
-  dizer([...antes,...(foram.length?[N('foi-embora','Um cliente cansou de esperar e foi embora.')]:[]),N(id,txt)]);
+  desenharFila(pode);
+  marcaNoTopo();dizer([...antes,...(foram.length?[N('foi-embora','Um cliente cansou de esperar e foi embora.')]:[]),N(id,txt)]);
 }
 let ocupado=false;
 async function atender(f){
-  if(ocupado||tela!=='sala')return;ocupado=true;
+  if(ocupado||tela!=='sala'||faltaCurso(f))return;ocupado=true;const por=jogo.quem;
   try{await emVez(()=>montar(f))}finally{ocupado=false}
   if(tela!=='sala')return;
-  jogo.fila=jogo.fila.filter(x=>x!==f);f.espera=jogo.min-f.chegou;f.inicio=jogo.min;jogo.atual=f;jogo.lida=null;
+  jogo.fila=jogo.fila.filter(x=>x!==f);f.espera=jogo.min-f.chegou;f.inicio=jogo.min;f.por=por;jogo.atual=f;jogo.lida=null;
   abrirRecepcao();
 }
 $('bEsperar').onclick=()=>{if(tela!=='sala'||!jogo.chegadas.length)return;passar(jogo.chegadas[0].chegou-jogo.min);abrirSala('',[N('chegou','Chegou mais um cliente!')])};
@@ -1223,16 +1286,16 @@ $('bFechar').onclick=()=>{
   abrirFim();
 };
 function abrirFim(){
-  const H=jogo.hoje,g=H.gastos,gasto=g.shampoo+g.agua+g.energia+g.lamina+(g.material||0)+H.extra,lucro=r2(H.entrou-gasto),n=H.feitos.length;
+  const H=jogo.hoje,g=H.gastos,gasto=g.shampoo+g.agua+g.energia+g.lamina+(g.material||0)+(g.equipe||0)+H.extra,lucro=r2(H.entrou-gasto),n=H.feitos.length;
   $('fTitulo').textContent=`Fim da ${DIAS[(jogo.dia-1)%5].toLowerCase()}, dia ${jogo.dia}`;
   const est='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="currentColor"/></svg>';
   $('fFeitos').replaceChildren(...H.feitos.map(f=>{const d=document.createElement('div'),e=document.createElement('span'),q=document.createElement('small'),b=document.createElement('b');
-    d.className='feito';e.textContent=f.nome;q.textContent=`${f.servico} · ${brl(f.valor)}`;e.append(q);b.innerHTML=est;b.append(String(f.nota).replace('.',','));d.append(e,b);return d}));
+    d.className='feito';e.textContent=f.nome;q.textContent=`${f.servico} · ${brl(f.valor)}`+(f.por?` · por ${f.por}`:'');e.append(q);b.innerHTML=est;b.append(String(f.nota).replace('.',','));d.append(e,b);return d}));
   const vermelho=jogo.caixa<0;
   const notas=[...(vermelho?['O caixa ficou no vermelho: a clínica está devendo. Com mais atendimentos, ela se recupera.']:[]),...(H.quitou?['Você terminou de pagar um empréstimo. Parabéns!']:[]),...(n?[]:['Nenhum pet foi atendido hoje.']),...H.perdidos.map(p=>p.por==='preco'?`${p.tutor} achou caro e foi embora.`:`${p.tutor} e ${p.nome} cansaram de esperar.`),...jogo.amanha.map(f=>`${f.tutor} e ${f.nome} voltam amanhã.`)];
   $('fNotas').replaceChildren(...notas.map(x=>{const l=document.createElement('li');l.textContent=x;return l}));
   linhas($('fContas'),[[`Você recebeu (${n} ${n===1?'pet':'pets'})`,brl(H.entrou)],['Shampoo','− '+brl(g.shampoo)],['Água','− '+brl(g.agua)],['Energia do secador','− '+brl(g.energia)],
-    ...(g.lamina?[['Desgaste da lâmina','− '+brl(g.lamina)]]:[]),...(g.material?[['Gel e material de cirurgia','− '+brl(g.material)]]:[]),...(H.extra?[[`Hora extra (${duracao(H.horas*60)})`,'− '+brl(H.extra)]]:[]),
+    ...(g.lamina?[['Desgaste da lâmina','− '+brl(g.lamina)]]:[]),...(g.material?[['Gel e material de cirurgia','− '+brl(g.material)]]:[]),...(g.equipe?[['Parte de quem ajudou','− '+brl(g.equipe)]]:[]),...(H.extra?[[`Hora extra (${duracao(H.horas*60)})`,'− '+brl(H.extra)]]:[]),
     [lucro<0?'Prejuízo do dia':'Lucro do dia',brl(Math.abs(lucro)),1],...H.contas.map(([a,v])=>[a,'− '+brl(v)]),['Caixa da clínica',brl(jogo.caixa),1]]);
   $('bAmanha').textContent=`Começar o dia ${jogo.dia+1}`;
   irPara('fim');
@@ -1331,7 +1394,9 @@ const logoSVG=(L,attr='')=>`<svg viewBox="0 0 100 100" ${attr}><g fill="${L.fund
 const nomeClinica=()=>(jogo.clinica.logo?.nome||'').trim()||'Minha clínica';
 function marcaNoTopo(){
   const c=jogo.clinica,tem=c.marcaOk&&c.logo;$('hLogo').classList.toggle('hide',!tem);
-  $('hLogo').innerHTML=tem?logoSVG(c.logo):'';$('hSub').textContent=tem?nomeClinica():'Entrega 6: cursos e exóticos';
+  $('hLogo').innerHTML=tem?logoSVG(c.logo):'';
+  const d=quem(eu),a=tela!=='start'&&jogo.atual&&quem(jogo.atual.por);
+  $('hSub').textContent=a?`${a.apelido} ajuda na clínica de ${d?.apelido}`:[d?.apelido,tem&&nomeClinica()].filter(Boolean).join(' · ')||'Entrega 7: cada um com o seu jogo';
 }
 function fachada(tipo,placa=true){
   const c=jogo.clinica,j=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#bfe6f5" stroke="#fff" stroke-width="5"/>`,
@@ -1630,7 +1695,8 @@ function especie(){const b=cli.raca.bicho;if(b)return b[cli.macho?0:1];const g=c
 const artEsp=()=>cli.raca.esp==='cobra'?'a':artigo(); // "a cobra", mesmo quando é macho
 function abrirRecepcao(retomar=false){
   const B=cli.raca,pron=cli.macho?'Ele':'Ela';
-  $('rTitle').textContent=cli.tutor+' chegou';
+  $('rTitle').textContent=cli.tutor+' chegou';marcaNoTopo();
+  const aj=quem(jogo.atual?.por);$('rQuem').textContent=aj?`Quem cuida agora: ${aj.apelido}`:'';
   const raca=B.curso?'':B.nome==='Vira-lata'||B.nome==='Gato vira-lata'?'vira-lata':B.nome.replace('Gato ','');
   let fala=`${cli.voltou?'Voltei, como a gente combinou!':'Oi!'} ${cli.macho?'Este é o':'Esta é a'} ${cli.nome}, ${artEsp()==='o'?'meu':'minha'} ${`${especie()} ${raca}`.trim()}.`;
   const caso=cli.exame&&CASOS[`${cli.exame}-${cli.caso}`],limpeza='Quero uma limpeza completa, do jeito certo!';
@@ -2129,22 +2195,23 @@ function avaliar(){
   if(preco>faixa[1]){nota-=preco>faixa[1]*1.25?1:.5;ruim('caro','Achou o preço um pouco alto.')}
   else if(preco>=faixa[0])bom.push('O preço foi justo.');else bom.push('Adorou o preço baixinho.');
   nota=Math.max(1,Math.round(nota*2)/2);
-  const K=REGRAS.custo,custos={shampoo:r2(shampoo*K.shampoo),agua:r2(agua*K.agua),energia:r2(energia*K.energia),lamina:cli.corte?K.lamina:0,material:ex?EXAMES[ex].material:0};
-  const lucro=r2(preco-custos.shampoo-custos.agua-custos.energia-custos.lamina-custos.material),H=jogo.hoje;
+  const K=REGRAS.custo,custos={shampoo:r2(shampoo*K.shampoo),agua:r2(agua*K.agua),energia:r2(energia*K.energia),lamina:cli.corte?K.lamina:0,material:ex?EXAMES[ex].material:0,equipe:0};
+  const aj=quem(f.por),parte=Math.max(1,Math.round(preco*EQUIPE.parte));if(aj&&mandarParte(aj.id,parte))custos.equipe=parte;
+  const lucro=r2(preco-custos.shampoo-custos.agua-custos.energia-custos.lamina-custos.material-custos.equipe),H=jogo.hoje;
   jogo.caixa=r2(jogo.caixa+lucro);jogo.at++;jogo.soma+=nota;
   H.entrou+=preco;for(const k in custos)H.gastos[k]=r2((H.gastos[k]||0)+custos[k]);
-  H.feitos.push({nome:cli.nome,servico:servico(cli),valor:preco,nota});
+  H.feitos.push({nome:cli.nome,servico:servico(cli),valor:preco,nota,por:aj?.apelido||null});
   const nivelAv=nota>=4.5?'otima':nota>=3.5?'boa':nota>=2.5?'media':'ruim',mot=mk[0]&&nivelAv!=='otima'?MOTIVOS[mk[0]]:'';
   jogo.av={tutor:cli.tutor,nota,frase:nivelAv==='otima'?`${cli.macho?'O':'A'} ${cli.nome} voltou para casa feliz! Recomendo muito.`:`${AVAL[nivelAv]} ${mot}`.trim(),
-    motivos:[...bom.map(x=>'+ '+x),...why.map(x=>'− '+x)],dica:cli.troco===false,
+    motivos:[...bom.map(x=>'+ '+x),...why.map(x=>'− '+x)],dica:cli.troco===false,ajuda:custos.equipe?`${aj.apelido} ajudou e ganhou ${brl(parte)}. O dinheiro vai para o jogo de ${aj.apelido}.`:'',
     contas:[[ex?`Valor ${ex==='ultra'?'do ultrassom':'da cirurgia'}`:X?'Valor da limpeza':cli.corte?'Valor do banho e da tosa':'Valor do banho',brl(preco)],...(ex?[[ex==='ultra'?'Gel e papel':'Material de cirurgia','− '+brl(custos.material)]]:[[!X||shampoo>0,'Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],[!X||agua>0,'Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],[!X,'Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)]].filter(l=>l[0]).map(l=>l.slice(1))),
-      ...(cli.corte?[['Desgaste da lâmina','− '+brl(custos.lamina)]]:[]),[lucro<0?'Prejuízo do atendimento':'Lucro do atendimento',brl(Math.abs(lucro)),1]]};
+      ...(cli.corte?[['Desgaste da lâmina','− '+brl(custos.lamina)]]:[]),...(custos.equipe?[['Parte de '+aj.apelido,'− '+brl(parte)]]:[]),[lucro<0?'Prejuízo do atendimento':'Lucro do atendimento',brl(Math.abs(lucro)),1]]};
   const M=jogo.mkt;
   M.avals.unshift({tutor:cli.tutor,pet:cli.nome,dia:jogo.dia,nota,frase:jogo.av.frase,resposta:null});M.avals.length=Math.min(30,M.avals.length);
   if(nota>=3){M.album.unshift({f:{...f,corte:cli.corte},nota,ok:null,postada:false});M.album.length=Math.min(6,M.album.length)}
   jogo.atual=jogo.lida=null;
   abrirAvaliacao();
-  dizer([N('nota-'+String(nota).replace('.','-'),`A nota foi ${NOTAS[nota]}.`),T('aval-'+nivelAv,AVAL[nivelAv]),...(mot?[T('motivo-'+mk[0],mot)]:[])]);
+  dizer([N('nota-'+String(nota).replace('.','-'),`A nota foi ${NOTAS[nota]}.`),T('aval-'+nivelAv,AVAL[nivelAv]),...(mot?[T('motivo-'+mk[0],mot)]:[]),...(custos.equipe?[N('ajudou','Quem ajudou também ganhou uma parte!')]:[])]);
 }
 function abrirAvaliacao(){
   const a=jogo.av;
@@ -2154,6 +2221,7 @@ function abrirAvaliacao(){
   $('avWhy').replaceChildren(...a.motivos.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
   linhas($('avContas'),a.contas);
   if(a.dica){const r=document.createElement('p');r.className='tip';r.textContent='Dica: confira sempre o troco antes de devolver.';$('avContas').append(r)}
+  if(a.ajuda)$('avContas').append(el('p',{class:'ok'},a.ajuda));
   irPara('av');
 }
 $('bProx').onclick=()=>{if(tela==='av')abrirSala()};
@@ -2174,25 +2242,101 @@ $('bPausa').onclick=()=>{
 };
 function fecharPausa(){pausado=false;pararVoz();$('vPausa').classList.add('hide')}
 $('bVoltar').onclick=fecharPausa;
-$('bSair').onclick=()=>{fecharPausa();irPara('start');inicio()};
-function inicio(){
-  const novo=jogo.fase==='novo';
-  marcaNoTopo();
-  $('sHint').textContent=novo?'Monte a sua clínica, atenda a fila e feche o caixa no fim do dia!'
-    :jogo.clinica.daE3&&jogo.clinica.inaugurou===jogo.dia?'Agora você pode montar a sua própria clínica! Continue a antiga ou comece tudo de novo.'
-    :!jogo.clinica.aberta?`Você está montando a clínica, no dia ${jogo.dia}. Vamos continuar?`:jogo.fase==='fim'?`Você terminou o dia ${jogo.dia}. Vamos continuar?`:`Você parou no dia ${jogo.dia}, às ${hora(jogo.min)}. Vamos continuar?`;
-  $('bAbrir').textContent=novo?'Abrir a clínica':'Continuar';$('bNovo').classList.toggle('hide',novo);$('sConfirma').classList.add('hide');
+$('bSair').onclick=()=>{
+  fecharPausa();irPara('start');jogadores=lerLista();
+  if(comNome().length>1){escolher(null);dizer([N('quem-joga','Quem vai jogar agora?')])}else escolher(eu);
+};
+let criando=null,entrando=false,carregado=false,confirmar='';
+function arrumar(j){ // tira raça ou cor que saiu do jogo
+  for(const k of ['fila','chegadas','amanha'])j[k]=j[k].filter(fichaVale);
+  j.mkt.album=j.mkt.album.filter(x=>fichaVale(x.f));j.mkt.posts=j.mkt.posts.filter(x=>fichaVale(x.f));if(j.mkt.video&&!fichaVale(j.mkt.video.f))j.mkt.video=null;
+  if(j.atual&&!fichaVale(j.atual))j.atual=j.lida=null;
+  return j;
 }
-$('bNovo').onclick=()=>{$('sConfirma').classList.remove('hide');$('bNovoNao').focus()};
+const petInicio=()=>emVez(async()=>{if(tela==='start')await montar(jogo.atual||jogo.fila[0]||jogo.chegadas[0]||sortearFicha())});
+function escolher(id){
+  eu=id;criando=null;lido=id&&guardado(chave(id));jogo=id?arrumar(lerDe(id)):jogoNovo();minis.clear();
+  showStats();inicio();if(id&&carregado)petInicio();
+}
+function inicio(aviso=''){
+  const novo=jogo.fase==='novo',d=quem(eu),nomes=comNome();
+  if(!jogadores.length)criando??=rascunho();
+  marcaNoTopo();
+  const ganhou=d?somaRecados(recadosDe(eu)):0;
+  $('sHint').textContent=criando?(criando.id?'De quem é o jogo guardado?':'Quem é você?'):!d?(nomes.length?'Quem vai jogar?':'Tem um jogo guardado aqui. De quem é?')
+    :(aviso||d.apelido+': '+(novo?'monte a sua clínica, atenda a fila e feche o caixa no fim do dia!'
+    :jogo.clinica.daE3&&jogo.clinica.inaugurou===jogo.dia?'agora você pode montar a sua própria clínica! Continue a antiga ou comece tudo de novo.'
+    :!jogo.clinica.aberta?`você está montando a clínica, no dia ${jogo.dia}. Vamos continuar?`:jogo.fase==='fim'?`você terminou o dia ${jogo.dia}. Vamos continuar?`:`você parou no dia ${jogo.dia}, às ${hora(jogo.min)}. Vamos continuar?`)
+    +(ganhou?` Você ganhou ${brl(ganhou)} ajudando!`:''));
+  $('bAbrir').textContent=novo?'Abrir a clínica':'Continuar';
+  $('bAbrir').classList.toggle('hide',!d||!!criando);$('bNovo').classList.toggle('hide',!d||novo||!!criando);$('bTirar').classList.toggle('hide',!d||nomes.length<2||!!criando);
+  $('sConfirma').classList.add('hide');$('cStart').classList.toggle('hide',!!criando);desenharJogadores();
+}
+const rascunho=(id=null)=>({id,apelido:null,simbolo:pick(Object.keys(SIMBOLOS)),fundo:pick(CORES.filter(c=>c[1]!=='branco'&&c[1]!=='amarelo'))[0]});
+function novoJogador(id=null){escolher(null);criando=rascunho(id);inicio();dizer([N('novo-jogador','Escolha o seu apelido e o seu desenho.')])}
+function desenharJogadores(){
+  if(criando){
+    const c=criando,usados=jogadores.map(j=>j.apelido),muda=f=>()=>{f();desenharJogadores()};
+    const marcado=(v,x)=>({'aria-pressed':String(v===x)});
+    $('sJog').replaceChildren(el('div',{class:'marca'},
+      el('div',{class:'logoG'},el('div',{style:'display:contents',html:bolinha(c)}),el('b',{},c.apelido||'Seu apelido')),
+      el('div',{class:'opcoes'},
+        el('div',{},el('div',{class:'rot'},'Apelido'),el('div',{class:'apelidos'},APELIDOS.map(a=>el('button',{...marcado(a,c.apelido),disabled:usados.includes(a),onclick:muda(()=>c.apelido=a)},a)))),
+        el('div',{},el('div',{class:'rot'},'Desenho'),el('div',{class:'esc'},Object.keys(SIMBOLOS).map(k=>el('button',{...marcado(k,c.simbolo),'aria-label':SIMBOLOS[k][0],title:SIMBOLOS[k][0],html:bolinha({simbolo:k,fundo:'#0f6e6a'}),onclick:muda(()=>c.simbolo=k)})))),
+        el('div',{},el('div',{class:'rot'},'Cor'),el('div',{class:'esc'},CORES.filter(x=>x[1]!=='branco'&&x[1]!=='amarelo').map(([v,n])=>el('button',{class:'cor',...marcado(v,c.fundo),'aria-label':n,title:n,style:'background:'+v,onclick:muda(()=>c.fundo=v)})))),
+        el('div',{class:'bar',style:'padding:0'},el('button',{class:'hot',disabled:!c.apelido,onclick:criarJogador},'Pronto!'),jogadores.length>0&&el('button',{class:'alt',onclick:()=>escolher(comNome().length===1&&jogadores.length===1?jogadores[0].id:null)},'Voltar')))));
+    return;
+  }
+  const estado=j=>{if(!j.apelido)return 'Toque para dizer de quem é';const g=j.id===eu?jogo:lerDe(j.id);
+    return g.fase==='novo'?'Jogo novo':`Dia ${g.dia} · ${(g.clinica.marcaOk&&g.clinica.logo?.nome)||(g.clinica.aberta?'Minha clínica':'Montando a clínica')}`};
+  $('sJog').replaceChildren(el('div',{class:'passos jogs'},
+    jogadores.map(j=>el('button',{class:'passo jog','aria-pressed':String(j.id===eu),onclick:()=>{if(entrando||tela!=='start')return;j.apelido?escolher(j.id):novoJogador(j.id)}},
+      el('span',{style:'display:contents',html:bolinha(j)}),el('b',{},j.apelido||'Jogo guardado'),el('span',{},estado(j)))),
+    jogadores.length<EQUIPE.max&&el('button',{class:'passo jog',onclick:()=>{if(!entrando&&tela==='start')novoJogador()}},
+      el('span',{style:'display:contents',html:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#1f8a4c"/><path d="M50 26V74M26 50H74" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg>'}),el('b',{},'Outra pessoa'),el('span',{},'Começar um jogo só seu'))));
+}
+function criarJogador(){
+  const c=criando;if(!c?.apelido)return;jogadores=lerLista(); // outra janela pode ter criado alguém
+  if(jogadores.some(j=>j.apelido===c.apelido)){c.apelido=null;return desenharJogadores()}
+  const {apelido,simbolo,fundo}=c,j=c.id&&quem(c.id);let id=c.id;
+  if(j)Object.assign(j,{apelido,simbolo,fundo});else{if(jogadores.length>=EQUIPE.max){criando=null;return inicio()}id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);jogadores.push({id,apelido,simbolo,fundo})}
+  const ok=salvarLista();escolher(id);if(!ok)inicio('Este navegador não deixou salvar. O jogo vai se perder ao fechar a página.');
+}
+addEventListener('storage',e=>{
+  if(tela!=='start'&&eu&&e.key===aberto(eu)&&!minha()){fecharPausa();irPara('start');escolher(eu);return inicio('Este jogo foi aberto em outra janela. Continue por lá!')}
+  if(tela!=='start'||entrando||criando||e.key&&!e.key.startsWith('vdv-'))return;jogadores=lerLista();escolher(quem(eu)?eu:null);
+});
+function pedirConfirma(o){
+  confirmar=o;$('sAviso').textContent=(o==='tirar'?`Vai tirar ${quem(eu).apelido} e apagar o jogo salvo`:`Vai apagar o jogo salvo de ${quem(eu).apelido}`)+': a clínica, os dias, o caixa e as estrelas. Quer mesmo?';
+  $('sConfirma').classList.remove('hide');$('bNovoNao').focus();
+}
+$('bNovo').onclick=()=>pedirConfirma('novo');
+$('bTirar').onclick=()=>pedirConfirma('tirar');
 $('bNovoNao').onclick=()=>$('sConfirma').classList.add('hide');
-$('bNovoSim').onclick=()=>{if(tela!=='start')return;jogo=jogoNovo();comecar()};
+$('bNovoSim').onclick=()=>confirmar==='tirar'?tirarJogador():entrar(true);
+function tirarJogador(){
+  if(entrando||tela!=='start'||!eu)return;const id=eu;pegar(id); // se estiver aberto em outra janela, ela para de salvar
+  jogadores=lerLista().filter(j=>j.id!==id);
+  if(salvarLista())for(const k of [chave(id),...recadosDe(id)])localStorage.removeItem(k);
+  escolher(null);
+}
+// Entrar no jogo: avisa as outras janelas, lê de novo se outra janela jogou, e recebe o que ganhou ajudando.
+async function entrar(novo=false){
+  if(entrando||ocupado||tela!=='start'||!eu)return;entrando=true;
+  try{
+    pegar(eu);
+    if(novo)jogo=jogoNovo();else if(guardado(chave(eu))!==lido)jogo=arrumar(lerDe(eu));
+    const l=recadosDe(eu);jogo.caixa=r2(jogo.caixa+somaRecados(l));
+    if(novo)comecar();else await continuar();
+    if(tela!=='start'&&salvou)l.forEach(k=>localStorage.removeItem(k));
+  }finally{entrando=false}
+}
 function comecar(){
   const q=new URLSearchParams(location.search);
   if(q.has('pronta')||q.has('raca')){jogo.clinica=clinicaPronta(1);if(q.has('cursos'))for(const i in CURSOS)jogo.clinica.cursos[i]={ok:true};return abrirDia()}
   jogo.dia=1;abrirObra('hub');
 }
 async function continuar(){
-  if(ocupado||tela!=='start')return;
   const f=jogo.atual,l=jogo.lida,fase=jogo.fase;
   if(fase==='novo')return comecar();
   if(fase==='obra')return abrirObra(PAINEIS[jogo.painel]?jogo.painel:'hub');
@@ -2207,15 +2351,14 @@ async function continuar(){
   if(f){jogo.fila.unshift(f);jogo.atual=jogo.lida=null}
   abrirSala();
 }
-$('bAbrir').onclick=continuar;
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
+$('bAbrir').onclick=()=>entrar();
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
 const boot=async d=>{
-  if(d)jogo=lerJogo(d);
-  for(const k of ['fila','chegadas','amanha'])jogo[k]=jogo[k].filter(fichaVale); // raça ou cor que saiu do jogo
-  jogo.mkt.album=jogo.mkt.album.filter(x=>fichaVale(x.f));jogo.mkt.posts=jogo.mkt.posts.filter(x=>fichaVale(x.f));if(jogo.mkt.video&&!fichaVale(jogo.mkt.video.f))jogo.mkt.video=null;
-  if(jogo.atual&&!fichaVale(jogo.atual))jogo.atual=jogo.lida=null;
+  jogadores=lerLista();const l=comNome();
+  if(l.length&&!guardado(LISTA))salvarLista(); // o jogador criado pelos atalhos de teste
+  if(d?.eu&&quem(d.eu)){eu=d.eu;lido=guardado(chave(eu));jogo=arrumar(lerJogo(d.jogo))}else escolher(jogadores.length===1&&l.length===1?l[0].id:null);
   showStats();inicio();$('bAbrir').disabled=$('bNovo').disabled=true;requestAnimationFrame(loop);
-  await carregarRecursos();await emVez(()=>montar(jogo.atual||jogo.fila[0]||jogo.chegadas[0]||sortearFicha()));
+  await carregarRecursos();carregado=true;await petInicio();
   $('bAbrir').disabled=$('bNovo').disabled=false;
 };
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);

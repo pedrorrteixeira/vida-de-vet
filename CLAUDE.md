@@ -8,7 +8,7 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 O protótipo fica em **uma pasta só, que evolui**: `prototipos/jogo/index.html` (um arquivo, HTML + CSS + JS puro, canvas 2D). Cada entrega concluída vira uma etiqueta (tag) no Git: `entrega-1`, `entrega-2`… Para ver uma versão antiga: `git checkout entrega-1`. Não crie pastas novas por entrega.
 
-O que o protótipo tem hoje (até a Entrega 6):
+O que o protótipo tem hoje (até a etapa 7.1):
 - Recepção, ficha (escrever o nome do pet), preço com faixa por porte e serviço, troco e avaliação de 1 a 5 estrelas.
 - Banho em etapas: chuveiro, shampoo, escova, secador.
 - Três vozes (narrador, tutora, tutor): toca os áudios de `assets/vozes/` quando existem; senão, usa a voz do aparelho (speechSynthesis).
@@ -32,12 +32,16 @@ O que o protótipo tem hoje (até a Entrega 6):
   - Os valores para equilibrar ficam todos em `REGRAS` (horários, ritmo do relógio, paciência, hora extra, custos).
   - O relógio só anda no banho e na tosa (`passar(min)`). Ler, escrever e fazer conta gastam um tempo fixo: nunca apressar a criança na leitura.
   - Quem joga devagar recebe menos clientes, com mais paciência (`jogo.media` é a duração média dos atendimentos dela).
-- Salvar e continuar do mesmo ponto: tudo fica no objeto `jogo` (localStorage, chave `vdv-jogo4`). Se o formato mudar, troque a chave e converta o antigo em `lerJogo`, sem apagar o jogo da criança.
+- Salvar e continuar do mesmo ponto: tudo fica no objeto `jogo` (localStorage, chave `vdv-jogo4` e uma por jogador). Se o formato mudar, troque a chave e converta o antigo em `lerJogo`, sem apagar o jogo da criança.
   - O cliente é guardado como **ficha** (só dados simples); `montar(ficha)` recria o pet. Pelo e sujeira saem de uma semente (`comSemente`): em `prepararCliente` e `prepararPelo`, sorteie com `rnd`, `pick` ou `sorte()`, nunca com `Math.random`, senão o pet muda ao reabrir.
   - Troque de tela com `irPara(fase)`, que também salva. O dinheiro entra uma vez só, em `avaliar()` e no botão de fechar o dia; as funções `abrir...()` só mostram, porque rodam de novo ao continuar.
+- Vários jogadores na mesma máquina, sem servidor (`jogadores`, `eu`; lista em `vdv-jogadores`; plano em `docs/plano-entrega-7.md`). Cada um tem o seu jogo salvo: `chave(id)` dá a chave. O jogador `j1` é o dono do jogo que já existia e usa `vdv-jogo4`; os outros, `vdv-jogo4-<id>`.
+  - Apelido e desenho vêm de listas: não peça nome digitado.
+  - Jogar junto é revezando: na sala, `jogo.quem` diz quem cuida do próximo pet (null é a própria pessoa) e fica em `ficha.por`. Quem ajuda ganha `EQUIPE.parte` do preço, por um recado (`vdv-ganho-<id>-…`) que entra no caixa em `entrar()`. Nunca escreva no jogo salvo de outra pessoa.
+  - Mesmo jogador em duas janelas: vale a última que abriu (`pegar`, `minha`); a outra para de salvar e volta ao início. Na tela inicial, `salvar()` não grava.
 - `?pronta` começa com a clínica já aberta; `&cursos` dá todos os diplomas; `&exame=ultra` ou `&exame=cirurgia` força o exame; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
 
-- Próxima entrega: Entrega 7 (online: contas, jogo salvo no servidor, contratar amigos).
+- Próxima etapa: 7.2 (contas, área dos pais e jogo salvo no servidor), só quando o Pedro pedir. Por enquanto, tudo é local.
 - Produção futura: Phaser (TypeScript) no cliente + Nakama no servidor (Docker no WSL).
 
 ## Regras do projeto
