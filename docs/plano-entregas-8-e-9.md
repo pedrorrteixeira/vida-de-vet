@@ -39,7 +39,7 @@ Tudo continua local, na mesma máquina, sem servidor. A etapa 7.2 fica para depo
 | Etapa | Pronta quando |
 | --- | --- |
 | 8.1 ONG, van e gato na árvore (feita; até a 8.3, quem descansou vai para um lar temporário) | Um resgate completo, do chamado ao abrigo |
-| 8.2 Buraco e maus-tratos | Os três chamados funcionam, e um adulto aprovou os textos |
+| 8.2 Buraco e maus-tratos (feita; textos aprovados em 23/12/2026) | Os três chamados funcionam, e um adulto aprovou os textos |
 | 8.3 Abrigo e adoção | Um animal vai do resgate até a família nova |
 
 ## Entrega 9: loja, hotel e creche

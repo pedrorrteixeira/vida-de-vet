@@ -361,7 +361,7 @@ button.passo.pronto{border-color:#1f8a4c}
 <section id="vResg" class="stage hide">
   <div class="bar" style="padding-bottom:6px"><div class="hint" id="rsPasso"></div><div class="ok" id="rsQuem"></div></div>
   <div class="trilho" style="margin:0 16px 10px"><i id="rsBarra"></i></div>
-  <canvas id="cResg" width="800" height="480" aria-label="Um gatinho no galho de uma árvore. Use o dedo ou o mouse como pede o texto acima."></canvas>
+  <canvas id="cResg" width="800" height="480" aria-label="Um bichinho que precisa de ajuda. Use o dedo ou o mouse como pede o texto acima."></canvas>
   <div id="rsMsg" class="toast" role="status" style="padding-top:8px"></div>
   <div class="bar" id="rsBot" style="justify-content:center"></div>
 </section>
@@ -604,10 +604,11 @@ const ONG={
   inicial:120,registro:3,van:450,reserva:200,   // primeira doação, dias úteis do registro, preço da van, quanto o cofre guarda
   base:90,fama:60,                              // doação por dia, e quanto a mais com muitos seguidores
   racao:10,resgate:15,vagas:3,descanso:3,       // gasto por bicho e por resgate, vagas do abrigo, dias até o lar temporário
+  descuido:true,                                // chamado de maus-tratos (textos aprovados pelo Pedro em 23/12/2026); false desliga
   chance:.6,seguidores:5                        // chance de chamado por dia (o primeiro é certo) e seguidores por resgate
 };
 const ONG_NOMES=['Turma do Focinho','Patas Contentes','Amigos do Bigode','Rabinho Feliz','Casa dos Miados'];
-const ongNova=()=>({nome:null,registro:0,van:false,cofre:0,total:{doacoes:0,racao:0,resgates:0,van:0},dia:null,animais:[],chamado:null,resg:null,resgates:0,lares:0});
+const ongNova=()=>({nome:null,registro:0,van:false,cofre:0,total:{doacoes:0,racao:0,resgates:0,van:0},dia:null,animais:[],chamado:null,resg:null,resgates:0,tipos:{},lares:0});
 const ongPaga=(k,v)=>{const o=jogo.ong;o.cofre=r2(o.cofre-v);o.total[k]=r2(o.total[k]+v)},ongRecebe=v=>{const o=jogo.ong;o.cofre=r2(o.cofre+v);o.total.doacoes=r2(o.total.doacoes+v)};
 function fecharDiaOng(){ // uma vez por dia, ao fechar a clínica
   const o=jogo.ong;if(!o.nome)return;
@@ -618,9 +619,20 @@ function fecharDiaOng(){ // uma vez por dia, ao fechar a clínica
   o.dia={doacoes,racao,resgate:0,cheio:falta<=0,lares:vao.map(a=>a.f.nome)};
   o.chamado=o.van&&o.animais.length<ONG.vagas&&(!o.resgates||Math.random()<ONG.chance)?fichaResgate():null;
 }
+const CHAMADOS={ // [texto na tela e na voz, raças]
+  arvore:['Um gatinho subiu na árvore e não sabe descer.',['Gato vira-lata']],
+  buraco:['Um bichinho caiu num buraco e não consegue sair.',['Gato vira-lata','Vira-lata']],
+  descuido:['Uma vizinha avisou: tem um cachorro que precisa de ajuda.',['Vira-lata']]
+};
+// Primeiro um de cada tipo; depois sorteia, sem repetir o último.
+function tipoChamado(){
+  const o=jogo.ong,q=new URLSearchParams(location.search).get('chamado');if(q in CHAMADOS)return q;
+  const l=Object.keys(CHAMADOS).filter(k=>k!=='descuido'||ONG.descuido),novo=l.find(k=>!o.tipos[k]&&!(k==='arvore'&&o.resgates));
+  return novo||pick(l.filter(k=>k!==o.ultimo));
+}
 function fichaResgate(){
-  const r=RACAS.find(x=>x.nome==='Gato vira-lata');
-  return {...sortearFicha(),raca:r.nome,cor:pick(r.cores).nome,corte:null,exame:null,caso:null,obj:null,n:1};
+  const tipo=tipoChamado(),nome=pick(CHAMADOS[tipo][1]),r=RACAS.find(x=>x.nome===nome);
+  return {...sortearFicha(),tipo,raca:r.nome,cor:pick(r.cores).nome,corte:null,exame:null,caso:null,obj:null,n:1};
 }
 const mktNovo=()=>({avals:[],album:[],posts:[],seguidores:0,campanhas:{},diaPost:0,diaVideo:-99,video:null});
 function notaMedia(carinho){ // com carinho: conta também as respostas do jogador (só para a procura)
@@ -1334,7 +1346,7 @@ function abrirFim(falas=null){
     [lucro<0?'Prejuízo do dia':'Lucro do dia',brl(Math.abs(lucro)),1],...H.contas.map(([a,v])=>[a,'− '+brl(v)]),['Caixa da clínica',brl(jogo.caixa),1]]);
   $('bAmanha').textContent=`Começar o dia ${jogo.dia+1}`;
   desenharFimOng();irPara('fim');
-  dizer(falas||[lucro<0?N('fim-dia-prejuizo','Hoje a clínica gastou mais do que ganhou. Amanhã vai ser melhor!'):N('fim-dia','Fim do dia! Veja quanto a clínica ganhou.'),...(H.contas.length?[N('contas-semana','Sexta-feira é dia de pagar as contas da semana.')]:[]),...(vermelho?[N('caixa-vermelho','O caixa ficou no vermelho. Vamos trabalhar para recuperar!')]:[]),...(jogo.ong.chamado?[N('ong-chamado','Tem um chamado da ONG! Um gatinho subiu na árvore e não sabe descer.')]:[])]);
+  dizer(falas||[lucro<0?N('fim-dia-prejuizo','Hoje a clínica gastou mais do que ganhou. Amanhã vai ser melhor!'):N('fim-dia','Fim do dia! Veja quanto a clínica ganhou.'),...(H.contas.length?[N('contas-semana','Sexta-feira é dia de pagar as contas da semana.')]:[]),...(vermelho?[N('caixa-vermelho','O caixa ficou no vermelho. Vamos trabalhar para recuperar!')]:[]),...(jogo.ong.chamado?[N('ong-chamado','Tem um chamado da ONG!'),N('ong-'+tipoDe(jogo.ong.chamado),CHAMADOS[tipoDe(jogo.ong.chamado)][0])]:[])]);
 }
 $('bAmanha').onclick=()=>{if(tela==='fim')abrirDia()};
 $('bEscritorio').onclick=()=>{if(tela==='sala')abrirObra('hub')};
@@ -2153,12 +2165,18 @@ function quadroClinica(dt,t){
   monitorCoracao(c,610,14,176,64,t);if(!K.fim)cursor(c,16);
 }
 
-// ================= resgate: gato na árvore =================
-// O andamento fica em jogo.ong.resg = {f, et, por}; ao reabrir, a etapa atual recomeça. O gato nunca cai.
+// ================= resgates da ONG =================
+// O andamento fica em jogo.ong.resg = {f, et, por}; f.tipo diz o chamado. Ao reabrir, a etapa atual recomeça. Nenhum bicho cai nem se machuca.
 const cG=$('cResg'),cg=cG.getContext('2d');ligarPonteiro(cG);
-const ET_RESG=['quem','escada','chegar','caixa','nome'],MAX_VEL=420; // MAX_VEL: acima disso (pontos por segundo) o gato se assusta
+const ET_RESG={arvore:['quem','escada','chegar','caixa','nome'],buraco:['luz','cesta','puxar','nome'],descuido:['sinais','adulto','policia','agua','carinho','nome']};
+const tipoDe=f=>CHAMADOS[f.tipo]?f.tipo:'arvore',MAX_VEL=420; // MAX_VEL: acima disso (pontos por segundo) o bicho se assusta
 const FALA_RESG={quem:'O gatinho está bem alto. Quem tem uma escada grande?',escada:'Arraste a escada até ficar embaixo do gatinho.',
-  chegar:'Leve o petisco bem devagar.',caixa:'Agora, leve o gatinho com calma até a caixinha.'};
+  chegar:'Leve o petisco bem devagar.',caixa:'Agora, leve o gatinho com calma até a caixinha.',
+  luz:'Está escuro! Procure o bichinho com a lanterna.',cesta:'Desça a cesta bem devagar, até perto do bichinho.',puxar:'Segure para puxar a corda. Se balançar muito, solte.',
+  sinais:'Olhe da rua. Toque em três coisas que estão erradas.',adulto:'O que você faz agora?',policia:'A polícia chegou e abriu o portão. Agora é seguro!',
+  agua:'Leve a água até o pote, sem pressa.',carinho:'Passe a mão nas costas, bem devagar.'};
+// Descuido, sem violência e sem mostrar ninguém culpado. A criança observa da rua e chama um adulto; é ele quem liga para a polícia.
+const SINAIS={pote:[205,398,'Sem água: o pote está vazio.'],sol:[110,92,'Sem sombra: está muito quente.'],corrente:[640,372,'Corrente curta: não dá para andar.']};
 let Z={}; // rascunho da etapa
 function desenharFimOng(){
   const o=jogo.ong,d=o.dia,L=$('fOng');L.replaceChildren();if(!o.nome||!d)return;
@@ -2166,9 +2184,9 @@ function desenharFimOng(){
   L.append(el('h3',{style:'font-size:22px;margin-top:14px'},o.nome),caixa,...(d.cheio?[el('p',{class:'tip'},'O cofre está cheio! As doações de hoje foram para outra ONG.')]:[]),...(d.lares.length?[el('p',{class:'ok'},`${d.lares.join(', ')}: já em um lar temporário!`)]:[]));
   if(o.chamado){
     const l=comNome(),ir=id=>()=>iniciarResgate(id);
-    L.append(el('div',{class:'rot',style:'margin:10px 0'},'Chamado! Um gatinho subiu na árvore e não sabe descer.'+(l.length>1?' Quem vai ajudar?':'')),
+    L.append(el('div',{class:'rot',style:'margin:10px 0'},'Chamado! '+CHAMADOS[tipoDe(o.chamado)][0]+(l.length>1?' Quem vai ajudar?':'')),
       el('div',{class:'equipe',style:'padding:0 0 14px'},...(l.length>1?[...l.filter(j=>j.id===eu),...l.filter(j=>j.id!==eu)].map(j=>el('button',{onclick:ir(j.id)},el('span',{style:'display:contents',html:bolinha(j)}),j.apelido+' vai')):[el('button',{onclick:ir(eu)},'Ir ao resgate')]),
-        el('button',{onclick:()=>{if(tela!=='fim'||!o.chamado)return;o.chamado=null;salvar();desenharFimOng();$('fOng').append(el('p',{class:'ok'},'Tudo bem! Outra equipe vai ajudar o gatinho.'));dizer([N('ong-outra','Tudo bem! Outra equipe vai ajudar o gatinho.')])}},'Hoje não')));
+        el('button',{onclick:()=>{if(tela!=='fim'||!o.chamado)return;o.chamado=null;salvar();desenharFimOng();$('fOng').append(el('p',{class:'ok'},'Tudo bem! Outra equipe vai ajudar o bichinho.'));dizer([N('ong-outra','Tudo bem! Outra equipe vai ajudar o bichinho.')])}},'Hoje não')));
   }
 }
 async function iniciarResgate(por){
@@ -2178,16 +2196,26 @@ async function iniciarResgate(por){
   o.chamado=null;o.resg={f,et:0,por:por===eu?null:por};irPara('resg');entrarResgate();
 }
 function entrarResgate(){
-  const R=jogo.ong.resg,e=ET_RESG[R.et],aj=quem(R.por);Z={e,t:0,susto:0,vel:0,B:corpo()};down=false;pausa=0;$('rsMsg').textContent='';
-  $('rsQuem').textContent=aj?`${aj.apelido} no resgate`:'';$('rsBarra').style.width=R.et/ET_RESG.length*100+'%';
+  const R=jogo.ong.resg,E=ET_RESG[tipoDe(R.f)],e=E[R.et],aj=quem(R.por);Z={e,t:0,susto:0,vel:0,B:corpo()};down=false;pausa=0;$('rsMsg').textContent='';
+  $('rsQuem').textContent=aj?`${aj.apelido} no resgate`:'';$('rsBarra').style.width=R.et/E.length*100+'%';
   let txt=FALA_RESG[e],id='rs-'+e;const bot=[];
   if(e==='quem')bot.push(...[['Padaria'],['Bombeiros',1],['Correio']].map(([n,bom])=>el('button',{class:'alt',onclick:ev=>{if(Z.fim)return;
     if(bom){avisarResg('rs-quem-ok','Isso! Os bombeiros vão subir com você.');acabarEtapa(1900)}else{ev.currentTarget.disabled=true;avisarResg('rs-quem-erro','Lá não tem uma escada tão alta. Tente de novo!')}}},n)));
   if(e==='escada')Object.assign(Z,{x:170,y:0});
   if(e==='chegar')Object.assign(Z,{x:90,y:330,de:[90,330]});
   if(e==='caixa')Object.assign(Z,{x:210,y:250,de:[210,250]});
+  const seguir=(r='Continuar')=>$('rsBot').replaceChildren(el('button',{class:'hot',onclick:()=>acabarEtapa(0)},r));
+  if(e==='luz')Object.assign(Z,{lz:[400,190],ax:comSemente(R.f.sem+3,()=>pick([270,400,530]))});
+  if(e==='cesta')Object.assign(Z,{x:400,y:130,de:[400,130],ax:comSemente(R.f.sem+3,()=>pick([270,400,530]))});
+  if(e==='puxar')Object.assign(Z,{y:392,bal:0});
+  if(e==='sinais')Object.assign(Z,{ok:[],seguir});
+  if(e==='adulto')bot.push(...[['Entrar no quintal','rs-adulto-entrar','Não entre! Pode ser perigoso.'],['Chamar um adulto'],['Ir embora','rs-adulto-ir','O cachorro precisa de ajuda. Conte para alguém!']].map(([n,i,m])=>el('button',{class:'alt',onclick:ev=>{if(Z.fim)return;
+    if(i){ev.currentTarget.disabled=true;return avisarResg(i,m)}
+    avisarResg('rs-adulto-ok','Isso! Um adulto da ONG vai ligar para a polícia.');seguir()}},n)));
+  if(e==='policia')bot.push(el('button',{class:'hot',onclick:()=>acabarEtapa(0)},'Vamos ajudar!'));
+  if(e==='agua')Object.assign(Z,{x:110,y:170,de:[110,170]});
   if(e==='nome'){
-    const m=R.f.macho;txt=m?'É um gato! Que nome ele vai ter?':'É uma gata! Que nome ela vai ter?';id='rs-nome-'+(m?'m':'f');
+    const m=R.f.macho,gato=cli.raca.esp==='gato';txt=`É ${m?'um':'uma'} ${especie()}! Que nome ${m?'ele':'ela'} vai ter?`;id='rs-nome-'+(gato?'':'cao-')+(m?'m':'f');
     const l=comSemente(R.f.sem+5,()=>{const n=[...(m?NOMES_M:NOMES_F)].filter(x=>!jogo.ong.animais.some(a=>a.f.nome===x)),r=[];while(r.length<3)r.push(...n.splice(Math.floor(sorte()*n.length),1));return r});
     bot.push(...l.map(n=>el('button',{class:'alt',onclick:()=>darNome(n)},n)));
   }
@@ -2198,14 +2226,22 @@ function acabarEtapa(ms){if(Z.fim)return;Z.fim=1;Z.pega=false;const z=Z,vai=()=>
 // O resgate só conta aqui, uma vez: o bicho entra no abrigo e o gasto sai do cofre.
 function darNome(n){
   const o=jogo.ong,R=o.resg;if(tela!=='resg'||!R||Z.e!=='nome')return;
-  R.f.nome=n;o.animais.push({f:R.f,dia:jogo.dia,por:quem(R.por)?.apelido||null});o.resg=null;o.resgates++;ongPaga('resgates',ONG.resgate);if(o.dia)o.dia.resgate=ONG.resgate;jogo.mkt.seguidores+=ONG.seguidores;
+  R.f.nome=n;o.animais.push({f:R.f,dia:jogo.dia,por:quem(R.por)?.apelido||null});o.resg=null;o.resgates++;o.ultimo=tipoDe(R.f);o.tipos[o.ultimo]=(o.tipos[o.ultimo]||0)+1;ongPaga('resgates',ONG.resgate);if(o.dia)o.dia.resgate=ONG.resgate;jogo.mkt.seguidores+=ONG.seguidores;
   minis.clear();abrirFim([N('rs-fim','Resgate feito! Agora tem um lugar quentinho para descansar.')]);
   $('fOng').append(el('p',{class:'ok'},`Resgate feito! ${n} já está no abrigo. Veja no escritório.`));
 }
 cG.addEventListener('traco',()=>{
   if(tela!=='resg'||pausado||Z.fim)return;Z.lx=px;Z.ly=py;
-  if(Z.e==='escada'&&Math.abs(px-Z.x)<70||(Z.e==='chegar'||Z.e==='caixa')&&perto(Z.x,Z.y,95)){Z.pega=true;Z.dx=Z.x-px;Z.dy=Z.y-py}
+  if(Z.e==='sinais'){
+    const k=Object.keys(SINAIS).find(k=>!Z.ok.includes(k)&&perto(SINAIS[k][0],SINAIS[k][1],75));if(!k)return;
+    Z.ok.push(k);Z.t=0;avisarResg('rs-sinal-'+k,SINAIS[k][2]);if(Z.ok.length===3)Z.seguir('E agora?');return;
+  }
+  if(Z.e==='escada'&&Math.abs(px-Z.x)<70||['chegar','caixa','cesta','agua'].includes(Z.e)&&perto(Z.x,Z.y,95)){Z.pega=true;Z.dx=Z.x-px;Z.dy=Z.y-py}
 });
+function assustouResg(){
+  if(cli.raca.esp!=='gato')return avisarResg('aviso-susto','Que susto! Espere um pouquinho.');
+  avisarResg('aviso-susto-'+sexo(),cli.macho?'O gato se assustou! Espere ele se acalmar.':'A gata se assustou! Espere ela se acalmar.');
+}
 // Levar com calma: depressa demais assusta, e a mão volta para o começo.
 function levar(dt,alvo,raio){
   if(!down)Z.pega=false;
@@ -2214,7 +2250,7 @@ function levar(dt,alvo,raio){
     const v=Math.hypot(px-Z.lx,py-Z.ly)/Math.max(dt,.008);Z.vel+=(v-Z.vel)*Math.min(1,dt*9);Z.lx=px;Z.ly=py;Z.x=clamp(px+Z.dx,40,W-40);Z.y=clamp(py+Z.dy,60,H-40);
   }else{Z.vel=0;if(!Z.fim){Z.x+=(Z.de[0]-Z.x)*Math.min(1,dt*3);Z.y+=(Z.de[1]-Z.y)*Math.min(1,dt*3)}}
   if(!Z.fim)Z.susto=clamp(Z.susto+(Z.vel>MAX_VEL?1.6:-.5)*dt);
-  if(Z.susto>=1){Z.susto=.4;Z.volta=1.4;down=false;const m=cli.macho;avisarResg('aviso-susto-'+sexo(),m?'O gato se assustou! Espere ele se acalmar.':'A gata se assustou! Espere ela se acalmar.')}
+  if(Z.susto>=1){Z.susto=.4;Z.volta=1.4;down=false;assustouResg()}
   const chegou=Z.pega&&Math.hypot(Z.x-alvo[0],Z.y-alvo[1])<raio;Z.k=chegou?(Z.k||0)+dt:0;return Z.k;
 }
 function gatoEm(c,x,y,larg,t,o){ // x: meio do corpo; y: onde ficam as patas
@@ -2244,8 +2280,99 @@ function caixinha(c,x,y,frente){
   if(!frente){c.fillStyle='#5b7f8f';c.beginPath();c.roundRect(x-105,y-112,210,122,22);c.fill();bola(c,'#ffd9d1',x,y-6,86,18);return}
   c.fillStyle='#7fb3c8';c.beginPath();c.roundRect(x-105,y-34,210,48,16);c.fill();coracaoSVG(c,x,y-14,11,'#fff');
 }
+function medidorResg(c,rot,v){
+  c.fillStyle='rgba(255,255,255,.92)';c.beginPath();c.roundRect(20,18,272,54,16);c.fill();c.fillStyle='#1d2b2a';c.font='800 18px Nunito,sans-serif';c.textAlign='left';c.fillText(rot,34,51);
+  c.fillStyle='#d7e4e2';c.beginPath();c.roundRect(116,36,160,18,9);c.fill();c.fillStyle=v>.6?'#ff6b57':'#1f8a4c';c.beginPath();c.roundRect(116,36,Math.max(18,160*v),18,9);c.fill();
+}
+const coracoes=(c,x,y,t)=>{for(let i=0;i<5;i++){const k=(t*.45+i/5)%1;c.globalAlpha=1-k;coracaoSVG(c,x+i*60,y-k*110,14,'#ff6b8a')}c.globalAlpha=1};
+function pontilhado(c,x,y,r,t){c.setLineDash([8,8]);c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(x,y,r+3*Math.sin(t*5),0,7);c.stroke();c.setLineDash([])}
+// ---- buraco: um corte da terra, para ver o fundo ----
+function cenaBuraco(c){
+  c.fillStyle='#cfeaf6';c.fillRect(0,0,W,120);c.fillStyle='#a9713f';c.fillRect(0,104,W,H);c.fillStyle='#7fbf7a';c.fillRect(0,96,W,22);
+  for(const [x,y,r] of [[70,200,16],[150,330,22],[690,180,20],[740,330,15],[90,430,13],[660,450,18]])bola(c,'#94602f',x,y,r,r*.7);
+  c.fillStyle='#5e3f26';c.beginPath();c.moveTo(310,94);c.lineTo(490,94);c.quadraticCurveTo(480,230,560,290);c.quadraticCurveTo(690,350,640,440);c.lineTo(160,440);c.quadraticCurveTo(110,350,240,290);c.quadraticCurveTo(320,230,310,94);c.fill();
+  bola(c,'#7a5534',400,438,236,20);
+}
+function cesta(c,x,y,frente){
+  if(!frente){tracos(c,'#e8dcc0',6,[x,-10,x,y-92]);c.strokeStyle='#e8dcc0';c.lineWidth=5;c.beginPath();c.moveTo(x-72,y-6);c.lineTo(x,y-92);c.lineTo(x+72,y-6);c.stroke();bola(c,'#8a5a2b',x,y,78,16);return}
+  c.fillStyle='#c98446';c.beginPath();c.moveTo(x-78,y);c.lineTo(x+78,y);c.lineTo(x+62,y+44);c.lineTo(x-62,y+44);c.fill();for(let i=-2;i<=2;i++)tracos(c,'#a9682a',4,[x+i*28,y+4,x+i*24,y+42]);tracos(c,'#a9682a',7,[x-78,y,x+78,y]);
+}
+function quadroBuraco(c,e,dt,t){
+  cenaBuraco(c);
+  if(e==='luz'){
+    const b=gatoEm(c,Z.ax,430,150,t,{happy:.3}),L=Z.lz;if(down&&!Z.fim){L[0]=px;L[1]=py}
+    if(Z.fim){coracoes(c,Z.ax-120,300,t);return}
+    pc.setTransform(1,0,0,1,0,0);pc.globalCompositeOperation='source-over';pc.clearRect(0,0,W,H);pc.fillStyle='rgba(16,20,36,.9)';pc.fillRect(0,118,W,H);
+    const g=pc.createRadialGradient(L[0],L[1],20,L[0],L[1],95);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');pc.globalCompositeOperation='destination-out';pc.fillStyle=g;pc.fillRect(0,0,W,H);pc.globalCompositeOperation='source-over';
+    c.drawImage(petc,0,0);
+    if(t%3>.25)for(const k of [22,40])bola(c,'#ffe9a3',b[0]+k,b[1]+12,4,5); // os olhinhos brilham, para dar uma pista
+    c.strokeStyle='#ffe9a3';c.lineWidth=4;c.beginPath();c.arc(L[0],L[1],80,0,7);c.stroke();
+    Z.k=down&&Math.hypot(L[0]-Z.ax,L[1]-385)<85?(Z.k||0)+dt:0;if(Z.k>.7){avisarResg('rs-achou','Achou! Fique calmo, bichinho.');acabarEtapa(2000)}
+    return;
+  }
+  if(e==='cesta'){
+    const b=gatoEm(c,Z.ax,430,150,t,{happy:Z.fim?1:.4,shake:Z.volta>0}),ax=clamp(b[0]-40,250,560),k=levar(dt,[ax,380],50);
+    if(!Z.fim)pontilhado(c,ax,380,46,t);cesta(c,Z.x,Z.y,false);bola(c,'#a9682a',Z.x,Z.y-8,15,9);cesta(c,Z.x,Z.y,true);
+    if(k>.7){$('rsMsg').textContent='Hum, petisco! O bichinho vai entrar na cesta.';acabarEtapa(1700)}
+    if(!Z.fim)medidorResg(c,'Susto',Z.susto);else coracoes(c,Z.ax-120,300,t);return;
+  }
+  // puxar: segurar sobe, soltar acalma o balanço; parada, a cesta não desce
+  if(!Z.fim){
+    if(Z.volta>0)Z.volta-=dt;
+    if(down&&!(Z.volta>0)){Z.y-=78*dt;Z.bal+=.42*dt}else Z.bal=Math.max(0,Z.bal-.75*dt);
+    if(Z.bal>=1){Z.volta=1.2;Z.bal=.9;avisarResg('rs-balancou','Balançou demais! Solte e espere.')}
+    if(Z.y<=112){Z.y=112;$('rsMsg').textContent='Saiu do buraco!';acabarEtapa(1300)}
+  }else Z.bal*=.9;
+  const x=400+Math.sin(t*4)*34*Z.bal;cesta(c,x,Z.y,false);gatoEm(c,x,Z.y+18,124,t,{happy:Z.fim?1:.6});cesta(c,x,Z.y,true);if(!Z.fim)medidorResg(c,'Balanço',Z.bal);
+}
+// ---- descuido: um quintal visto da rua ----
+function cenaQuintal(c,calor){
+  c.fillStyle=calor?'#ffe7ad':'#cfeaf6';c.fillRect(0,0,W,H);bola(c,'#f6b93b',110,92,46);
+  if(calor)for(let i=0;i<10;i++){const a=i*.628;tracos(c,'#f6b93b',8,[110+60*Math.cos(a),92+60*Math.sin(a),110+80*Math.cos(a),92+80*Math.sin(a)])}
+  c.fillStyle='#e6dccb';c.fillRect(0,210,W,110);for(let x=0;x<W;x+=80)tracos(c,'#d6cab4',3,[x,210,x,320]);c.fillStyle='#d9b98a';c.fillRect(0,318,W,H);
+  for(const [x,y] of [[90,360],[330,440],[520,350],[720,430]])bola(c,'#caa873',x,y,26,6);
+}
+function pote(c,x,y,cheio){bola(c,'#7c4a9e',x,y,50,17);bola(c,cheio?'#7cc7ee':'#4a2c60',x,y-7,40,10)}
+function cerca(c,abre){for(let x=0;x<W;x+=44){const k=x+abre*W;c.fillStyle='#fff';c.strokeStyle='#cbd3d1';c.lineWidth=3;c.beginPath();c.moveTo(k+4,H+4);c.lineTo(k+4,436);c.lineTo(k+20,420);c.lineTo(k+36,436);c.lineTo(k+36,H+4);c.fill();c.stroke()}}
+function viatura(c,x){
+  c.fillStyle='#fff';c.strokeStyle='#8fa3ad';c.lineWidth=4;c.beginPath();c.roundRect(x,392,230,58,16);c.fill();c.stroke();c.beginPath();c.roundRect(x+48,350,124,50,18);c.fill();c.stroke();
+  c.fillStyle='#bfe6f5';c.beginPath();c.roundRect(x+60,360,46,32,8);c.fill();c.beginPath();c.roundRect(x+114,360,46,32,8);c.fill();c.fillStyle='#2b6cb0';c.fillRect(x+2,414,226,14);bola(c,'#36a3e8',x+110,346,16,8);
+  for(const k of [50,180]){bola(c,'#333c40',x+k,452,22);bola(c,'#c9d3d8',x+k,452,9)}
+}
+function quadroDescuido(c,e,dt,t){
+  const livre=e==='agua'||e==='carinho'||e==='nome',mal=e==='sinais'||e==='adulto';cenaQuintal(c,!livre);
+  if(livre){tracos(c,'#8a5a2b',10,[250,330,250,130],[660,330,660,130]);c.fillStyle='#ff9d8c';c.beginPath();c.moveTo(215,140);c.lineTo(455,80);c.lineTo(695,140);c.fill();c.fillStyle='rgba(60,50,30,.12)';c.fillRect(240,318,430,120)} // agora tem sombra
+  const feliz=e==='nome'||e==='carinho'?1:e==='agua'?.6:.1;
+  const cheio=e==='carinho'||e==='nome'||e==='agua'&&Z.fim;pote(c,205,402,cheio);
+  const b=gatoEm(c,460,410,270,t,{happy:feliz,shake:Z.volta>0});
+  if(!livre){tracos(c,'#6b7280',12,[690,330,690,410]);c.setLineDash([9,6]);curva(c,'#6b7280',7,690,350,560,450,b[0]+62,b[1]+72);c.setLineDash([])} // até a coleira
+  if(mal){
+    c.fillStyle='#fff';c.beginPath();c.roundRect(270,120,96,46,18);c.fill();c.fillStyle='#5d6d6b';for(let i=0;i<3;i++)bola(c,'#5d6d6b',298+i*20,143,5);
+    cerca(c,0);
+    if(e==='sinais')for(const k in SINAIS){const [x,y]=SINAIS[k];if(Z.ok.includes(k)){bola(c,'#1f8a4c',x,y,20);tracos(c,'#fff',6,[x-8,y,x-2,y+7,x+9,y-7])}else if(Z.t>7)pontilhado(c,x,y,56,t)}
+    return;
+  }
+  if(e==='policia'){Z.ch=(Z.ch||0)+dt;viatura(c,-240+Math.min(1,Z.ch/1.4)*260);cerca(c,clamp((Z.ch-1.6)/1.2));return}
+  if(e==='agua'){
+    const k=levar(dt,[205,320],55);if(k>.5){$('rsMsg').textContent='Que sede! Agora tem água fresca.';acabarEtapa(1700)}
+    if(!Z.fim){pontilhado(c,205,320,46,t);medidorResg(c,'Susto',Z.susto)}else tracos(c,'#7cc7ee',9,[205,345,205,392]);
+    const x=Z.fim?205:Z.x,y=Z.fim?320:Z.y;c.save();c.translate(x,y);if(Z.fim)c.rotate(.5);c.fillStyle='#36a3e8';c.beginPath();c.roundRect(-30,-36,60,68,12);c.fill();c.strokeStyle='#2b6cb0';c.lineWidth=8;c.beginPath();c.arc(-34,0,20,1.6,4.7);c.stroke();c.fillStyle='#bfe6f5';c.fillRect(-30,-24,60,10);c.restore();return;
+  }
+  if(e==='carinho'){
+    if(Z.volta>0)Z.volta-=dt;
+    const em=down&&!Z.fim&&!(Z.volta>0)&&px>340&&px<620&&py>170&&py<410;
+    if(down&&Z.lx!=null){const v=Math.hypot(px-Z.lx,py-Z.ly)/Math.max(dt,.008);Z.vel+=(v-Z.vel)*Math.min(1,dt*9);if(em&&Z.vel>25&&Z.vel<=MAX_VEL)Z.n=(Z.n||0)+dt}else Z.vel=0;Z.lx=px;Z.ly=py;
+    if(!Z.fim){Z.susto=clamp(Z.susto+(em&&Z.vel>MAX_VEL*1.4?1.6:-.5)*dt);if(Z.susto>=1){Z.susto=.3;Z.volta=1.4;assustouResg()}}
+    if((Z.n||0)>2.4&&!Z.fim){$('rsMsg').textContent='Olha só, já está feliz!';acabarEtapa(1700)}
+    if((Z.n||0)>.5)coracoes(c,360,210,t);if(down)curva(c,'#e9b48e',34,px+300,py+480,px+90,py+170,px+8,py+12);
+    if(!Z.fim)medidorResg(c,'Susto',Z.susto);return;
+  }
+  coracoes(c,360,190,t); // nome
+}
 function quadroResgate(dt,t){
-  const c=cg,e=Z.e;c.setTransform(1,0,0,1,0,0);Z.t+=dt;
+  const c=cg,e=Z.e,tipo=tipoDe(jogo.ong.resg.f);c.setTransform(1,0,0,1,0,0);Z.t+=dt;
+  if(tipo==='descuido')return quadroDescuido(c,e,dt,t);
+  if(tipo==='buraco'&&e!=='nome')return quadroBuraco(c,e,dt,t);
   if(e==='quem'||e==='escada'){
     cenaArvore(c);if(e==='escada'||Z.fim)caminhao(c,e==='quem'?-210+Math.min(1,(Z.ch=(Z.ch||0)+dt)/1.4)*230:20);
     arvore(c);gatoEm(c,440,226,170,t,{happy:.4});
@@ -2273,10 +2400,7 @@ function quadroResgate(dt,t){
     caixinha(c,620,420,true);
     if(e==='nome'){c.fillStyle='#fff';c.beginPath();c.roundRect(70,150,330,150,26);c.fill();c.fillStyle='#1d2b2a';c.font='800 40px "Baloo 2",Nunito,sans-serif';c.textAlign='center';c.fillText('Meu nome é…',235,238)}
   }
-  if((e==='chegar'||e==='caixa')&&!Z.fim){ // medidor de susto
-    c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.roundRect(20,18,250,54,16);c.fill();c.fillStyle='#1d2b2a';c.font='800 18px Nunito,sans-serif';c.textAlign='left';c.fillText('Susto',34,51);
-    c.fillStyle='#d7e4e2';c.beginPath();c.roundRect(94,36,160,18,9);c.fill();c.fillStyle=Z.susto>.6?'#ff6b57':'#1f8a4c';c.beginPath();c.roundRect(94,36,Math.max(18,160*Z.susto),18,9);c.fill();
-  }
+  if((e==='chegar'||e==='caixa')&&!Z.fim)medidorResg(c,'Susto',Z.susto);
 }
 
 // ================= laço principal =================
@@ -2543,7 +2667,7 @@ async function continuar(){
   abrirSala();
 }
 $('bAbrir').onclick=()=>entrar();
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={ONG,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={ONG,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
 const boot=async d=>{
   jogadores=lerLista();const l=comNome();
   if(l.length&&!guardado(LISTA))salvarLista(); // o jogador criado pelos atalhos de teste
