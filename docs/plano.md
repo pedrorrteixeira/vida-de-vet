@@ -42,6 +42,7 @@ Cada entrega é jogável sozinha e pode ser avaliada antes da próxima. A ordem 
 | 6 | Cursos e exóticos | Cursos com prazo liberam exóticos (coelho, porquinho-da-índia, pato, cobra), ultrassom e cirurgia de pequenos | Médio |
 | 7 | Online | Contas, jogo salvo no servidor, contratar amigos, de 1 a 20 jogadores | Grande |
 | 8 | ONG e resgates | Van, resgate de gatos em árvores e buracos, denúncia de maus-tratos com chamada à polícia | Grande |
+| 8.4 | Consultas | O pet chega com uma queixa: examinar, pedir exames, dar o diagnóstico e escolher os cuidados; 12 casos (`docs/plano-consultas.md`) | Médio |
 | 9 | Loja, hotel e creche | Vender roupinhas, ração, casinhas e decoração; hospedagem, creche e adestramento | Médio |
 | 10 | Carreiras | Começar como veterinário contratado, tosador, adestrador, recepcionista ou faxineira na clínica de outro jogador | Grande |
 | 11 | Crise e recuperação | Sem dinheiro e sem crédito: falência e pagamento de credores, ou recuperação com vaquinha, empréstimo, nova atividade ou novo marketing | Médio |

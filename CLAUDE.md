@@ -8,7 +8,7 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 O protótipo fica em **uma pasta só, que evolui**: `prototipos/jogo/index.html` (um arquivo, HTML + CSS + JS puro, canvas 2D). Cada entrega concluída vira uma etiqueta (tag) no Git: `entrega-1`, `entrega-2`… Para ver uma versão antiga: `git checkout entrega-1`. Não crie pastas novas por entrega.
 
-O que o protótipo tem hoje (até a etapa 8.3):
+O que o protótipo tem hoje (até a etapa 8.4):
 - Recepção, ficha (escrever o nome do pet), preço com faixa por porte e serviço, troco e avaliação de 1 a 5 estrelas.
 - Banho em etapas: chuveiro, shampoo, escova, secador.
 - Três vozes (narrador, tutora, tutor): toca os áudios de `assets/vozes/` quando existem; senão, usa a voz do aparelho (speechSynthesis).
@@ -28,6 +28,10 @@ O que o protótipo tem hoje (até a etapa 8.3):
 - Cursos, no escritório (painéis `cursos` e `aula`; estado em `jogo.clinica.cursos`; dados em `CURSOS`): um por vez, com prazo em dias úteis, aula de 3 cuidados e prova de 3 perguntas. Quem erra ouve o cuidado de novo. O diploma traz um cliente certo no dia seguinte (`estreia`).
   - Exóticos (`RACAS` com `curso`; desenhos em `EXOTICOS`): cada um tem o cuidado certo em `TRATOS`. Ferramenta errada não limpa: explica e sobe o estresse. Coelho nunca vai ao chuveiro; pato não usa shampoo nem secador; cobra só água morna e paninho. Não simplifique para um banho igual ao dos cães.
   - Ultrassom e cirurgia, em cães e gatos (`EXAMES`, tela `clin`, etapas em `ETAPAS`): o andamento fica em `ficha.clin`, e ao reabrir a etapa atual recomeça. Cirurgia sem sangue; enquanto dorme, o pet vira uma sombra azul, porque os sprites têm os olhos abertos.
+- Consultas (serviço `consulta`, o consultório; tela `cons`; andamento em `ficha.cons`): a criança examina na ordem que quiser (`PARTES`), pede exames (`LABS`), dá o diagnóstico (`DIAG`) e escolhe dois cuidados. Ficha com `exame:'consulta'` e `caso`. Os 12 casos ficam em `CONSULTAS` (`aviso` troca a frase do fim, como na cistite), com fontes em `docs/plano-consultas.md`.
+  - Diagnóstico só abre com todas as `pistas`, e o botão Dica aponta a próxima. Errar explica e tira no máximo 1 estrela; todo bicho melhora. Exame à toa só custa dinheiro.
+  - Textos sem gênero ("Está mancando"), para usar um áudio só. Nunca pôr nome de remédio nem dose. Sinais novos: consultar fonte veterinária antes.
+  - `lupa(c, caso, parte)` desenha o sinal; confira em pelo preto e em pelo branco. Uma imagem com `tipo: "caso"` e `caso: "otite-orelhas"` no manifesto (WebP em `assets/casos/web/`) entra no lugar do desenho.
 - Um dia de trabalho, das 8h às 16h: sala de espera (o jogador escolhe quem atender), preço livre, hora extra ou remarcar para amanhã, fim do dia com o caixa.
   - Os valores para equilibrar ficam todos em `REGRAS` (horários, ritmo do relógio, paciência, hora extra, custos).
   - O relógio só anda no banho e na tosa (`passar(min)`). Ler, escrever e fazer conta gastam um tempo fixo: nunca apressar a criança na leitura.
@@ -46,9 +50,9 @@ O que o protótipo tem hoje (até a etapa 8.3):
   - Só `darNome()` conta o resgate, uma vez.
   - **Abrigo:** banho, exame e `ONG.descanso` dias, nesta ordem (`cuidar`, `fimCuidado`). Usa as telas do banho e do ultrassom com `jogo.atual.abrigo`: o relógio não anda, não há preço nem nota, e quem paga é a ONG. Quem resgatou (`a.quem`) cuida do bicho até a adoção.
   - **Adoção** (painel `adocao`): `familiasPara(f)` sai da semente; só uma das três famílias tem as duas coisas de que o bicho precisa (`QUER`), e às outras falta uma. O desenho da casa (`cenaFamilia`) mostra o que o texto diz. Errar só explica; toda adoção termina bem, com foto em `ong.familias`.
-- `?pronta` começa com a clínica já aberta; `&cursos` dá todos os diplomas; `&ong` dá a ONG com a van; `&ong&abrigo` já traz dois bichos, um para cuidar e um pronto para a adoção; `&chamado=arvore`, `buraco` ou `descuido` força o chamado; `&exame=ultra` ou `&exame=cirurgia` força o exame; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
+- `?pronta` começa com a clínica já aberta; `&cursos` dá todos os diplomas; `&ong` dá a ONG com a van; `&ong&abrigo` já traz dois bichos, um para cuidar e um pronto para a adoção; `&consulta` dá o consultório, e `&caso=otite` (ou outro de `CONSULTAS`) força o caso; `&chamado=arvore`, `buraco` ou `descuido` força o chamado; `&exame=ultra` ou `&exame=cirurgia` força o exame; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
 
-- Próxima etapa: teste da Júlia na Entrega 8, depois a Entrega 9 (loja, hotel e creche), tudo local; plano em `docs/plano-entregas-8-e-9.md`. A etapa 7.2 (contas, área dos pais e servidor) está adiada: só quando o Pedro pedir.
+- Próxima etapa: a Entrega 9 (loja, hotel e creche), tudo local; plano em `docs/plano-entregas-8-e-9.md`. A etapa 7.2 (contas, área dos pais e servidor) está adiada: só quando o Pedro pedir.
 - Cada pet fica com uma pessoa só, do começo ao fim: não dividir o atendimento entre dois jogadores (decisão do Pedro).
 - Produção futura: Phaser (TypeScript) no cliente + Nakama no servidor (Docker no WSL).
 

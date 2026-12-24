@@ -358,6 +358,36 @@ button.passo.pronto{border-color:#1f8a4c}
   <div class="bar" id="clBot" style="justify-content:center"></div>
 </section>
 
+<!-- CONSULTA -->
+<style>
+#vCons{overflow:visible}
+#cCons{margin:0 auto;max-width:calc((100svh - 110px)*5/3);touch-action:auto}
+.consCena{position:sticky;top:0;z-index:2;background:var(--card);align-self:start;box-shadow:0 6px 8px -8px rgba(0,0,0,.35)}
+@media(min-width:740px){.consLado{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.consCena{box-shadow:none}}
+#vCons .fala2{display:grid;gap:4px;padding:10px 16px 6px;font-weight:800;font-size:20px;min-height:64px;align-content:center;text-align:center}
+#csMsg:empty{display:none}
+.partes{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;padding:0 16px 14px}
+.partes button{background:var(--bg);color:var(--ink);border:3px solid var(--line);border-radius:16px;padding:6px 4px;display:grid;justify-items:center;gap:2px;font-size:15px;line-height:1.15;align-content:start}
+.partes button canvas{width:56px;height:56px;border-radius:50%}
+.partes button.ja{border-color:#1f8a4c}
+.partes button[aria-pressed=true]{border-color:var(--coral);background:var(--sand)}
+.partes small{font-weight:700;color:var(--soft);font-size:13px}
+#vCons .rot{padding:6px 16px}
+.escolhas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;padding:0 16px 14px}
+.escolhas button{background:var(--bg);color:var(--ink);border:3px solid var(--line);border-radius:18px;padding:12px 14px;text-align:left;display:grid;gap:3px;align-content:start}
+.escolhas button b{font:800 21px "Baloo 2",sans-serif;line-height:1.1}
+.escolhas button.ja{border-color:#1f8a4c;opacity:1}
+.notas{margin:0 16px 16px;border:2px dashed var(--line);border-radius:16px;padding:10px 14px;display:grid;gap:4px}
+.notas h3{font-size:20px}
+</style>
+<section id="vCons" class="stage hide">
+  <div class="bar" style="padding-bottom:6px"><div class="hint" id="csPasso"></div><button class="alt" id="bCsOuvir">Ouvir</button></div>
+  <div class="consLado">
+    <div class="consCena"><canvas id="cCons" width="800" height="480" role="img" aria-label="O pet na mesa do consultório e uma lupa"></canvas><div class="fala2" id="csMsg" role="status"></div></div>
+    <div><div id="csCorpo"></div><div class="notas"><h3>Ficha da consulta</h3><div id="csNotas"></div></div></div>
+  </div>
+</section>
+
 <!-- RESGATE DA ONG -->
 <section id="vResg" class="stage hide">
   <div class="bar" style="padding-bottom:6px"><div class="hint" id="rsPasso"></div><div class="ok" id="rsQuem"></div></div>
@@ -510,7 +540,8 @@ const IMOVEIS={
 const SERVICOS={
   banho:{nome:'Banho em cães',porque:'Banheira, chuveiro e secador. Toda clínica do jogo começa por aqui.',preco:800},
   tosa:{nome:'Tosa',porque:'Mesa, máquina e tesouras. Quem quer banho e tosa paga mais.',preco:600},
-  gatos:{nome:'Banho em gatos',porque:'Uma sala silenciosa, para o gato não se assustar.',preco:300}
+  gatos:{nome:'Banho em gatos',porque:'Uma sala silenciosa, para o gato não se assustar.',preco:300},
+  consulta:{nome:'Consultório',porque:'Mesa, lupa e exames para descobrir o que o pet tem.',preco:400}
 };
 // As obras que a prefeitura pede (dias úteis)
 const REFORMAS={
@@ -583,8 +614,115 @@ const CURSOS={
     ['O coração aparece na tela. Depois da cirurgia, o pet descansa quentinho.','Do que o pet precisa depois da cirurgia?','Descansar quentinho','Correr no parque','Tomar banho gelado']]}
 };
 const EXAMES={ // chance: parte dos cães e gatos que vem por isso; faixa: preço da região; min: tempo fixo de preparo
-  cirurgia:{nome:'Cirurgia',curso:'cirurgia',chance:.12,faixa:[300,450],material:45,min:40},
-  ultra:{nome:'Ultrassom',curso:'ultrassom',chance:.18,faixa:[120,180],material:6,min:20}
+  cirurgia:{nome:'Cirurgia',curso:'cirurgia',chance:.12,faixa:[300,450],material:45,min:40,quanto:'a cirurgia',valor:'da cirurgia',conta:'Material de cirurgia'},
+  ultra:{nome:'Ultrassom',curso:'ultrassom',chance:.18,faixa:[120,180],material:6,min:20,quanto:'o ultrassom',valor:'do ultrassom',conta:'Gel e papel'},
+  consulta:{nome:'Consulta',chance:.3,faixa:[100,150],material:8,min:40,quanto:'a consulta',valor:'da consulta',conta:'Material e exames'} // material: sem os exames de laboratório
+};
+// ================= consultas: casos clínicos =================
+// Casos típicos, montados a partir de manuais veterinários; fontes em docs/plano-consultas.md. Mudou um texto? Mude também em tools/gerar_vozes.py.
+// Os textos não usam gênero ("Está mancando"), para servir a machos e fêmeas com um áudio só. Nunca pôr nome de remédio nem dose.
+const PARTES={ // [nome, o que aparece quando está tudo bem, dica]
+  conversa:['Conversar','','Converse com a família. Ela conta quando começou.'],
+  pelo:['Pelo e pele','O pelo e a pele estão bonitos.','Olhe o pelo e a pele de pertinho.'],
+  temp:['Temperatura','38,5 graus. Está normal, sem febre.','Meça a temperatura.'],
+  orelhas:['Orelhas','As orelhas estão limpinhas.','Olhe dentro das orelhas.'],
+  boca:['Boca','Os dentes e a gengiva estão bem.','Olhe a boca e os dentes.'],
+  patas:['Patas','As patas estão bem.','Olhe embaixo das patas.'],
+  peito:['Ouvir o peito','O coração e o pulmão estão bem.','Escute o peito.'],
+  barriga:['Barriga','A barriga está macia e não dói.','Aperte a barriga de leve.'],
+  peso:['Peso','O peso está bom.','Ponha na balança.']
+};
+const LABS={ // [nome, resultado normal, dica, quanto a clínica gasta]
+  sangue:['Sangue','O exame de sangue veio normal.','Peça um exame de sangue.',12],
+  micro:['Microscópio','O microscópio não mostrou nada diferente.','Olhe uma amostra no microscópio.',6],
+  fungo:['Luz de fungo','A luz não mostrou nenhum fungo.','Use a luz que procura fungo.',10],
+  xixi:['Xixi','O exame de xixi veio normal.','Peça um exame de xixi.',8],
+  coco:['Cocô','O exame de cocô veio normal.','Peça um exame de cocô.',8],
+  raiox:['Raio-X','O raio-X veio normal.','Tire um raio-X.',15]
+};
+const DIAG={ // [nome, o que é]
+  otite:['Otite','A orelha está inflamada por dentro.'],
+  acaro:['Ácaro de ouvido','Bichinhos muito pequenos moram na orelha.'],
+  espinho:['Espinho na pata','Entrou um espinho, e dói ao pisar.'],
+  torcao:['Pata torcida','A pata virou de mau jeito.'],
+  micose:['Micose','Um fungo cresce na pele, e o pelo cai.'],
+  alergia:['Alergia','A pele coça por causa de poeira ou de comida.'],
+  pulgas:['Pulgas','Bichinhos que picam e dão coceira.'],
+  carrapato:['Doença do carrapato','O carrapato passou um micróbio para o sangue.'],
+  dente:['Dente sujo','A sujeira grudou no dente e inflamou a gengiva.'],
+  barriga:['Dor de barriga','Comeu alguma coisa que fez mal.'],
+  vermes:['Vermes','Bichinhos moram na barriga e comem a comida do pet.'],
+  tosse:['Tosse dos canis','Uma tosse que passa de um cão para outro.'],
+  pneumonia:['Pneumonia','O pulmão está inflamado.'],
+  engasgo:['Engasgo','Alguma coisa parou na garganta.'],
+  cistite:['Cistite','A bexiga está inflamada, e o xixi dói.'],
+  birra:['Birra','Faz xixi no lugar errado de propósito.'],
+  peso:['Peso demais','Come mais do que o corpo gasta.'],
+  preguica:['Só preguiça','Não tem doença nenhuma.']
+};
+// pistas: o que precisa ver antes de dar o diagnóstico, na ordem das dicas. nao: por que os outros não são. cuida: 2 certos; evita: 2 errados, com a explicação. aviso: um alerta a mais no fim.
+const CONSULTAS={
+  otite:{esp:['cao'],queixa:'Balança a cabeça toda hora e coça a orelha.',pistas:['conversa','orelhas','micro'],
+    achou:{conversa:'Começou faz três dias. A orelha está com um cheiro ruim.',orelhas:'A orelha está vermelha por dentro, com cera e cheiro forte.',micro:'O microscópio mostrou muitas bactérias na cera da orelha.'},
+    nao:{acaro:'O microscópio não mostrou nenhum ácaro.',dente:'As pistas não estão na boca. Veja o que você achou na orelha.'},
+    cuida:['Limpar a orelha com o produto certo','Pingar o remédio de ouvido'],
+    evita:[['Pôr o cotonete bem fundo','O cotonete pode machucar lá dentro.'],['Esperar passar sem cuidar','Sem cuidado, a orelha dói cada vez mais.']]},
+  espinho:{esp:['cao','gato'],queixa:'Está mancando e não para de lamber a pata.',pistas:['conversa','patas'],
+    achou:{conversa:'Brincou no mato ontem e voltou mancando.',patas:'Tem um espinho na almofadinha da pata!'},
+    nao:{torcao:'Olhe a ficha: você achou uma coisa na almofadinha.',pulgas:'Pulga dá coceira no corpo. Aqui, é a pata que dói.'},
+    cuida:['Tirar o espinho com a pinça','Limpar a pata e descansar'],
+    evita:[['Correr para a dor passar','Correr faz a pata doer mais. Agora é hora de descansar.'],['Deixar o espinho lá','O espinho pode entrar mais fundo. É melhor tirar.']]},
+  micose:{esp:['gato'],queixa:'Apareceu uma falha redonda no pelo.',pistas:['conversa','pelo','fungo'],
+    achou:{conversa:'Meu filho também está com uma manchinha redonda no braço.',pelo:'Tem uma falha redonda no pelo, com casquinhas na pele.',fungo:'Os pelos brilharam verdinhos, e o teste achou um fungo.'},
+    nao:{pulgas:'Não tem pulga no pelo. O exame achou outra coisa.',alergia:'O exame achou um fungo. Alergia não tem fungo.'},
+    cuida:['Usar o remédio de pele até o fim','Lavar as mãos depois do carinho'],
+    evita:[['Emprestar a escova para outro bicho','A micose passa pela escova. Cada bicho usa a sua.'],['Parar o remédio quando o pelo crescer','O fungo ainda pode estar lá. O veterinário avisa a hora de parar.']]},
+  carrapato:{esp:['cao'],queixa:'Não quer comer nem brincar. Só quer dormir.',pistas:['conversa','temp','pelo','sangue'],
+    achou:{conversa:'Faz duas semanas, achei um carrapato no pescoço.',temp:'39,9 graus. Está com febre!',pelo:'Tem um carrapato escondido no pelo.',sangue:'O exame de sangue mostrou a doença do carrapato.'},
+    nao:{preguica:'Febre não é preguiça. O corpo está pedindo ajuda.',barriga:'O problema não é na barriga. O exame de sangue mostrou outra coisa.'},
+    cuida:['Dar o remédio do veterinário até o fim','Usar proteção contra carrapato'],
+    evita:[['Dar remédio de gente','Remédio de gente pode fazer muito mal aos bichos.'],['Dar banho gelado','O banho gelado dá tremedeira e não cura a doença.']]},
+  acaro:{esp:['gato'],queixa:'Coça as orelhas sem parar.',pistas:['conversa','orelhas','micro'],
+    achou:{conversa:'Brincou com um gato da rua. Depois, começou a coceira.',orelhas:'Tem uma sujeira escura, parecida com pó de café.',micro:'O microscópio mostrou ácaros andando na sujeira da orelha.'},
+    nao:{otite:'A orelha está irritada, sim. Mas o microscópio mostrou quem causou: os ácaros.',pulgas:'As pistas estão dentro da orelha. O microscópio mostrou outro bichinho.'},
+    cuida:['Limpar a orelha e usar o remédio certo','Tratar os outros bichos da casa'],
+    evita:[['Pôr óleo de cozinha na orelha','Óleo de cozinha não é remédio. Use só o que o veterinário passou.'],['Dormir junto com outros bichos','O ácaro passa de um bicho para outro. Espere o tratamento acabar.']]},
+  pulgas:{esp:['cao','gato'],queixa:'Coça e morde o pelo toda hora.',pistas:['conversa','pelo'],
+    achou:{conversa:'A coceira é pior perto do rabo. Eu também levei umas picadas na perna.',pelo:'O pente fino achou pontinhos pretos. É cocô de pulga!'},
+    nao:{alergia:'Alergia também coça. Mas o pente fino achou cocô de pulga.',micose:'A micose deixa falhas redondas. Aqui, o pente fino achou outra coisa.'},
+    cuida:['Usar o antipulgas do veterinário','Limpar a casa e lavar a caminha'],
+    evita:[['Usar o mesmo antipulgas no cão e no gato','O produto de cão pode fazer muito mal ao gato. Cada um usa o seu.'],['Tratar só um bicho da casa','A pulga pula de um bicho para outro. Trate todos.']]},
+  dente:{esp:['cao','gato'],queixa:'Está com mau hálito e come bem devagar.',pistas:['conversa','boca','raiox'],
+    achou:{conversa:'A ração cai da boca. A gente nunca escovou os dentes.',boca:'Tem sujeira amarela grudada nos dentes. A gengiva está vermelha.',raiox:'Com o pet dormindo, o raio-X mostrou a raiz de um dente inflamada.'},
+    nao:{barriga:'O problema não é na barriga. O raio-X mostrou o dente.',preguica:'Comer devagar não é preguiça. A boca está doendo.'},
+    cuida:['Limpar os dentes com o pet dormindo','Escovar os dentes em casa todo dia'],
+    evita:[['Usar pasta de dente de gente','A pasta de gente faz mal ao pet. Existe uma só para bichos.'],['Raspar os dentes em casa','Raspar em casa machuca. Quem faz a limpeza é o veterinário.']]},
+  barriga:{esp:['cao'],queixa:'Vomitou e está com o cocô mole.',pistas:['conversa','barriga','coco'],
+    achou:{conversa:'Ontem, virou o lixo da cozinha e comeu os restos.',barriga:'A barriga está sensível e faz barulho.',coco:'O exame não achou vermes. É só a barriga irritada.'},
+    nao:{vermes:'O exame de cocô não achou vermes.',dente:'As pistas não estão na boca. Olhe a ficha: o que aconteceu ontem?'},
+    cuida:['Dar água fresca aos pouquinhos','Dar a comida leve do veterinário'],
+    evita:[['Dar churrasco para animar','Comida gordurosa irrita ainda mais a barriga.'],['Deixar o lixo aberto','O pet pode comer lixo de novo. Feche bem a lata.']]},
+  vermes:{esp:['cao','gato'],queixa:'Come muito, mas não engorda.',pistas:['conversa','barriga','coco'],
+    achou:{conversa:'Faz muito tempo que não toma remédio de vermes.',barriga:'A barriga está redonda e estufada.',peso:'O peso está baixo.',coco:'O exame achou ovinhos de vermes no cocô.'},
+    nao:{peso:'Quem está com peso demais engorda. Aqui, é o contrário.',barriga:'O exame de cocô achou ovinhos de vermes.'},
+    cuida:['Dar o remédio de vermes do veterinário','Recolher o cocô e lavar as mãos'],
+    evita:[['Dar uma receita caseira','Receita caseira não tira os vermes e pode fazer mal.'],['Deixar o cocô no quintal','Os ovinhos ficam no chão e podem passar para bichos e para gente.']]},
+  tosse:{esp:['cao'],queixa:'Está com uma tosse seca e forte.',pistas:['conversa','peito','raiox'],
+    achou:{conversa:'Semana passada, brincou com um cão que tossia.',peito:'O pulmão está limpo. A tosse seca vem da garganta.',raiox:'O raio-X mostrou o pulmão limpinho.'},
+    nao:{pneumonia:'O raio-X mostrou o pulmão limpinho. Não é pneumonia.',engasgo:'Não tem nada preso na garganta. Lembre do cão que tossia.'},
+    cuida:['Descansar bastante em casa','Ficar longe de outros cães até sarar'],
+    evita:[['Brincar com os amigos no parque','A tosse passa de um cão para outro. Espere sarar.'],['Puxar pela coleira no pescoço','A coleira aperta a garganta e dá mais tosse. Use um peitoral.']]},
+  cistite:{esp:['gato'],queixa:'Vai à caixa de areia toda hora e faz pouquinho xixi.',pistas:['conversa','barriga','xixi'],
+    achou:{conversa:'Tem uma obra barulhenta em casa. Agora faz xixi fora da caixa.',barriga:'A barriga está sensível perto da bexiga.',xixi:'O exame de xixi mostrou a bexiga inflamada.'},
+    nao:{birra:'Não é birra. O exame mostrou que o xixi está doendo.',barriga:'O problema é no xixi. O exame mostrou a bexiga inflamada.'},
+    cuida:['Pôr água fresca em vários lugares','Deixar a casa calma e a caixa limpa'],
+    evita:[['Brigar por causa do xixi','Brigar assusta, e o susto piora a cistite.'],['Dar menos água','Com pouca água, o xixi fica forte e dói mais.']],
+    aviso:'Gato que não consegue fazer xixi precisa do veterinário na hora.'},
+  peso:{esp:['cao','gato'],queixa:'Cansa logo e não quer mais brincar.',pistas:['conversa','peso','barriga'],
+    achou:{conversa:'Ganha petisco toda hora e quase não brinca.',peso:'O peso está alto demais.',barriga:'É difícil sentir as costelas embaixo da gordurinha.'},
+    nao:{preguica:'Não é preguiça. O corpo está pesado e cansa mais.',vermes:'Com vermes, o pet emagrece. A balança mostrou o contrário.'},
+    cuida:['Dar a comida na medida certa','Brincar e se mexer um pouco todo dia'],
+    evita:[['Parar de dar comida','Ficar sem comer faz muito mal. É só dar a medida certa.'],['Correr muito já no primeiro dia','Comece devagar, para não cansar nem doer.']]}
 };
 const MOVIMENTO=.04; // cada curso traz 4% a mais de clientes
 const OBJETOS={bolinha:'uma bolinha',meia:'uma meia',chave:'uma chave'};
@@ -730,7 +868,7 @@ function mandarParte(id,valor){try{localStorage.setItem(`vdv-ganho-${id}-${Date.
 let jogo=jogoNovo();
 // Guarda o atendimento no meio: preço, gastos, sujeira, água e espuma de cada ponto, e o pelo já cortado.
 function guardarLida(){
-  const f=jogo.atual;if(!f||!cli||cli.ficha!==f||!['rec','banho','tosa','clin','pag'].includes(tela))return;
+  const f=jogo.atual;if(!f||!cli||cli.ficha!==f||!['rec','banho','tosa','clin','cons','pag'].includes(tela))return;
   f.corte=cli.corte;f.sugeriu=cli.sugeriu;f.aceitou=cli.aceitou;f.troco=cli.troco;
   const q=k=>cod(cells.map(c=>Math.round(c[k]*255)));
   jogo.lida={preco,tentativas,minutos,agua,shampoo,energia,sustos,estresse,d:q('d'),w:q('w'),s:q('s'),pres:cod(cli.pres)};
@@ -863,7 +1001,7 @@ const SUJ=[
   {nome:'poeira',cor:[128,120,104],duro:1.7,fala:g=>'passou a semana na poeira da obra',qtd:.8}
 ];
 // Textos falados (iguais ao catálogo de tools/gerar_vozes.py)
-const MOTIVOS={sujeira:'Ainda ficou sujeira no pelo.',espuma:'Sobrou espuma de shampoo no pelo.',molhado:'Foi embora com o pelo molhado.','susto-m':'O gato se assustou com a água.','susto-f':'A gata se assustou com a água.','corte-pouco':'O corte ficou um pouco diferente.',corte:'O corte ficou diferente.','corte-muito':'O corte ficou bem diferente.',demora:'O atendimento demorou bastante.',caro:'Achei o preço um pouco alto.',espera:'Esperei muito na sala de espera.','sujeira-geral':'Ainda ficou um pouco de sujeira.','molhado-geral':'Faltou secar direitinho.','susto-geral':'Levou um susto na limpeza.',exame:'O resultado do exame demorou a sair.',cirurgia:'A mão tremeu um pouco na cirurgia.'};
+const MOTIVOS={consulta:'Demorou um pouco para descobrir o problema.',sujeira:'Ainda ficou sujeira no pelo.',espuma:'Sobrou espuma de shampoo no pelo.',molhado:'Foi embora com o pelo molhado.','susto-m':'O gato se assustou com a água.','susto-f':'A gata se assustou com a água.','corte-pouco':'O corte ficou um pouco diferente.',corte:'O corte ficou diferente.','corte-muito':'O corte ficou bem diferente.',demora:'O atendimento demorou bastante.',caro:'Achei o preço um pouco alto.',espera:'Esperei muito na sala de espera.','sujeira-geral':'Ainda ficou um pouco de sujeira.','molhado-geral':'Faltou secar direitinho.','susto-geral':'Levou um susto na limpeza.',exame:'O resultado do exame demorou a sair.',cirurgia:'A mão tremeu um pouco na cirurgia.'};
 const AVAL={otima:'Voltou para casa feliz! Recomendo muito.',boa:'Gostei do atendimento.',media:'Foi mais ou menos.',ruim:'Não gostei.'};
 const NOTAS={1:'uma estrela',1.5:'uma estrela e meia',2:'duas estrelas',2.5:'duas estrelas e meia',3:'três estrelas',3.5:'três estrelas e meia',4:'quatro estrelas',4.5:'quatro estrelas e meia',5:'cinco estrelas'};
 const NOMES_M=['Thor','Bob','Paçoca','Café','Toddy','Zeus','Fred','Pingo','Simba','Tom','Billy'];
@@ -1053,7 +1191,7 @@ function igualdade(A){const b=A.base,r=igualdadeBruta(A,A.pres);return b>=.999?1
 // ================= sprites gerados (assets/sprites, via manifest.json) =================
 // Se existir sprite da raça e cor, o pet é desenhado com as imagens do Nano Banana; senão, com drawAnimal.
 // Pelo longo: 3 camadas na mesma pose (curto por baixo, médio e comprido por cima, mascarados pela tosa).
-let SPR={};const IMGS={};
+let SPR={};const IMGS={},IMG_CASO={};
 function carregarImg(stem){
   return IMGS[stem]??=new Promise(ok=>{const a=new Image();a.onload=()=>ok(a);
     a.onerror=()=>{const b=new Image();b.onload=()=>ok(b);b.onerror=()=>ok(null);b.src=ASSETS+'sprites/'+stem+'.png'};
@@ -1062,6 +1200,7 @@ function carregarImg(stem){
 async function carregarRecursos(){
   try{const r=await fetch(ASSETS+'vozes/falas.json',{cache:'no-cache'});if(r.ok){const j=await r.json();VOZES=j.vozes||{};FALAS=j.falas||null}}catch(e){}
   try{const r=await fetch(ASSETS+'manifest.json',{cache:'no-cache'});if(r.ok)for(const im of (await r.json()).imagens||[]){
+    if(im.tipo==='caso'&&im.arquivo&&im.caso)IMG_CASO[im.caso]=im.arquivo.split('/').pop().replace(/\.png$/,''); // {tipo:'caso',caso:'otite-orelhas'}
     if(im.tipo!=='sprite'||!im.arquivo)continue;
     ((SPR[im.raca]??={})[slug(im.cor)]??={})[im.nivel]=im.arquivo.split('/').pop().replace(/\.png$/,'')}}catch(e){}
 }
@@ -1177,21 +1316,22 @@ function prepararCliente(A){
   fxDirty=true;
 }
 // Ficha do cliente: só dados simples, para poder salvar. montar() transforma a ficha no pet desenhado.
+const casosDe=esp=>Object.keys(CONSULTAS).filter(k=>CONSULTAS[k].esp.includes(esp));
 function sortearFicha(outras=[],estreia=null){ // estreia: o curso que acabou de dar diploma traz um cliente certo
   const q=new URLSearchParams(location.search),S=jogo.clinica.servicos,livres=(l,ok)=>{const r=l.filter(ok);return r.length?r:l};
   const raca=RACAS.find(r=>norm(r.nome).startsWith(norm(q.get('raca')||'~')))||RACAS.find(r=>r.curso&&r.curso===estreia)
-    ||pick(RACAS.filter(r=>r.curso?feito(r.curso)&&!estreia:r.esp!=='gato'||S.gatos).flatMap(r=>Array(r.peso).fill(r)));
+    ||pick(RACAS.filter(r=>CONSULTAS[q.get('caso')]?CONSULTAS[q.get('caso')].esp.includes(r.esp):r.curso?feito(r.curso)&&!estreia:r.esp!=='gato'||S.gatos).flatMap(r=>Array(r.peso).fill(r)));
   const macho=Math.random()<.5,nome=pick(livres(macho?NOMES_M:NOMES_F,n=>!outras.some(o=>o.nome===n)));
   const [tutor,fem]=pick(livres(TUTORES,x=>!outras.some(o=>o.tutor===x[0])));
-  const u=Math.random(),E=EXAMES,quer=id=>feito(E[id].curso),exame=raca.curso?null:q.get('exame') in E?q.get('exame'):E[estreia==='ultrassom'?'ultra':estreia]?(estreia==='ultrassom'?'ultra':estreia)
-    :quer('cirurgia')&&u<E.cirurgia.chance?'cirurgia':quer('ultra')&&u>1-E.ultra.chance?'ultra':null;
-  const caso=!exame?null:exame==='ultra'?(!macho&&Math.random()<.65?'filhotes':'engoliu'):Math.random()<.5?'caroco':'engoliu';
+  const u=Math.random(),E=EXAMES,quer=id=>feito(E[id].curso),exame=raca.curso?null:CONSULTAS[q.get('caso')]?.esp.includes(raca.esp)?'consulta':q.get('exame') in E?q.get('exame'):E[estreia==='ultrassom'?'ultra':estreia]?(estreia==='ultrassom'?'ultra':estreia)
+    :quer('cirurgia')&&u<E.cirurgia.chance?'cirurgia':quer('ultra')&&u>1-E.ultra.chance?'ultra':S.consulta&&u>=E.cirurgia.chance&&u<E.cirurgia.chance+E.consulta.chance?'consulta':null;
+  const caso=!exame?null:exame==='consulta'?(casosDe(raca.esp).find(k=>k===q.get('caso'))||pick(livres(casosDe(raca.esp),k=>!outras.some(o=>o.caso===k)&&!jogo.casos?.includes(k)))):exame==='ultra'?(!macho&&Math.random()<.65?'filhotes':'engoliu'):Math.random()<.5?'caroco':'engoliu';
   const corte=!exame&&raca.cortes&&(q.has('raca')||S.tosa&&Math.random()<.85)?pick(raca.cortes):null;
   return {sem:Math.floor(Math.random()*2**31),raca:raca.nome,cor:pick(raca.cores).nome,suj:pick(SUJ).nome,nome,macho,tutor,fem:!!fem,corte,sugeriu:false,aceitou:false,exame,caso,n:caso==='filhotes'?2+Math.floor(Math.random()*3):1,obj:caso==='engoliu'?pick(Object.keys(OBJETOS)):null,
     folga:rnd(1.1,1.5)+local().folga,chegou:0, // folga: até quanto acima da faixa da região o cliente aceita pagar
     spots:Array.from({length:4},()=>({x:rnd(-.6,.7),y:rnd(-.6,.3),rx:rnd(18,34),ry:rnd(14,24)}))};
 }
-const fichaVale=f=>!!f&&RACAS.some(r=>r.nome===f.raca&&r.cores.some(c=>c.nome===f.cor))&&SUJ.some(x=>x.nome===f.suj);
+const fichaVale=f=>!!f&&RACAS.some(r=>r.nome===f.raca&&r.cores.some(c=>c.nome===f.cor))&&SUJ.some(x=>x.nome===f.suj)&&(f.exame!=='consulta'||f.caso in CONSULTAS);
 async function montar(f){
   const raca=RACAS.find(r=>r.nome===f.raca),cor=raca.cores.find(c=>c.nome===f.cor),A={...f,ficha:f,raca,cor,suj:SUJ.find(x=>x.nome===f.suj)};
   A.spr=await spritesDe(raca,cor);
@@ -1370,7 +1510,7 @@ function abrirFim(falas=null){
   const notas=[...(vermelho?['O caixa ficou no vermelho: a clínica está devendo. Com mais atendimentos, ela se recupera.']:[]),...(H.quitou?['Você terminou de pagar um empréstimo. Parabéns!']:[]),...(n?[]:['Nenhum pet foi atendido hoje.']),...H.perdidos.map(p=>p.por==='preco'?`${p.tutor} achou caro e foi embora.`:`${p.tutor} e ${p.nome} cansaram de esperar.`),...jogo.amanha.map(f=>`${f.tutor} e ${f.nome} voltam amanhã.`)];
   $('fNotas').replaceChildren(...notas.map(x=>{const l=document.createElement('li');l.textContent=x;return l}));
   linhas($('fContas'),[[`Você recebeu (${n} ${n===1?'pet':'pets'})`,brl(H.entrou)],['Shampoo','− '+brl(g.shampoo)],['Água','− '+brl(g.agua)],['Energia do secador','− '+brl(g.energia)],
-    ...(g.lamina?[['Desgaste da lâmina','− '+brl(g.lamina)]]:[]),...(g.material?[['Gel e material de cirurgia','− '+brl(g.material)]]:[]),...(g.equipe?[['Parte de quem ajudou','− '+brl(g.equipe)]]:[]),...(H.extra?[[`Hora extra (${duracao(H.horas*60)})`,'− '+brl(H.extra)]]:[]),
+    ...(g.lamina?[['Desgaste da lâmina','− '+brl(g.lamina)]]:[]),...(g.material?[['Material e exames','− '+brl(g.material)]]:[]),...(g.equipe?[['Parte de quem ajudou','− '+brl(g.equipe)]]:[]),...(H.extra?[[`Hora extra (${duracao(H.horas*60)})`,'− '+brl(H.extra)]]:[]),
     [lucro<0?'Prejuízo do dia':'Lucro do dia',brl(Math.abs(lucro)),1],...H.contas.map(([a,v])=>[a,'− '+brl(v)]),['Caixa da clínica',brl(jogo.caixa),1]]);
   $('bAmanha').textContent=`Começar o dia ${jogo.dia+1}`;
   desenharFimOng();irPara('fim');
@@ -1676,7 +1816,7 @@ const PAINEIS={
   servicos(){
     const c=jogo.clinica;
     return [el('div',{class:'itens'},Object.entries(SERVICOS).map(([id,x])=>item(x,c.servicos[id],c.servicos[id]?'✓ Comprado'+(c.aberta&&c.desde?.[id]>jogo.dia?': os clientes começam a pedir amanhã':''):id==='banho'?'Precisa ter para abrir':'Pode comprar agora ou depois',
-      ...(c.servicos[id]?[]:botaoPagar('Comprar por',x.preco,()=>{c.servicos[id]=true;(c.desde??={})[id]=jogo.dia+1})))))];
+      ...(c.servicos[id]?[]:botaoPagar('Comprar por',x.preco,()=>{c.servicos[id]=true;(c.desde??={})[id]=jogo.dia+1;if(id==='consulta'&&c.aberta)c.estreia.push(id)})))))];
   },
   reforma(){
     const c=jogo.clinica;
@@ -1874,7 +2014,7 @@ function abrirRecepcao(retomar=false){
   const aj=quem(jogo.atual?.por);$('rQuem').textContent=aj?`Quem cuida agora: ${aj.apelido}`:'';
   const raca=B.curso?'':B.nome==='Vira-lata'||B.nome==='Gato vira-lata'?'vira-lata':B.nome.replace('Gato ','');
   let fala=`${cli.voltou?'Voltei, como a gente combinou!':'Oi!'} ${cli.macho?'Este é o':'Esta é a'} ${cli.nome}, ${artEsp()==='o'?'meu':'minha'} ${`${especie()} ${raca}`.trim()}.`;
-  const caso=cli.exame&&CASOS[`${cli.exame}-${cli.caso}`],limpeza='Quero uma limpeza completa, do jeito certo!';
+  const caso=cli.exame&&(CONSULTAS[cli.caso]?.queixa||CASOS[`${cli.exame}-${cli.caso}`]),limpeza='Quero uma limpeza completa, do jeito certo!';
   if(caso)fala+=' '+caso;else if(B.curso)fala+=' '+limpeza;else{fala+=` ${pron} ${cli.suj.fala(cli.macho)}.`;
   fala+=cli.corte?` Quero banho e tosa. Trouxe a foto do corte: ${CORTES[cli.corte].nome.toLowerCase()}.`:' Quero um banho completo, por favor!'}
   if(B.esp==='gato'&&!cli.exame)fala+=' Cuidado, que gato não gosta muito de água!';
@@ -1887,8 +2027,8 @@ function abrirRecepcao(retomar=false){
   const fm=fama(),bl=r5(50*f*fm),bh=r5(80*f*fm),tl=r5(60*f*fm),th=r5(100*f*fm);
   const ex=EXAMES[cli.exame];
   faixa=ex?ex.faixa.map(v=>r5(v*fm)):cli.corte?[bl+tl,bh+th]:[bl,bh];
-  $('pTitulo').textContent=ex?`Quanto vai custar ${cli.exame==='ultra'?'o ultrassom':'a cirurgia'}?`:B.curso?'Quanto vai custar a limpeza?':cli.corte?'Quanto vai custar o banho e a tosa?':'Quanto vai custar o banho?';
-  $('pDica').textContent=(fm>=1.05?'Sua clínica é famosa e pode cobrar mais! ':'')+(ex||B.curso?`Na região: de ${brl(faixa[0])} a ${brl(faixa[1])}. Você deve gastar perto de ${brl(ex?ex.material:REGRAS.gasto.exotico)}.`:`Na região, para porte ${B.porte}: banho de ${brl(bl)} a ${brl(bh)}`+(cli.corte?`, tosa de ${brl(tl)} a ${brl(th)}.`:'.')+` Você deve gastar perto de ${brl(REGRAS.gasto[B.porte]+(cli.corte?REGRAS.gasto.tosa:0))}.`);
+  $('pTitulo').textContent=ex?`Quanto vai custar ${ex.quanto}?`:B.curso?'Quanto vai custar a limpeza?':cli.corte?'Quanto vai custar o banho e a tosa?':'Quanto vai custar o banho?';
+  $('pDica').textContent=(fm>=1.05?'Sua clínica é famosa e pode cobrar mais! ':'')+(ex||B.curso?`Na região: de ${brl(faixa[0])} a ${brl(faixa[1])}. Você deve gastar perto de ${brl(cli.exame==='consulta'?r5(ex.material+custoLabs(CONSULTAS[cli.caso].pistas)):ex?ex.material:REGRAS.gasto.exotico)}.`:`Na região, para porte ${B.porte}: banho de ${brl(bl)} a ${brl(bh)}`+(cli.corte?`, tosa de ${brl(tl)} a ${brl(th)}.`:'.')+` Você deve gastar perto de ${brl(REGRAS.gasto[B.porte]+(cli.corte?REGRAS.gasto.tosa:0))}.`);
   $('fNome').value='';$('fOk').textContent='';$('fOk').className='tip';$('pMsg').textContent='';
   if(!retomar){preco=r5((faixa[0]+faixa[1])/2);tentativas=0}
   $('pVal').value=preco||'';check();
@@ -1920,7 +2060,7 @@ $('bCombinar').onclick=()=>{
       jogo.atual=jogo.lida=null;passar(REGRAS.ficha);abrirSala(`${cli.tutor} achou caro e foi embora.`,[tchau]);return}
     const [id,m]=tentativas===1?['caro','Está caro demais! Pode baixar um pouco?']:['caro-ainda','Ainda está caro para mim. Pode baixar mais?'];
     $('pMsg').textContent=`${cli.tutor}: ${brl(preco)}? ${m}`;dizer([T(id,m)]);salvar();return}
-  passar(REGRAS.ficha);if(cli.exame)iniciarClinica();else iniciarBanho();
+  passar(REGRAS.ficha);if(cli.exame==='consulta')iniciarConsulta();else if(cli.exame)iniciarClinica();else iniciarBanho();
 };
 
 // ================= banho =================
@@ -2279,6 +2419,134 @@ function quadroClinica(dt,t){
 
 // ================= resgates da ONG =================
 // O andamento fica em jogo.ong.resg = {f, et, por}; f.tipo diz o chamado. Ao reabrir, a etapa atual recomeça. Nenhum bicho cai nem se machuca.
+// ================= consulta =================
+// A criança examina na ordem que quiser; o andamento fica em ficha.cons e volta igual ao reabrir.
+// et: 'ver' (examinar e pedir exames), 'diag', 'cuida' ou 'fim'. O relógio anda um tempo fixo: ler e pensar não custam nada.
+const cK=$('cCons'),ck=cK.getContext('2d');
+let consMsg=null; // [fala, quem]: o que está escrito embaixo da lupa
+const custoLabs=l=>(l||[]).reduce((a,k)=>a+(LABS[k]?.[3]||0),0);
+const faltaPista=f=>CONSULTAS[f.caso].pistas.find(k=>!f.cons.vistos.includes(k))||null;
+const achado=(f,k)=>CONSULTAS[f.caso].achou[k]||(PARTES[k]||LABS[k])[1];
+const falaAchado=(f,k)=>{const v=CONSULTAS[f.caso].achou[k];return k==='conversa'?T(`cons-${f.caso}-conversa`,v):v?N(`cons-${f.caso}-${k}`,v):N('cons-normal-'+k,achado(f,k))};
+const embaralhar=(l,sem)=>comSemente(sem,()=>l.map(x=>[sorte(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]));
+function iniciarConsulta(retomar=false){
+  const f=ficha();
+  if(!retomar||!f.cons){f.cons={et:'ver',vistos:[],olha:null,erros:0,fora:[],cuidou:[]};minutos=agua=shampoo=energia=estresse=sustos=0;pausa=0;
+    jogo.casos=[f.caso,...(jogo.casos||[]).filter(k=>k!==f.caso)].slice(0,6);passar(EXAMES.consulta.min)}
+  consMsg=null;if(f.cons.et==='ver'&&f.cons.olha)consMsg=falaAchado(f,f.cons.olha);if(f.cons.et==='fim')consMsg=avisoFim(f);
+  irPara('cons');desenharConsulta();dizer([falaPasso()]);
+}
+const PASSOS_CONS={ver:'Examine o pet. O que será que ele tem?',diag:'Olhe a ficha. O que o pet tem?',cuida:'Escolha dois cuidados para o pet melhorar.',fim:'Muito bem! Agora é só cuidar em casa.'};
+const falaPasso=()=>{const e=ficha().cons.et;return N('cons-passo-'+e,PASSOS_CONS[e])};
+const AVISO_CASA=['cons-casa','Em casa, só dê remédio que o veterinário passou.'];
+const avisoFim=f=>{const v=CONSULTAS[f.caso].aviso;return v?N(`cons-${f.caso}-aviso`,v):N(...AVISO_CASA)};
+function contar(m,extra=[]){consMsg=m;salvar();desenharConsulta();dizer([m,...extra])}
+function irEtapaCons(e){const c=ficha().cons;c.et=e;c.fora=[];consMsg=e==='fim'?avisoFim(ficha()):null;salvar();desenharConsulta();dizer([falaPasso(),...(consMsg?[consMsg]:[])]);scrollTo({top:0,behavior:'smooth'})}
+function examinar(k){
+  const f=ficha(),c=f.cons;if(tela!=='cons'||c.et!=='ver')return;
+  if(LABS[k]&&!c.vistos.includes(k)&&c.vistos.filter(x=>PARTES[x]).length<2)return contar(N('cons-antes','Primeiro, examine o pet. Depois, peça os exames.'));
+  if(!c.vistos.includes(k))c.vistos.push(k);
+  c.olha=k;contar(falaAchado(f,k));
+}
+function darDica(){const f=ficha(),k=faltaPista(f);contar(k?N('cons-dica-'+k,(PARTES[k]||LABS[k])[2]):N('cons-dica-pronto','Você já tem as pistas! Toque em Já sei o que é.'))}
+function jaSei(){if(faltaPista(ficha()))contar(N('cons-falta','Ainda falta uma pista. Continue procurando ou peça uma dica.'));else irEtapaCons('diag')}
+function escolherDiag(d){
+  const f=ficha(),c=f.cons;if(c.et!=='diag'||c.fora.includes(d))return;
+  if(d!==f.caso){c.erros++;c.fora.push(d);return contar(N(`cons-${f.caso}-nao-${d}`,CONSULTAS[f.caso].nao[d]))}
+  c.et='cuida';c.fora=[];contar(N('cons-acertou','Isso! Você descobriu!'),[falaPasso()]);
+}
+function escolherCuidado(i){ // 0 e 1 são os certos; 2 e 3, os que não ajudam
+  const f=ficha(),c=f.cons,X=CONSULTAS[f.caso];if(c.et!=='cuida'||c.fora.includes(i)||c.cuidou.includes(i))return;
+  if(i>1){c.erros++;c.fora.push(i);return contar(N(`cons-${f.caso}-evita-${i-1}`,X.evita[i-2][1]))}
+  c.cuidou.push(i);if(c.cuidou.length===2)return irEtapaCons('fim');
+  contar(N('cons-mais-um','Isso ajuda! Falta mais um cuidado.'));
+}
+const falaCuidado=(caso,i)=>N(`cons-${caso}-cuida-${i+1}`,i<2?CONSULTAS[caso].cuida[i]:CONSULTAS[caso].evita[i-2][0]);
+const falaDiag=d=>N('diag-'+d,DIAG[d].join('. '));
+const opcoesDiag=f=>embaralhar([f.caso,...Object.keys(CONSULTAS[f.caso].nao)],f.sem+5),opcoesCuida=f=>embaralhar([0,1,2,3],f.sem+6);
+$('bCsOuvir').onclick=()=>{const f=ficha(),c=f.cons;dizer([falaPasso(),...(consMsg?[consMsg]:[]),...(c.et==='diag'?opcoesDiag(f).map(falaDiag):c.et==='cuida'?opcoesCuida(f).map(i=>falaCuidado(f.caso,i)):[])])};
+function botaoParte(k){
+  const f=ficha(),c=f.cons,ja=c.vistos.includes(k),i=el('canvas',{width:112,height:112,'aria-hidden':'true'}),x=i.getContext('2d');
+  x.scale(.35,.35);x.translate(160,160);lupa(x,null,k,0);
+  return el('button',{class:ja?'ja':'','aria-pressed':String(c.olha===k),onclick:()=>examinar(k)},i,(ja?'✓ ':'')+(PARTES[k]||LABS[k])[0],LABS[k]&&el('small',{},brl(LABS[k][3])));
+}
+function desenharConsulta(){
+  const f=ficha(),c=f.cons,X=CONSULTAS[f.caso],b=(cls,txt,fn)=>el('button',{class:cls,onclick:fn},txt);
+  $('csPasso').textContent=PASSOS_CONS[c.et];$('csMsg').textContent=consMsg?consMsg[1]:c.et==='ver'?`${cli.tutor} contou: "${X.queixa}"`:'';
+  const corpo=[];
+  if(c.et==='ver')corpo.push(el('div',{class:'bar',style:'justify-content:center;padding-top:4px'},b('hot','Já sei o que é!',jaSei),b('alt','Dica',darDica)),
+    el('div',{class:'rot'},'Examinar'),el('div',{class:'partes'},Object.keys(PARTES).map(botaoParte)),
+    el('div',{class:'rot'},'Pedir exame'),el('div',{class:'partes'},Object.keys(LABS).map(botaoParte)));
+  if(c.et==='diag')corpo.push(el('div',{class:'escolhas'},opcoesDiag(f).map(d=>el('button',{disabled:c.fora.includes(d),onclick:()=>escolherDiag(d)},el('b',{},DIAG[d][0]),DIAG[d][1]))),
+    el('div',{class:'bar',style:'padding-top:0'},b('alt','Examinar de novo',()=>irEtapaCons('ver'))));
+  if(c.et==='cuida')corpo.push(el('div',{class:'escolhas'},opcoesCuida(f).map(i=>{const ok=c.cuidou.includes(i);return el('button',{class:ok?'ja':'',disabled:ok||c.fora.includes(i),onclick:()=>escolherCuidado(i)},(ok?'✓ ':'')+falaCuidado(f.caso,i)[1])})));
+  if(c.et==='fim')corpo.push(el('div',{class:'bar',style:'justify-content:center'},b('hot','Terminar consulta',()=>{if(tela==='cons')irPagamento()})));
+  $('csCorpo').replaceChildren(...corpo);
+  $('csNotas').replaceChildren(el('div',{},'Queixa: '+X.queixa),...c.vistos.map(k=>el('div',{class:X.achou[k]?'rot':'tip',style:'padding:0'},`${(PARTES[k]||LABS[k])[0]}: ${achado(f,k)}`)),
+    ...(['cuida','fim'].includes(c.et)?[el('div',{class:'ok'},`Diagnóstico: ${DIAG[f.caso][0]}`)]:[]),...(c.et==='fim'?X.cuida.map(t=>el('div',{class:'ok'},'✓ '+t)):[]));
+}
+function quadroConsulta(t){
+  const f=ficha(),c=ck;c.setTransform(1,0,0,1,0,0);drawGroomRoom(c);
+  c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,0,W,H);
+  c.fillStyle='#9fb4bd';c.beginPath();c.roundRect(14,412,420,22,11);c.fill();c.fillStyle='#7f959f';c.fillRect(70,434,18,46);c.fillRect(360,434,18,46);
+  const B=corpoPet(f),sc=Math.min(.95,400/(B.x1-B.x0),370/(CHAO-B.y0));
+  c.setTransform(sc,0,0,sc,224-sc*(B.x0+B.x1)/2,412-sc*CHAO);drawPet(c,cli,t,{fur:cli.pres,happy:f.cons.et==='fim'?1:.25});
+  c.setTransform(1,0,0,1,614,226);
+  tracos(c,'#5b4636',26,[112,112,160,160]);bola(c,'#5b4636',0,0,172);
+  c.save();c.beginPath();c.arc(0,0,156,0,7);c.clip();lupa(c,f.caso,f.cons.olha,t);c.restore();
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=10;c.lineCap='round';c.beginPath();c.arc(0,0,140,3.6,4.4);c.stroke();
+  c.setTransform(1,0,0,1,0,0);
+}
+let corpoDe=[];const corpoPet=f=>{if(corpoDe[0]!==cli)corpoDe=[cli,corpo()];return corpoDe[1]};
+// O que aparece na lupa, num círculo de raio 156 com o centro em 0,0. Sem caso, desenha a parte saudável (também serve de ícone).
+// Se houver imagem do caso no manifest (tipo "caso", caso "otite-orelhas"), ela entra no lugar do desenho.
+const imgCaso={},certo=(c,x,y)=>{bola(c,'#1f8a4c',x,y,34);tracos(c,'#fff',10,[x-15,y+1,x-4,y+13,x+16,y-12])};
+function lupa(c,caso,k,t){
+  const X=CONSULTAS[caso],mal=!!X?.achou[k],id=caso+'-'+k;
+  if(mal&&IMG_CASO[id]){const i=imgCaso[id]??=Object.assign(new Image(),{src:ASSETS+'casos/web/'+IMG_CASO[id]+'.webp'});
+    if(i.complete&&i.naturalWidth){const e=320/Math.min(i.naturalWidth,i.naturalHeight);c.drawImage(i,-i.naturalWidth*e/2,-i.naturalHeight*e/2,i.naturalWidth*e,i.naturalHeight*e);return}}
+  const base=caso?cli.cor.base:'#d6a066',claro=caso?cli.cor.belly:'#f3dcb3',risco=tom(claro,parseInt(claro.slice(1,3),16)<120?.4:-.28),fundo=cor=>{c.fillStyle=cor;c.fillRect(-165,-165,330,330)},rosa='#f4a9a6';
+  const pelagem=()=>{fundo(base);c.lineCap='round';for(let i=0;i<150;i++){const x=(i*197.3%320)-160+13*Math.sin(i*5.1),y=Math.floor(i/10)*22-168+9*Math.sin(i*3.7);c.strokeStyle=tom(base,i%2?.22:-.2);c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+10,y+8,x+9,y+26);c.stroke()}};
+  if(!k){fundo('#e4f3f5');c.fillStyle='#0f6e6a';c.font='800 170px "Baloo 2",Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',0,12);c.textBaseline='alphabetic';return}
+  if(k==='conversa'){fundo('#ffe9c9');c.fillStyle='#fff';c.strokeStyle='#0f6e6a';c.lineWidth=9;c.beginPath();c.roundRect(-105,-85,210,130,34);c.fill();c.stroke();c.beginPath();c.moveTo(-50,42);c.lineTo(-66,92);c.lineTo(-6,44);c.fill();tracos(c,'#0f6e6a',9,[-54,46,-66,92],[-66,92,-6,46]);for(const x of [-52,0,52])bola(c,'#ff6b57',x,-20+(caso?6*Math.sin(t*5+x):0),14)}
+  if(k==='pelo'){pelagem();
+    if(caso==='micose'){bola(c,'#efb0a6',0,0,86,78);c.strokeStyle='#d9776c';c.lineWidth=11;c.beginPath();c.ellipse(0,0,80,72,0,0,7);c.stroke();for(let i=0;i<26;i++){const a=i*2.4,r=12+i*2.3;bola(c,i%2?'#fff3e6':'#f7d9cc',Math.cos(a)*r,Math.sin(a)*r,7,5)}}
+    if(caso==='pulgas'){bola(c,'#fbe3d6',0,-38,134,82);for(let i=0;i<20;i++){const a=i*2.4,x=Math.cos(a)*(14+i*4.6),y=-46+Math.sin(a)*(10+i*2.4);c.save();c.translate(x,y);c.rotate(i);bola(c,'#33201a',0,0,9,5);c.restore()}
+      const pule=Math.max(0,Math.sin(t*3))*34;c.save();c.translate(62,4-pule);tracos(c,'#4a2415',5,[-10,12,-20,28],[2,14,0,30],[12,10,24,28]);vol(c,'#8a4526',0,0,24,18);bola(c,'#8a4526',-20,-6,11,10);bola(c,'#fff',-23,-8,4);c.restore();
+      c.fillStyle='#2f8f9d';c.beginPath();c.roundRect(-130,54,260,34,12);c.fill();for(let i=0;i<16;i++){c.beginPath();c.roundRect(-122+i*16,80,7,62,3);c.fill()}}
+    if(caso==='carrapato'){for(const s of [-1,1])for(const y of [-22,0,22,40])tracos(c,'#4a2f22',7,[s*24,y,s*58,y-12+Math.abs(y)*.3]);vol(c,'#7a4a33',0,12,40,52);bola(c,'#4a2f22',0,-44,17,14)}}
+  if(k==='temp'){fundo('#e4f3f5');c.save();c.rotate(.12);c.fillStyle='#fff';c.strokeStyle='#8b9aa3';c.lineWidth=7;c.beginPath();c.roundRect(-26,-128,52,196,26);c.fill();c.stroke();bola(c,'#fff',0,88,40);c.beginPath();c.arc(0,88,40,0,7);c.stroke();
+    const cor=mal?'#e5484d':'#1f8a4c',top=mal?-96:-18;bola(c,cor,0,88,28);c.fillStyle=cor;c.beginPath();c.roundRect(-10,top,20,96-top,10);c.fill();for(let i=0;i<6;i++)tracos(c,'#8b9aa3',5,[32,-100+i*28,50,-100+i*28]);c.restore();
+    if(caso){c.fillStyle=cor;c.font='800 44px "Baloo 2",Nunito,sans-serif';c.textAlign='center';c.fillText((mal?'39,9':'38,5')+'°',-86,20)}}
+  if(k==='orelhas'){pelagem();c.fillStyle=tom(base,-.25);c.beginPath();c.moveTo(-100,120);c.quadraticCurveTo(-120,-60,0,-138);c.quadraticCurveTo(120,-60,100,120);c.fill();
+    c.fillStyle=mal?'#e8766f':rosa;c.beginPath();c.moveTo(-68,112);c.quadraticCurveTo(-84,-40,0,-100);c.quadraticCurveTo(84,-40,68,112);c.fill();bola(c,mal?'#b8433f':'#d9857f',0,54,34,44);
+    if(caso==='otite'){for(const [x,y,r] of [[-20,20,15],[16,34,18],[-8,66,20],[26,80,13],[-34,84,11]])vol(c,'#d9a441',x,y,r,r*.8);for(const x of [-70,0,70])curva(c,'rgba(122,150,40,.8)',7,x,-84,x+16,-98,x,-112,x-16,-126,x,-140)}
+    if(caso==='acaro')for(let i=0;i<34;i++){const a=i*2.4,r=8+i*1.7;bola(c,i%3?'#3d2a20':'#5b4030',Math.cos(a)*r*.8,38+Math.sin(a)*r,7+i%4,6+i%3)}}
+  if(k==='boca'){fundo(claro);bola(c,'#8c3b46',0,6,128,88);bola(c,'#f08a94',0,56,74,36);c.fillStyle=rosa;c.fillRect(-112,-54,224,22);for(let i=0;i<7;i++){const x=-105+i*30,h=i===1||i===5?62:34;c.fillStyle='#fffdf6';c.beginPath();c.moveTo(x,-36);c.lineTo(x+30,-36);c.lineTo(x+15,-36+h);c.fill();if(caso==='dente'){c.fillStyle='#d9b13b';c.beginPath();c.moveTo(x,-36);c.lineTo(x+30,-36);c.lineTo(x+24,-36+h*.4);c.quadraticCurveTo(x+15,-36+h*.62,x+6,-36+h*.4);c.fill()}}
+    if(caso==='dente'){c.strokeStyle='#e5484d';c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(-104,-43);for(let i=0;i<7;i++)c.quadraticCurveTo(-90+i*30,-58,-76+i*30,-43);c.stroke()}}
+  if(k==='patas'){fundo('#e4f3f5');vol(c,base,0,6,128,132);const cor='#6b4a44';vol(c,cor,0,48,62,48);for(const [x,y] of [[-78,-18],[-28,-62],[28,-62],[78,-18]])vol(c,cor,x,y,24,30);
+    if(caso==='espinho'){bola(c,'#e8766f',12,42,26,21);c.save();c.translate(12,44);c.rotate(.5);c.fillStyle='#6d8b3a';c.beginPath();c.moveTo(-10,-82);c.lineTo(10,-82);c.lineTo(0,2);c.fill();c.restore()}}
+  if(k==='peito'){fundo('#ffe3e0');const s=caso?70+8*Math.max(0,Math.sin(t*6)):72;coracaoSVG(c,0,-6,s,'#ff6b8a');c.strokeStyle='#2f3e46';c.lineWidth=11;c.beginPath();c.moveTo(-130,-120);c.quadraticCurveTo(-120,110,-10,66);c.stroke();vol(c,'#8b9aa3',0,56,32);if(caso==='tosse')certo(c,92,86)}
+  if(k==='barriga'){fundo(base);vol(c,claro,0,10,...(caso==='vermes'||caso==='peso'?[158,140]:[136,112]));
+    if(caso==='barriga')for(const x of [-96,-66,78,108])curva(c,'#e08a3c',8,x,70,x+14,56,x,42,x-14,28,x,14);
+    if(caso==='cistite'){vol(c,'#f2c94c',-4,84,46,36);for(const a of [2.5,3.3,-.15,.65])tracos(c,'#ff6b57',8,[-4+60*Math.cos(a),84+50*Math.sin(a),-4+82*Math.cos(a),84+68*Math.sin(a)])}
+    if(caso==='peso'){for(const y of [58,88,118])curva(c,risco,9,-92,y-16,0,y+22,92,y-16)}
+    if(caso==='vermes')curva(c,risco,8,-118,64,0,170,118,64);
+    c.save();c.translate(20,-36);c.rotate(-.35);c.fillStyle='#e3a87c';for(let i=0;i<4;i++){c.beginPath();c.roundRect(-52+i*24,-6,20,74,10);c.fill()}c.beginPath();c.roundRect(-52,-66,92,78,24);c.fill();c.beginPath();c.roundRect(30,-34,56,22,11);c.fill();c.restore()}
+  if(k==='peso'){fundo('#e4f3f5');c.fillStyle='#8b9aa3';c.beginPath();c.roundRect(-112,-82,224,176,34);c.fill();bola(c,'#fff',0,-10,72);c.strokeStyle='#1f8a4c';c.lineWidth=14;c.beginPath();c.arc(0,-10,54,4.1,5.3);c.stroke();tracos(c,'#ff6b57',10,[0,-10,!mal?0:caso==='vermes'?-44:44,mal?-30:-58]);bola(c,'#2f3e46',0,-10,11)}
+  if(k==='sangue'){fundo('#e4f3f5');c.save();c.rotate(.18);c.fillStyle='#fff';c.strokeStyle='#8b9aa3';c.lineWidth=7;c.beginPath();c.roundRect(-34,-104,68,214,[6,6,34,34]);c.fill();c.stroke();c.fillStyle='#e5636a';c.beginPath();c.roundRect(-27,-10,54,113,[4,4,27,27]);c.fill();c.fillStyle='#7c4a9e';c.beginPath();c.roundRect(-42,-126,84,38,10);c.fill();c.restore();if(mal){bola(c,'#ff6b57',84,-60,34);tracos(c,'#fff',10,[84,-78,84,-58],[84,-44,84,-43])}}
+  if(k==='micro'){fundo(caso?'#eef3ff':'#e4f3f5');if(!caso){tracos(c,'#2f3e46',22,[-14,-104,30,-4]);tracos(c,'#8b9aa3',14,[-60,96,70,96],[-40,40,44,40]);c.strokeStyle='#2f3e46';c.lineWidth=16;c.beginPath();c.arc(8,30,66,-1,1.4);c.stroke()}
+    else{for(let i=0;i<9;i++)bola(c,'rgba(150,170,225,.45)',(i*97)%260-130,(i*61)%260-130,24,20);if(caso==='otite')for(let i=0;i<34;i++){const x=(i*83)%280-140,y=(i*47)%280-140+3*Math.sin(t*2+i);c.save();c.translate(x,y);c.rotate(i);c.fillStyle=i%3?'#7c4a9e':'#b34d8f';c.beginPath();c.roundRect(-13,-5,26,10,5);c.fill();c.restore()}
+      if(caso==='acaro')for(const [x,y,a] of [[-66,-60,.3],[62,-30,-.7],[-30,72,1.2]]){c.save();c.translate(x+5*Math.sin(t*1.5+a),y);c.rotate(a);for(const s of [-1,1])for(const [i,q] of [[-20,-1],[-7,-.4],[9,.4],[21,1]])tracos(c,'#8a6233',5,[s*22,i,s*46,i+q*12+3*Math.sin(t*6+i)]);vol(c,'#d9b27a',0,0,30,38);bola(c,'#8a6233',0,-40,10,9);c.restore()}}}
+  if(k==='fungo'){fundo('#2a2350');c.lineCap='round';for(let i=0;i<30;i++){const x=-140+i*9.6,v=mal&&i>8&&i<22;c.strokeStyle=v?'#7dff8a':'#5b4f96';c.lineWidth=v?7:5;c.beginPath();c.moveTo(x,150);c.quadraticCurveTo(x+8,60,x+(i%3-1)*16,10+(i%4)*14);c.stroke()}c.fillStyle='#b79bff';c.beginPath();c.roundRect(-74,-128,148,44,20);c.fill();c.fillStyle='rgba(183,155,255,.22)';c.beginPath();c.moveTo(-70,-84);c.lineTo(70,-84);c.lineTo(140,150);c.lineTo(-140,150);c.fill()}
+  if(k==='coco'&&caso==='vermes'){fundo('#f6efdc');for(let i=0;i<14;i++)bola(c,'rgba(190,160,105,.35)',(i*97)%270-135,(i*61)%270-135,18,13);
+    for(const [x,y,a] of [[-70,-58,.4],[58,-74,-.5],[4,14,.2],[-82,72,-.3],[84,64,.8]]){c.save();c.translate(x,y);c.rotate(a);bola(c,'#8a6233',0,0,38,29);bola(c,'#f1d9a0',0,0,29,20);bola(c,'#b98a4a',0,0,18,13);c.restore()}return}
+  if(k==='xixi'||k==='coco'){fundo('#e4f3f5');c.fillStyle='#fff';c.strokeStyle='#8b9aa3';c.lineWidth=7;c.beginPath();c.roundRect(-70,-66,140,166,20);c.fill();c.stroke();if(k==='xixi'){c.fillStyle='#f6d75e';c.beginPath();c.roundRect(-62,2,124,90,14);c.fill()}else{vol(c,'#8a5a34',0,68,44,22);vol(c,'#8a5a34',0,40,31,19);vol(c,'#8a5a34',0,16,17,14)}c.fillStyle='#ff6b57';c.beginPath();c.roundRect(-82,-100,164,42,12);c.fill();if(caso==='barriga')certo(c,88,-30);if(caso==='cistite'){bola(c,'#ff6b57',88,-30,34);tracos(c,'#fff',10,[88,-48,88,-28],[88,-14,88,-13])}}
+  if(k==='raiox'&&caso==='dente'){fundo('#1d2b3a');c.fillStyle='#51677a';c.fillRect(-165,-6,330,175);
+    for(const x of [-92,0,92]){if(!x)bola(c,'rgba(255,107,87,.75)',0,104,52,30);c.fillStyle='#eef7fb';c.beginPath();c.moveTo(x-34,-20);c.quadraticCurveTo(x-38,-84,x-16,-88);c.quadraticCurveTo(x,-70,x+16,-88);c.quadraticCurveTo(x+38,-84,x+34,-20);c.quadraticCurveTo(x+30,40,x+20,98);c.quadraticCurveTo(x+6,50,x,30);c.quadraticCurveTo(x-6,50,x-20,98);c.quadraticCurveTo(x-30,40,x-34,-20);c.fill();tracos(c,'#9fb9c8',6,[x,-50,x,-10])}return}
+  if(k==='raiox'){fundo('#1d2b3a');if(caso==='tosse')for(const s of [-1,1])bola(c,'#0d1620',s*52,2,44,96);for(let i=0;i<5;i++){c.strokeStyle='#cfe3ee';c.lineWidth=10;c.beginPath();c.ellipse(0,-66+i*36,96-Math.abs(i-2)*9,24,0,.25,Math.PI-.25);c.stroke()}tracos(c,'#eef7fb',20,[0,-120,0,120]);if(caso==='tosse')certo(c,92,86)}
+}
+
 const cG=$('cResg'),cg=cG.getContext('2d');ligarPonteiro(cG);
 const ET_RESG={arvore:['quem','escada','chegar','caixa','nome'],buraco:['luz','cesta','puxar','nome'],descuido:['sinais','adulto','policia','agua','carinho','nome']};
 const tipoDe=f=>CHAMADOS[f.tipo]?f.tipo:'arvore',MAX_VEL=420; // MAX_VEL: acima disso (pontos por segundo) o bicho se assusta
@@ -2539,6 +2807,7 @@ function loop(now){
     cursor(cb,R);
     if((mTick+=dt)>.25){mTick=0;medidores();showStats();const p=passo();if(p[0]!==passoAtual){passoAtual=p[0];$('passo').textContent=p[1];dizer([N(p[0],p[1])])}}
   }
+  if(tela==='cons')quadroConsulta(t);
   if(tela==='resg'&&!pausado)quadroResgate(dt,t);
   if(tela==='clin'&&!pausado){quadroClinica(dt,t);if((mTick+=dt)>.25){mTick=0;showStats()}}
   if(tela==='tosa'&&!pausado){
@@ -2588,7 +2857,10 @@ function avaliar(){
   passar(REGRAS.pagamento);const f=jogo.atual;jogo.media=clamp(jogo.media*.7+(jogo.min-f.inicio)*.3,60,300);
   const d=avg('d'),w=frac('w',.2);let nota=5;const why=[],bom=[],mk=[];const ruim=(k,t)=>{why.push(t);mk.push(k)};
   const X=TRATOS[cli.raca.esp],ex=cli.exame,onde=X?.onde||'no pelo';
-  if(ex){
+  if(ex==='consulta'){
+    bom.push('Descobriu o que era: '+DIAG[cli.caso][0].toLowerCase()+'.','Explicou como cuidar em casa.');
+    if(f.cons.erros){nota-=Math.min(1,.5*f.cons.erros);ruim('consulta','Demorou um pouco para descobrir o problema.')}
+  }else if(ex){
     const {erros,tremeu}=f.clin;
     if(ex==='ultra')bom.push('O exame não doeu nada.');else bom.push('A cirurgia foi um sucesso.',`${cli.macho?'O':'A'} ${cli.nome} dormiu e não sentiu dor.`);
     if(erros){nota-=Math.min(1,.5*erros);ruim('exame','O resultado do exame demorou a sair.')}
@@ -2615,7 +2887,7 @@ function avaliar(){
   if(preco>faixa[1]){nota-=preco>faixa[1]*1.25?1:.5;ruim('caro','Achou o preço um pouco alto.')}
   else if(preco>=faixa[0])bom.push('O preço foi justo.');else bom.push('Adorou o preço baixinho.');
   nota=Math.max(1,Math.round(nota*2)/2);
-  const K=REGRAS.custo,custos={shampoo:r2(shampoo*K.shampoo),agua:r2(agua*K.agua),energia:r2(energia*K.energia),lamina:cli.corte?K.lamina:0,material:ex?EXAMES[ex].material:0,equipe:0};
+  const K=REGRAS.custo,custos={shampoo:r2(shampoo*K.shampoo),agua:r2(agua*K.agua),energia:r2(energia*K.energia),lamina:cli.corte?K.lamina:0,material:ex?EXAMES[ex].material+custoLabs(f.cons?.vistos):0,equipe:0};
   const aj=quem(f.por),parte=Math.max(1,Math.round(preco*EQUIPE.parte));if(aj&&mandarParte(aj.id,parte))custos.equipe=parte;
   const lucro=r2(preco-custos.shampoo-custos.agua-custos.energia-custos.lamina-custos.material-custos.equipe),H=jogo.hoje;
   jogo.caixa=r2(jogo.caixa+lucro);jogo.at++;jogo.soma+=nota;
@@ -2624,7 +2896,7 @@ function avaliar(){
   const nivelAv=nota>=4.5?'otima':nota>=3.5?'boa':nota>=2.5?'media':'ruim',mot=mk[0]&&nivelAv!=='otima'?MOTIVOS[mk[0]]:'';
   jogo.av={tutor:cli.tutor,nota,frase:nivelAv==='otima'?`${cli.macho?'O':'A'} ${cli.nome} voltou para casa feliz! Recomendo muito.`:`${AVAL[nivelAv]} ${mot}`.trim(),
     motivos:[...bom.map(x=>'+ '+x),...why.map(x=>'− '+x)],dica:cli.troco===false,ajuda:custos.equipe?`${aj.apelido} ajudou e ganhou ${brl(parte)}. O dinheiro vai para o jogo de ${aj.apelido}.`:'',
-    contas:[[ex?`Valor ${ex==='ultra'?'do ultrassom':'da cirurgia'}`:X?'Valor da limpeza':cli.corte?'Valor do banho e da tosa':'Valor do banho',brl(preco)],...(ex?[[ex==='ultra'?'Gel e papel':'Material de cirurgia','− '+brl(custos.material)]]:[[!X||shampoo>0,'Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],[!X||agua>0,'Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],[!X,'Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)]].filter(l=>l[0]).map(l=>l.slice(1))),
+    contas:[[ex?`Valor ${EXAMES[ex].valor}`:X?'Valor da limpeza':cli.corte?'Valor do banho e da tosa':'Valor do banho',brl(preco)],...(ex?[[EXAMES[ex].conta,'− '+brl(custos.material)]]:[[!X||shampoo>0,'Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],[!X||agua>0,'Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],[!X,'Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)]].filter(l=>l[0]).map(l=>l.slice(1))),
       ...(cli.corte?[['Desgaste da lâmina','− '+brl(custos.lamina)]]:[]),...(custos.equipe?[['Parte de '+aj.apelido,'− '+brl(parte)]]:[]),[lucro<0?'Prejuízo do atendimento':'Lucro do atendimento',brl(Math.abs(lucro)),1]]};
   const M=jogo.mkt;
   M.avals.unshift({tutor:cli.tutor,pet:cli.nome,dia:jogo.dia,nota,frase:jogo.av.frase,resposta:null});M.avals.length=Math.min(30,M.avals.length);
@@ -2647,7 +2919,7 @@ function abrirAvaliacao(){
 $('bProx').onclick=()=>{if(tela==='av')abrirSala()};
 
 // ================= navegação, pausa e continuar =================
-const VISTAS={start:'vStart',obra:'vObra',sala:'vSala',rec:'vRec',banho:'vBanho',tosa:'vTosa',clin:'vClin',pag:'vPag',av:'vAv',fim:'vFim',resg:'vResg'};
+const VISTAS={start:'vStart',obra:'vObra',sala:'vSala',rec:'vRec',banho:'vBanho',tosa:'vTosa',clin:'vClin',cons:'vCons',pag:'vPag',av:'vAv',fim:'vFim',resg:'vResg'};
 function irPara(f){
   if(f==='start')salvar();else jogo.fase=f;
   tela=f;for(const k in VISTAS)$(VISTAS[k]).classList.toggle('hide',k!==f);
@@ -2758,6 +3030,7 @@ async function entrar(novo=false){
 function comecar(){
   const q=new URLSearchParams(location.search);
   if(q.has('pronta')||q.has('raca')){jogo.clinica=clinicaPronta(1);if(q.has('cursos'))for(const i in CURSOS)jogo.clinica.cursos[i]={ok:true};
+    if(q.has('consulta')||q.has('caso'))jogo.clinica.servicos.consulta=true;
     if(q.has('ong'))Object.assign(jogo.ong,{nome:ONG_NOMES[0],van:true,cofre:ONG.reserva,total:{doacoes:ONG.reserva+ONG.van,racao:0,resgates:0,van:ONG.van}});
     if(q.has('abrigo'))for(const [tipo,ok] of [['descuido',false],['arvore',true]])jogo.ong.animais.push({f:fichaResgate(tipo),dia:1-ONG.descanso,por:null,quem:null,banho:ok,exame:ok}); // para testar o abrigo e a adoção
     return abrirDia()}
@@ -2774,9 +3047,9 @@ async function continuar(){
     ocupado=true;try{await emVez(()=>montar(R.f))}finally{ocupado=false}
     irPara('resg');return entrarResgate();
   }
-  if(f&&l&&['rec','banho','tosa','clin','pag'].includes(fase)){
+  if(f&&l&&['rec','banho','tosa','clin','cons','pag'].includes(fase)){
     ocupado=true;
-    try{await emVez(async()=>{await montar(f);aplicarLida(l)});if(!f.abrigo)abrirRecepcao(true);if(fase==='banho')iniciarBanho(true);if(fase==='tosa')iniciarTosa();if(fase==='clin')iniciarClinica(true);if(fase==='pag')irPagamento();return}
+    try{await emVez(async()=>{await montar(f);aplicarLida(l)});if(!f.abrigo)abrirRecepcao(true);if(fase==='banho')iniciarBanho(true);if(fase==='tosa')iniciarTosa();if(fase==='clin')iniciarClinica(true);if(fase==='cons')iniciarConsulta(true);if(fase==='pag')irPagamento();return}
     catch(e){console.error('Não deu para retomar o atendimento; o cliente voltou para a fila.',e)}
     finally{ocupado=false}
   }
@@ -2785,7 +3058,7 @@ async function continuar(){
   abrirSala();
 }
 $('bAbrir').onclick=()=>entrar();
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={ONG,QUER,familiasPara,podeAdotar,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={CONSULTAS,PARTES,LABS,DIAG,lupa,faltaPista,ONG,QUER,familiasPara,podeAdotar,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
 const boot=async d=>{
   jogadores=lerLista();const l=comNome();
   if(l.length&&!guardado(LISTA))salvarLista(); // o jogador criado pelos atalhos de teste
