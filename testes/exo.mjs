@@ -1,6 +1,7 @@
 const T={agua:'#vBanho [data-t=agua]',shampoo:'[data-t=shampoo]',escova:'[data-t=escova]',secador:'[data-t=secador]',pano:'[data-t=pano]'};
 const poe=async(raca,cor)=>{await ir('&pronta&cursos',true);await cl('bAbrir');await est('sala');await ev(`(()=>{const j=__vdv.jogo;Object.assign(j.fila[0],{raca:'${raca}',cor:'${cor}',corte:null,exame:null,caso:null,sem:77});__vdv.abrirSala()})()`);await zz(500);await atender1()};
-const esfrega=async(t,y1=330)=>{await ev(`document.querySelector('${T[t]}').click()`);await varrer('cBanho',190,640,60,y1,26,24)};
+// O coelho fica na mesa, com o corpo todo à vista: esfrega até as patas. Os outros ficam na banheira.
+const esfrega=async(t,y1=process.argv[3]==='Coelho'?385:330)=>{await ev(`document.querySelector('${T[t]}').click()`);await varrer('cBanho',190,640,60,y1,26,24)};
 const dd=()=>ev(`(()=>{const c=__vdv.cells,m=k=>+(c.reduce((a,x)=>a+x[k],0)/c.length).toFixed(3);return [m('d'),m('w'),m('s')]})()`);
 const SEQ={Coelho:['marrom',['pano','escova'],'agua'],'Porquinho-da-índia':['três cores',['agua','shampoo','escova','agua','pano'],'secador'],Pato:['branco',['agua','escova'],'shampoo'],Cobra:['dourada',['agua','pano'],'escova']};
 const so=process.argv[3];
