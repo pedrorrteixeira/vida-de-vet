@@ -8,6 +8,7 @@ Uso, a partir da raiz do repositório:
 Pastas tratadas (originais -> versões leves, com transparência):
     assets/caes/*.png     -> assets/caes/web/*.webp     (retratos, 512x512)
     assets/sprites/*.png  -> assets/sprites/web/*.webp  (corpo inteiro, 800 px de largura)
+    assets/casos/*.png    -> assets/casos/web/*.webp    (lupa das consultas, 480x480)
 Não chama nenhuma API e não gasta créditos.
 
 Precisa do Pillow:  pip install pillow
@@ -17,7 +18,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-PASTAS = {"caes": (512, 512), "sprites": (800, None)}  # (largura, altura); None = mantém a proporção
+PASTAS = {"caes": (512, 512), "sprites": (800, None), "casos": (480, 480)}  # (largura, altura); None = mantém a proporção
 
 
 def main():

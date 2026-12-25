@@ -39,6 +39,20 @@ Os 12 já estão no jogo, com os textos aprovados pelo Pedro em 24/12/2026. Falt
 
 Na cistite, o jogo ensina: **"Gato que não consegue fazer xixi precisa do veterinário na hora."**
 
+## Imagens
+
+Uma por caso, com os pedidos em `tools/gerar_casos.py`; ainda não foram geradas. As outras pistas continuam com o desenho do jogo.
+
+| Pista | Casos |
+| --- | --- |
+| Orelhas | otite, ácaro |
+| Patas | espinho |
+| Boca | dente sujo |
+| Pelo (só o sinal, fundo transparente) | pulgas, micose, doença do carrapato |
+| Cocô no microscópio | vermes |
+| Raio-X | tosse dos canis |
+| Conversa (a cena que a família conta) | dor de barriga, cistite, peso demais |
+
 ## Dinheiro
 
 Simulação de 25 dias (400 rodadas por situação; sala e loja, com e sem tosa e gatos, criança rápida e devagar), já com R$ 15 de exame à toa por consulta: o consultório de R$ 400 se paga em 5 a 18 dias, e quem não compra continua lucrando.
