@@ -1,6 +1,6 @@
 {
   "modelo": "gemini-3.8-flash-tts",
-  "gerado_em": "2026-12-22T09:16:37-03:00",
+  "gerado_em": "2026-12-25T18:58:16-03:00",
   "vozes": {
     "narrador": [
       "sulafat"
@@ -209,6 +209,462 @@
       "texto": "Jogo em pausa.",
       "vozes": {
         "sulafat": "vozes/narrador/sulafat/narrador-pausa.mp3"
+      }
+    },
+    "narrador-painel-loja": {
+      "texto": "Compre produtos, arrume a prateleira e escolha o preço.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-loja.mp3"
+      }
+    },
+    "narrador-painel-decora": {
+      "texto": "Deixe a sala de espera bem bonita. Quem espera fica mais calmo!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-decora.mp3"
+      }
+    },
+    "narrador-loja-abriu": {
+      "texto": "Sua loja está pronta! Agora compre os produtos.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-loja-abriu.mp3"
+      }
+    },
+    "narrador-loja-chegou": {
+      "texto": "Chegou! Agora arrume na prateleira.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-loja-chegou.mp3"
+      }
+    },
+    "narrador-loja-soma": {
+      "texto": "Some os preços. Quanto deu tudo?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-loja-soma.mp3"
+      }
+    },
+    "narrador-soma-certa": {
+      "texto": "Conta certinha!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-soma-certa.mp3"
+      }
+    },
+    "narrador-soma-errada": {
+      "texto": "Quase! Some de novo, um preço de cada vez.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-soma-errada.mp3"
+      }
+    },
+    "narrador-decora-comprou": {
+      "texto": "Ficou lindo!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-decora-comprou.mp3"
+      }
+    },
+    "narrador-painel-ong": {
+      "texto": "A ONG ajuda bichos que precisam. Quem paga são as doações.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-ong.mp3"
+      }
+    },
+    "narrador-ong-fundou": {
+      "texto": "Sua ONG nasceu! As primeiras doações já chegaram.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-ong-fundou.mp3"
+      }
+    },
+    "narrador-ong-van": {
+      "texto": "A van chegou! Agora a ONG já pode fazer resgates.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-ong-van.mp3"
+      }
+    },
+    "narrador-ong-chamado": {
+      "texto": "Tem um chamado da ONG!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-ong-chamado.mp3"
+      }
+    },
+    "narrador-ong-outra": {
+      "texto": "Tudo bem! Outra equipe vai ajudar o bichinho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-ong-outra.mp3"
+      }
+    },
+    "narrador-rs-quem": {
+      "texto": "O gatinho está bem alto. Quem tem uma escada grande?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-quem.mp3"
+      }
+    },
+    "narrador-rs-quem-ok": {
+      "texto": "Isso! Os bombeiros vão subir com você.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-quem-ok.mp3"
+      }
+    },
+    "narrador-rs-quem-erro": {
+      "texto": "Lá não tem uma escada tão alta. Tente de novo!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-quem-erro.mp3"
+      }
+    },
+    "narrador-rs-escada": {
+      "texto": "Arraste a escada até ficar embaixo do gatinho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-escada.mp3"
+      }
+    },
+    "narrador-rs-chegar": {
+      "texto": "Leve o petisco bem devagar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-chegar.mp3"
+      }
+    },
+    "narrador-rs-caixa": {
+      "texto": "Agora, leve o gatinho com calma até a caixinha.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-caixa.mp3"
+      }
+    },
+    "narrador-rs-nome-m": {
+      "texto": "É um gato! Que nome ele vai ter?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-nome-m.mp3"
+      }
+    },
+    "narrador-rs-nome-f": {
+      "texto": "É uma gata! Que nome ela vai ter?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-nome-f.mp3"
+      }
+    },
+    "narrador-rs-fim": {
+      "texto": "Resgate feito! Agora tem um lugar quentinho para descansar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-fim.mp3"
+      }
+    },
+    "narrador-ong-arvore": {
+      "texto": "Um gatinho subiu na árvore e não sabe descer.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-ong-arvore.mp3"
+      }
+    },
+    "narrador-ong-buraco": {
+      "texto": "Um bichinho caiu num buraco e não consegue sair.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-ong-buraco.mp3"
+      }
+    },
+    "narrador-ong-descuido": {
+      "texto": "Uma vizinha avisou: tem um cachorro que precisa de ajuda.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-ong-descuido.mp3"
+      }
+    },
+    "narrador-rs-luz": {
+      "texto": "Está escuro! Procure o bichinho com a lanterna.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-luz.mp3"
+      }
+    },
+    "narrador-rs-achou": {
+      "texto": "Achou! Fique calmo, bichinho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-achou.mp3"
+      }
+    },
+    "narrador-rs-cesta": {
+      "texto": "Desça a cesta bem devagar, até perto do bichinho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-cesta.mp3"
+      }
+    },
+    "narrador-rs-puxar": {
+      "texto": "Segure para puxar a corda. Se balançar muito, solte.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-puxar.mp3"
+      }
+    },
+    "narrador-rs-balancou": {
+      "texto": "Balançou demais! Solte e espere.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-balancou.mp3"
+      }
+    },
+    "narrador-rs-sinais": {
+      "texto": "Olhe da rua. Toque em três coisas que estão erradas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-sinais.mp3"
+      }
+    },
+    "narrador-rs-sinal-pote": {
+      "texto": "Sem água: o pote está vazio.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-sinal-pote.mp3"
+      }
+    },
+    "narrador-rs-sinal-sol": {
+      "texto": "Sem sombra: está muito quente.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-sinal-sol.mp3"
+      }
+    },
+    "narrador-rs-sinal-corrente": {
+      "texto": "Corrente curta: não dá para andar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-sinal-corrente.mp3"
+      }
+    },
+    "narrador-rs-adulto": {
+      "texto": "O que você faz agora?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-adulto.mp3"
+      }
+    },
+    "narrador-rs-adulto-entrar": {
+      "texto": "Não entre! Pode ser perigoso.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-adulto-entrar.mp3"
+      }
+    },
+    "narrador-rs-adulto-ir": {
+      "texto": "O cachorro precisa de ajuda. Conte para alguém!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-adulto-ir.mp3"
+      }
+    },
+    "narrador-rs-adulto-ok": {
+      "texto": "Isso! Um adulto da ONG vai ligar para a polícia.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-adulto-ok.mp3"
+      }
+    },
+    "narrador-rs-policia": {
+      "texto": "A polícia chegou e abriu o portão. Agora é seguro!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-policia.mp3"
+      }
+    },
+    "narrador-rs-agua": {
+      "texto": "Leve a água até o pote, sem pressa.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-agua.mp3"
+      }
+    },
+    "narrador-rs-carinho": {
+      "texto": "Passe a mão nas costas, bem devagar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-carinho.mp3"
+      }
+    },
+    "narrador-rs-nome-cao-m": {
+      "texto": "É um cachorro! Que nome ele vai ter?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-nome-cao-m.mp3"
+      }
+    },
+    "narrador-rs-nome-cao-f": {
+      "texto": "É uma cachorra! Que nome ela vai ter?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-rs-nome-cao-f.mp3"
+      }
+    },
+    "narrador-fam-tem-bicho": {
+      "texto": "Já tem um bichinho em casa.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-tem-bicho.mp3"
+      }
+    },
+    "narrador-fam-sem-bicho": {
+      "texto": "Não tem outros bichos.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-sem-bicho.mp3"
+      }
+    },
+    "narrador-fam-quer-quintal": {
+      "texto": "Adora correr.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-quer-quintal.mp3"
+      }
+    },
+    "narrador-fam-tem-quintal": {
+      "texto": "Tem quintal com cerca.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-tem-quintal.mp3"
+      }
+    },
+    "narrador-fam-sem-quintal": {
+      "texto": "Mora em apartamento, sem quintal.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-sem-quintal.mp3"
+      }
+    },
+    "narrador-fam-nao-quintal": {
+      "texto": "Nesta casa não tem quintal para correr.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-nao-quintal.mp3"
+      }
+    },
+    "narrador-fam-quer-tela": {
+      "texto": "Gosta de olhar pela janela.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-quer-tela.mp3"
+      }
+    },
+    "narrador-fam-tem-tela": {
+      "texto": "Tem tela nas janelas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-tem-tela.mp3"
+      }
+    },
+    "narrador-fam-sem-tela": {
+      "texto": "Ainda não tem tela nas janelas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-sem-tela.mp3"
+      }
+    },
+    "narrador-fam-nao-tela": {
+      "texto": "Gato precisa de tela na janela, para ficar seguro.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-nao-tela.mp3"
+      }
+    },
+    "narrador-fam-quer-passeio": {
+      "texto": "Precisa passear todo dia.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-quer-passeio.mp3"
+      }
+    },
+    "narrador-fam-tem-passeio": {
+      "texto": "Passeia no parque todo dia.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-tem-passeio.mp3"
+      }
+    },
+    "narrador-fam-sem-passeio": {
+      "texto": "Tem pouco tempo para passear.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-sem-passeio.mp3"
+      }
+    },
+    "narrador-fam-nao-passeio": {
+      "texto": "Esta família tem pouco tempo para passear.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-nao-passeio.mp3"
+      }
+    },
+    "narrador-fam-quer-companhia": {
+      "texto": "Gosta de gente por perto.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-quer-companhia.mp3"
+      }
+    },
+    "narrador-fam-tem-companhia": {
+      "texto": "Sempre tem alguém em casa.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-tem-companhia.mp3"
+      }
+    },
+    "narrador-fam-sem-companhia": {
+      "texto": "Todo mundo fica fora o dia inteiro.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-sem-companhia.mp3"
+      }
+    },
+    "narrador-fam-nao-companhia": {
+      "texto": "Nesta casa não fica ninguém durante o dia.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-nao-companhia.mp3"
+      }
+    },
+    "narrador-fam-quer-amigos": {
+      "texto": "Adora brincar com outros bichos.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-quer-amigos.mp3"
+      }
+    },
+    "narrador-fam-nao-amigos": {
+      "texto": "Nesta casa não tem outro bicho para brincar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-nao-amigos.mp3"
+      }
+    },
+    "narrador-fam-quer-unico": {
+      "texto": "Tem medo de outros bichos.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-quer-unico.mp3"
+      }
+    },
+    "narrador-fam-nao-unico": {
+      "texto": "Nesta casa já tem outro bicho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-nao-unico.mp3"
+      }
+    },
+    "narrador-painel-adocao": {
+      "texto": "Toda família é boa. Ache a que combina mais!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-painel-adocao.mp3"
+      }
+    },
+    "narrador-fam-outra": {
+      "texto": "Tente outra família.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-fam-outra.mp3"
+      }
+    },
+    "narrador-adotou": {
+      "texto": "Que família feliz! Eles mandaram uma foto.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-adotou.mp3"
+      }
+    },
+    "narrador-abrigo-falta": {
+      "texto": "Ainda falta um pouquinho. Olhe o que fazer ali em cima.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-abrigo-falta.mp3"
+      }
+    },
+    "narrador-abrigo-banho-ok": {
+      "texto": "Que cheirinho bom! Agora falta o exame.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-abrigo-banho-ok.mp3"
+      }
+    },
+    "narrador-abrigo-exame-ok": {
+      "texto": "Exame feito! A saúde está ótima.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-abrigo-exame-ok.mp3"
+      }
+    },
+    "narrador-cl-racao-ok": {
+      "texto": "Isso! É só a comidinha. Está tudo bem!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-cl-racao-ok.mp3"
+      }
+    },
+    "narrador-quem-joga": {
+      "texto": "Quem vai jogar agora?",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-quem-joga.mp3"
+      }
+    },
+    "narrador-novo-jogador": {
+      "texto": "Escolha o seu apelido e o seu desenho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-novo-jogador.mp3"
+      }
+    },
+    "narrador-troca-vez": {
+      "texto": "Troca de lugar! Agora é a vez de outra pessoa.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-troca-vez.mp3"
+      }
+    },
+    "narrador-ajudou": {
+      "texto": "Quem ajudou também ganhou uma parte!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-ajudou.mp3"
       }
     },
     "narrador-contas-semana": {
@@ -509,6 +965,120 @@
       "texto": "Seu vídeo ficou ótimo!",
       "vozes": {
         "sulafat": "vozes/narrador/sulafat/narrador-video-pronto.mp3"
+      }
+    },
+    "narrador-nao-coelho-agua": {
+      "texto": "Coelho não toma banho de chuveiro! Use o paninho úmido.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nao-coelho-agua.mp3"
+      }
+    },
+    "narrador-nao-coelho-shampoo": {
+      "texto": "Shampoo não é para coelho. Use o paninho úmido.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nao-coelho-shampoo.mp3"
+      }
+    },
+    "narrador-nao-coelho-secador": {
+      "texto": "O barulho do secador assusta o coelho. Use a escova.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nao-coelho-secador.mp3"
+      }
+    },
+    "narrador-nao-porquinho-secador": {
+      "texto": "O barulho do secador assusta o porquinho-da-índia. Use o paninho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nao-porquinho-secador.mp3"
+      }
+    },
+    "narrador-nao-pato-shampoo": {
+      "texto": "Shampoo tira o óleo das penas. Use água e escova.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nao-pato-shampoo.mp3"
+      }
+    },
+    "narrador-nao-pato-secar": {
+      "texto": "O pato se seca sozinho! Não precisa secar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nao-pato-secar.mp3"
+      }
+    },
+    "narrador-nao-cobra-escamas": {
+      "texto": "As escamas são delicadas. Use água morna e o paninho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nao-cobra-escamas.mp3"
+      }
+    },
+    "narrador-nao-cobra-secador": {
+      "texto": "O ar quente queima a pele da cobra. Use o paninho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-nao-cobra-secador.mp3"
+      }
+    },
+    "narrador-passo-coelho-pano": {
+      "texto": "Limpe a sujeira com o paninho úmido.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-coelho-pano.mp3"
+      }
+    },
+    "narrador-passo-coelho-escova": {
+      "texto": "Agora penteie com a escova até secar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-coelho-escova.mp3"
+      }
+    },
+    "narrador-passo-pato-agua": {
+      "texto": "O pato adora água! Molhe bem as penas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-pato-agua.mp3"
+      }
+    },
+    "narrador-passo-pato-escova": {
+      "texto": "Passe a escova macia nas penas sujas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-pato-escova.mp3"
+      }
+    },
+    "narrador-passo-cobra-agua": {
+      "texto": "Molhe a cobra com água morna.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-cobra-agua.mp3"
+      }
+    },
+    "narrador-passo-cobra-pano": {
+      "texto": "Passe o paninho nas escamas sujas.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-cobra-pano.mp3"
+      }
+    },
+    "narrador-passo-pano-secar": {
+      "texto": "Seque bem com o paninho.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-pano-secar.mp3"
+      }
+    },
+    "narrador-passo-porquinho-agua": {
+      "texto": "Molhe aos pouquinhos, com água morna.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-porquinho-agua.mp3"
+      }
+    },
+    "narrador-passo-pronto-limpeza": {
+      "texto": "Prontinho! Toque em Terminar limpeza.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-pronto-limpeza.mp3"
+      }
+    },
+    "narrador-aviso-pano": {
+      "texto": "Primeiro, passe o paninho na sujeira.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-aviso-pano.mp3"
+      }
+    },
+    "narrador-aviso-molhe": {
+      "texto": "Molhe antes, para soltar a sujeira.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-aviso-molhe.mp3"
       }
     },
     "narrador-nota-1": {
