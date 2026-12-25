@@ -107,6 +107,11 @@ python3 -m http.server 8000
 
 Dentro do protótipo, as imagens ficam em `../../assets/...`.
 
+**Testes automáticos** (pasta `testes/`, Chrome sem janela): `testes/tudo.sh` roda todos num servidor próprio, na porta 8009; `testes/tudo.sh consulta` roda só os que têm esse texto no nome. Rode tudo antes de cada commit que mexa no jogo.
+- Teste novo: um arquivo `.mjs` com a parte do meio (`base.mjs` vem antes, `fim.txt` depois; os antigos são completos) e uma linha na lista de `tudo.sh`. As funções prontas (`ir`, `cl`, `est`, `ok`, `ev`, `foto`) estão em `base.mjs`.
+- Fotos e registros ficam em `testes/saida/`, fora do Git.
+- Mudou texto das consultas? `node testes/atualizar-falas.mjs` copia para `tools/gerar_vozes.py`.
+
 ## Git
 
 - Commits pequenos, mensagens em português, uma entrega ou ajuste por commit.

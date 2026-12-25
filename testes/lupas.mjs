@@ -1,0 +1,5 @@
+try{await tam(1500,1000);await ir('&pronta&caso=pulgas',true);await cl('bAbrir');await est('sala');await atender1();
+const n=await ev(`(()=>{const l=[];for(const [k,X] of Object.entries(__vdv.CONSULTAS))for(const p of Object.keys(X.achou))if(p!=='conversa')l.push([k,p]);
+ const d=document.createElement('div');d.id='folha';d.style='position:fixed;inset:0;background:#fff;z-index:9999;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start';
+ for(const cor of [{base:'#26221f',belly:'#3a332e'},{base:'#f4f0ea',belly:'#ffffff'}])for(const [k,p] of l){__vdv.cli.cor=cor;const c=document.createElement('canvas');c.style='width:150px;height:163px;flex:none';c.width=230;c.height=250;const x=c.getContext('2d');x.save();x.translate(115,115);x.scale(.7,.7);x.beginPath();x.arc(0,0,156,0,7);x.clip();__vdv.lupa(x,k,p,.5);x.restore();x.fillStyle='#000';x.font='18px sans-serif';x.textAlign='center';x.fillText(k+' '+p,115,245);d.append(c)}document.body.append(d);return l.length})()`);
+await zz(200);await foto('folha');ok(n>=24,'desenhos dos sinais, em pelo preto e em pelo branco: veja folha.png',n);

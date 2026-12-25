@@ -1,0 +1,4 @@
+}catch(e){falhas++;console.log('  FALHA '+e.message);await foto('erro')}
+const semAudio=[...new Set(await ev('window.__tts||[]'))];ok(!semAudio.length,'toda fala está no catálogo',semAudio.join(' | '));
+const ruins=[...new Set(erros)].filter(x=>!/favicon/.test(x));ok(!ruins.length,'sem erros no navegador',ruins.join(' ; '));console.log(falhas?`== ${falhas} FALHA(S)`:'== tudo certo');
+ws.close();ch.kill();process.exit(falhas?1:0);

@@ -16,3 +16,6 @@ Thumbs.db
 # Vozes: o jogo usa os MP3; os WAV originais e as amostras de teste ficam só no computador
 assets/vozes/**/*.wav
 assets/vozes/amostras/
+
+# Fotos e registros dos testes
+testes/saida/
