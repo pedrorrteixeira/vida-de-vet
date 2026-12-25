@@ -8,7 +8,7 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 O protótipo fica em **uma pasta só, que evolui**: `prototipos/jogo/index.html` (um arquivo, HTML + CSS + JS puro, canvas 2D). Cada entrega concluída vira uma etiqueta (tag) no Git: `entrega-1`, `entrega-2`… Para ver uma versão antiga: `git checkout entrega-1`. Não crie pastas novas por entrega.
 
-O que o protótipo tem hoje (até a etapa 8.4):
+O que o protótipo tem hoje (até a etapa 9.1):
 - Recepção, ficha (escrever o nome do pet), preço com faixa por porte e serviço, troco e avaliação de 1 a 5 estrelas.
 - Banho em etapas: chuveiro, shampoo, escova, secador.
 - Três vozes (narrador, tutora, tutor): toca os áudios de `assets/vozes/` quando existem; senão, usa a voz do aparelho (speechSynthesis).
@@ -50,9 +50,14 @@ O que o protótipo tem hoje (até a etapa 8.4):
   - Só `darNome()` conta o resgate, uma vez.
   - **Abrigo:** banho, exame e `ONG.descanso` dias, nesta ordem (`cuidar`, `fimCuidado`). Usa as telas do banho e do ultrassom com `jogo.atual.abrigo`: o relógio não anda, não há preço nem nota, e quem paga é a ONG. Quem resgatou (`a.quem`) cuida do bicho até a adoção.
   - **Adoção** (painel `adocao`): `familiasPara(f)` sai da semente; só uma das três famílias tem as duas coisas de que o bicho precisa (`QUER`), e às outras falta uma. O desenho da casa (`cenaFamilia`) mostra o que o texto diz. Errar só explica; toda adoção termina bem, com foto em `ong.familias`.
-- `?pronta` começa com a clínica já aberta; `&cursos` dá todos os diplomas; `&ong` dá a ONG com a van; `&ong&abrigo` já traz dois bichos, um para cuidar e um pronto para a adoção; `&consulta` dá o consultório, e `&caso=otite` (ou outro de `CONSULTAS`) força o caso; `&chamado=arvore`, `buraco` ou `descuido` força o chamado; `&exame=ultra` ou `&exame=cirurgia` força o exame; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
+- Loja e decoração, no escritório (painéis `loja` e `decora`; estado em `jogo.loja` e `jogo.decor`; valores em `LOJA`, `PRODUTOS` e `ENFEITES`).
+  - Loja: monta a prateleira, compra para o depósito (`dep`), arruma nos 8 `lugares` e escolhe o preço. Só vende o que está na prateleira.
+  - A compra é sorteada uma vez, em `avaliar()` (`querComprar`), e fica em `jogo.compra`. Na tela `venda`, a criança soma (se houver mais de um item) e dá o troco; o dinheiro entra só em `vender()`. A soma de vários itens não passa de `LOJA.teto`, para a conta ser simples.
+  - Quem cuidou do pet também fica no caixa, mas a venda é toda da clínica. No fim do dia, o lucro desconta o custo do que foi vendido, não o do estoque.
+  - Decoração: 4 lugares na parede e 4 no chão; cada enfeite na sala deixa a espera 3% mais calma (`calma()`). Só enfeites seguros para os bichos.
+- `?pronta` começa com a clínica já aberta; `&loja` dá a loja cheia, e todo tutor de cão ou gato olha os produtos; `&decora` dá os enfeites; `&cursos` dá todos os diplomas; `&ong` dá a ONG com a van; `&ong&abrigo` já traz dois bichos, um para cuidar e um pronto para a adoção; `&consulta` dá o consultório, e `&caso=otite` (ou outro de `CONSULTAS`) força o caso; `&chamado=arvore`, `buraco` ou `descuido` força o chamado; `&exame=ultra` ou `&exame=cirurgia` força o exame; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
 
-- Próxima etapa: a Entrega 9 (loja, hotel e creche), tudo local; plano em `docs/plano-entregas-8-e-9.md`. A etapa 7.2 (contas, área dos pais e servidor) está adiada: só quando o Pedro pedir.
+- Próxima etapa: a etapa 9.2 (hotel e creche), tudo local; plano em `docs/plano-entregas-8-e-9.md`. A etapa 7.2 (contas, área dos pais e servidor) está adiada: só quando o Pedro pedir.
 - Cada pet fica com uma pessoa só, do começo ao fim: não dividir o atendimento entre dois jogadores (decisão do Pedro).
 - Produção futura: Phaser (TypeScript) no cliente + Nakama no servidor (Docker no WSL).
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vida de Vet: Entrega 8</title>
-<meta name="claude:search" content="Protótipo jogável de um jogo infantil de clínica veterinária e pet shop. O jogador abre a clínica (imóvel, logomarca, serviços, reforma, licenças e banco) e trabalha o dia das 8h às 16h: escolhe quem atender, combina o preço, dá banho e faz tosa em cães e gatos, estuda para cuidar de coelho, porquinho-da-índia, pato e cobra, faz ultrassom e cirurgia, calcula o troco e recebe de 1 a 5 estrelas. Salva e continua do mesmo ponto. Parecido com simuladores de negócio e jogos de cuidar de animais.">
+<title>Vida de Vet: Entrega 9</title>
+<meta name="claude:search" content="Protótipo jogável de um jogo infantil de clínica veterinária e pet shop. O jogador abre a clínica (imóvel, logomarca, serviços, reforma, licenças e banco) e trabalha o dia das 8h às 16h: escolhe quem atender, combina o preço, dá banho e faz tosa em cães e gatos, estuda para cuidar de coelho, porquinho-da-índia, pato e cobra, faz ultrassom e cirurgia, vende na loja, decora a clínica, calcula o troco e recebe de 1 a 5 estrelas. Salva e continua do mesmo ponto. Parecido com simuladores de negócio e jogos de cuidar de animais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +39,7 @@ header h1 small{font:700 14px Nunito,sans-serif;opacity:.8;display:block}
 </style>
 <header><div class="in">
   <span id="hLogo" class="hide" aria-hidden="true"></span>
-  <h1>Vida de Vet <small id="hSub">Entrega 8: ONG e resgates</small></h1>
+  <h1>Vida de Vet <small id="hSub">Entrega 9: loja e decoração</small></h1>
   <div class="stat"><span id="lHora">Hora</span><b id="sHora">8:00</b></div>
   <div class="stat" id="stFila">Na fila<b id="sFila">0</b></div>
   <div class="stat">Caixa<b id="sCaixa">R$ 0</b></div>
@@ -178,6 +178,7 @@ button.passo.pronto{border-color:#1f8a4c}
 .warn{color:var(--coral);font-weight:800}
 </style>
 <section id="vSala" class="stage hide">
+  <canvas id="cSala" class="hide" width="800" height="300" role="img" aria-label="A sala de espera decorada" style="touch-action:auto"></canvas>
   <div class="dia">
     <svg id="relogio" viewBox="0 0 100 100" role="img"></svg>
     <div class="txt"><h2 id="dTitulo"></h2><div class="tip" id="dTempo"></div><div class="tip" id="dContas"></div><div class="trilho"><i id="dBarra"></i></div></div>
@@ -412,6 +413,38 @@ button.passo.pronto{border-color:#1f8a4c}
     <div style="font-weight:800;font-size:20px" id="pgPerg"></div>
     <div class="opts" id="pgOpts"></div>
     <div id="pgMsg" style="font-weight:800;min-height:28px"></div>
+  </div>
+</section>
+
+<!-- CAIXA DA LOJA -->
+<style>
+.prat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px;margin:0 16px 14px;padding:10px 10px 0;background:#f3dfc0;border:6px solid #a9682a;border-radius:14px}
+.prat button{background:none;color:#1d2b2a;border-radius:10px 10px 0 0;border-bottom:8px solid #a9682a;padding:4px 2px 6px;min-height:120px;display:grid;justify-items:center;align-content:end;gap:2px;margin-bottom:10px}
+.prat button.vago{color:#6b4a22;font-size:15px;align-content:center}
+.prat button.vago.pode{background:#fff7e6;outline:3px dashed var(--coral);outline-offset:-6px}
+.prat canvas,.prod canvas{width:min(100%,84px);height:auto}
+.preco{background:#fff;color:#1d2b2a;border:2px solid #a9682a;border-radius:8px;padding:0 8px;font:800 16px Nunito,sans-serif;white-space:nowrap}
+.deposito{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;padding:0 16px 14px}
+.deposito button{background:var(--bg);color:var(--ink);border:3px solid var(--line);padding:6px 4px;display:grid;justify-items:center;font-size:15px;line-height:1.2}
+.deposito button[aria-pressed=true]{border-color:var(--coral);background:var(--sand)}
+.deposito canvas{width:56px;height:56px}
+#oCorpo .prod{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:12px}
+#cSala{margin:0 auto;max-width:calc(34svh*8/3)}
+@media(max-width:600px){.prat{gap:0 4px;padding:8px 6px 0}.preco{padding:0 5px;font-size:14px}}
+.levar{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.levar>div{border:2px solid var(--line);border-radius:18px;padding:10px 14px;display:grid;justify-items:center;gap:4px;font-weight:800;width:150px;align-content:end}
+.levar canvas{width:96px;height:96px}.levar .preco{font-size:22px}
+</style>
+<section id="vVenda" class="stage hide">
+  <div class="pay">
+    <h2 style="font-size:34px">Caixa da loja</h2>
+    <div class="ok" id="vdQuem"></div>
+    <div class="bubble" id="vdFala"></div>
+    <div class="levar" id="vdItens"></div>
+    <div class="opts" id="vdNota"></div>
+    <div style="font-weight:800;font-size:20px" id="vdPerg"></div>
+    <div class="opts" id="vdOpts"></div>
+    <div id="vdMsg" role="status" style="font-weight:800;min-height:28px"></div>
   </div>
 </section>
 
@@ -736,6 +769,33 @@ const TRATOS={
   pato:{onde:'nas penas',estresse:{},nao:{shampoo:['nao-pato-shampoo','Shampoo tira o óleo das penas. Use água e escova.'],secador:['nao-pato-secar','O pato se seca sozinho! Não precisa secar.'],pano:['nao-pato-secar','O pato se seca sozinho! Não precisa secar.']}},
   cobra:{onde:'nas escamas',estresse:{},nao:{shampoo:['nao-cobra-escamas','As escamas são delicadas. Use água morna e o paninho.'],escova:['nao-cobra-escamas','As escamas são delicadas. Use água morna e o paninho.'],secador:['nao-cobra-secador','O ar quente queima a pele da cobra. Use o paninho.']}}
 };
+// ================= loja e decoração (valores do jogo, para equilibrar aqui) =================
+const LOJA={
+  prateleira:300,lugares:8,maximo:6,   // montar a loja; lugares na prateleira; quanto ter de cada produto, no máximo
+  chance:.45,itens:[.55,.2],teto:100,   // chance de o tutor olhar a loja; de querer o 2º e o 3º item; soma máxima, para a conta ser simples
+  recusa:.35                           // no preço mais alto da região, quantos desistem (no mais baixo, ninguém)
+};
+// custo: quanto a loja paga; faixa: preço da região; caixa: quantos vêm em cada compra; para: quem usa. Nomes inventados.
+const PRODUTOS={
+  racao:{nome:'Ração Nhoc Nhac',um:'uma ração',desc:'Comida para cães e gatos.',custo:20,faixa:[30,40],caixa:3,para:['cao','gato']},
+  brinquedo:{nome:'Bolinha Pulapula',um:'uma bolinha',desc:'Grande, para ninguém engolir.',custo:10,faixa:[15,25],caixa:3,para:['cao','gato']},
+  roupinha:{nome:'Blusa Abracinho',um:'uma blusa',desc:'Para o cachorro passear no frio.',custo:25,faixa:[40,55],caixa:2,para:['cao']},
+  caminha:{nome:'Caminha Colo de Nuvem',um:'uma caminha',desc:'Fofinha, e a capa sai para lavar.',custo:40,faixa:[60,85],caixa:1,para:['cao','gato']},
+  casinha:{nome:'Casinha Telhadinho',um:'uma casinha',desc:'Protege do sol e da chuva.',custo:70,faixa:[105,140],caixa:1,para:['cao','gato']}
+};
+const CALMA_ENFEITE=.03; // cada enfeite deixa a espera 3% mais calma
+const ENFEITES={ // onde: 'parede' ou 'chao', 4 lugares em cada
+  quadro:{nome:'Quadro de patinha',porque:'Para alegrar a parede.',preco:40,onde:'parede'},
+  nuvens:{nome:'Nuvens de papel',porque:'Balançam bem devagar.',preco:50,onde:'parede'},
+  luzinhas:{nome:'Luzinhas coloridas',porque:'Ficam no alto, longe dos bichos.',preco:60,onde:'parede'},
+  estante:{nome:'Estante de livros',porque:'Para ler enquanto espera.',preco:80,onde:'parede'},
+  tapete:{nome:'Tapete macio',porque:'Ele não escorrega.',preco:50,onde:'chao'},
+  planta:{nome:'Palmeira areca',porque:'É uma planta segura para cães e gatos.',preco:60,onde:'chao'},
+  arranhador:{nome:'Arranhador',porque:'Para o gato arranhar no lugar certo.',preco:90,onde:'chao'},
+  poltrona:{nome:'Poltrona',porque:'Para o tutor esperar sentado.',preco:120,onde:'chao'}
+};
+const PAREDES=[['#cfeaf6','azul'],['#d6efcf','verde'],['#ffe3a3','amarelo'],['#fbd5cc','rosa'],['#e3d5f0','lilás']];
+const lojaNova=()=>({aberta:false,dep:{},preco:{},lugares:Array(LOJA.lugares).fill(null)}),decorNova=()=>({parede:PAREDES[0][0],tem:{}}); // tem: enfeite → lugar (null é guardado)
 // ================= ONG (valores do jogo) =================
 // Sem lucro e sem prejuízo: o cofre da ONG só recebe doações e só paga coisas da ONG; a clínica nunca paga.
 // A doação do dia (no mínimo `base`) tem de cobrir o maior gasto do dia: vagas*(racao + 2*cuidado) + resgate. Ela para quando o cofre chega à reserva.
@@ -820,16 +880,17 @@ const clinicaPronta=dia=>({...clinicaNova(),aberta:true,inaugurou:dia,imovel:'sa
 const DIAS=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira'];
 // Quem joga devagar recebe menos clientes, com mais paciência: jogo.media é quanto dura um atendimento desta criança.
 const local=()=>IMOVEIS[jogo.clinica.imovel]||IMOVEIS.sala;
-const limiteEspera=()=>Math.max(REGRAS.espera,1.2*jogo.media)*local().calma,paciencia=()=>Math.max(REGRAS.paciencia,2*jogo.media)*local().calma;
+const calma=()=>local().calma*(1+CALMA_ENFEITE*Object.values(jogo.decor.tem).filter(v=>v!=null).length);
+const limiteEspera=()=>Math.max(REGRAS.espera,1.2*jogo.media)*calma(),paciencia=()=>Math.max(REGRAS.paciencia,2*jogo.media)*calma();
 function horaExtra(min){const m=Math.min(Math.floor(min-REGRAS.fecha),REGRAS.maxExtra);return m<=REGRAS.tolerancia?0:Math.ceil(m/30)/2}
 
 // ================= estado salvo =================
 const KEY='vdv-jogo4',KEYS_ANTIGAS=['vdv-jogo','vdv-entrega2']; // Entregas 3 e 2
-const jogoNovo=()=>({v:4,fase:'novo',painel:'hub',mkt:mktNovo(),ong:ongNova(),clinica:clinicaNova(),novas:[],dia:0,min:REGRAS.abre,caixa:NEGOCIO.inicial,at:0,soma:0,media:130,extra:false,fila:[],chegadas:[],amanha:[],atual:null,lida:null,av:null,hoje:null});
+const jogoNovo=()=>({v:4,fase:'novo',painel:'hub',mkt:mktNovo(),ong:ongNova(),loja:lojaNova(),decor:decorNova(),compra:null,clinica:clinicaNova(),novas:[],dia:0,min:REGRAS.abre,caixa:NEGOCIO.inicial,at:0,soma:0,media:130,extra:false,fila:[],chegadas:[],amanha:[],atual:null,lida:null,av:null,hoje:null});
 function lerJogo(d){
   const listas=d&&['fila','chegadas','amanha'].every(k=>Array.isArray(d[k]));
-  if(listas&&d.v===4&&d.clinica)return {...d,ong:{...ongNova(),...d.ong},mkt:{...mktNovo(),...d.mkt},clinica:{...clinicaNova(),...d.clinica}}; // a Entrega 4 não tinha marketing; a 5, cursos; a 7, ONG
-  if(listas&&d.v===3&&d.dia>0)return {...d,v:4,mkt:mktNovo(),ong:ongNova(),painel:'hub',novas:[],hoje:{...d.hoje,contas:[]},clinica:{...clinicaPronta(d.dia),daE3:true}}; // a clínica da Entrega 3 continua aberta
+  if(listas&&d.v===4&&d.clinica)return {...d,loja:{...lojaNova(),...d.loja},decor:{...decorNova(),...d.decor},ong:{...ongNova(),...d.ong},mkt:{...mktNovo(),...d.mkt},clinica:{...clinicaNova(),...d.clinica}}; // a Entrega 4 não tinha marketing; a 5, cursos; a 7, ONG; a 8, loja
+  if(listas&&d.v===3&&d.dia>0)return {...d,v:4,mkt:mktNovo(),ong:ongNova(),loja:lojaNova(),decor:decorNova(),painel:'hub',novas:[],hoje:{...d.hoje,contas:[]},clinica:{...clinicaPronta(d.dia),daE3:true}}; // a clínica da Entrega 3 continua aberta
   const n=jogoNovo();if(d&&!d.v&&typeof d.caixa==='number')Object.assign(n,{caixa:r2(n.caixa+d.caixa),at:d.at||0,soma:d.soma||0}); // o caixa da Entrega 2 vira poupança
   return n;
 }
@@ -1383,8 +1444,8 @@ function abrirDia(saudacao=N('dia-comeca','Bom dia! A clínica está aberta.')){
   while(horas.length<fichas.length)horas.push(horas[horas.length-1]+30);
   while(fichas.length<horas.length)fichas.push(sortearFicha(fichas,jogo.clinica.estreia.shift())); // quem remarcou vem primeiro
   fichas.forEach((f,i)=>f.chegou=horas[i]);
-  Object.assign(jogo,{dia:jogo.dia+1,min:R.abre,extra:false,fila:[],chegadas:fichas,amanha:[],atual:null,lida:null,av:null,quem:null,
-    hoje:{feitos:[],entrou:0,gastos:{shampoo:0,agua:0,energia:0,lamina:0,material:0},perdidos:[],vistos:0,extra:0,horas:0,contas:[]}});
+  Object.assign(jogo,{dia:jogo.dia+1,min:R.abre,extra:false,fila:[],chegadas:fichas,amanha:[],atual:null,lida:null,av:null,compra:null,quem:null,
+    hoje:{feitos:[],entrou:0,gastos:{shampoo:0,agua:0,energia:0,lamina:0,material:0},loja:{n:0,entrou:0,custo:0},perdidos:[],vistos:0,extra:0,horas:0,contas:[]}});
   jogo.ong.chamado=null;minis.clear();if(jogo.dia>1)for(const id in jogo.mkt.campanhas)if(jogo.mkt.campanhas[id]<jogo.dia)delete jogo.mkt.campanhas[id];passar(0);
   const p=provaHoje();abrirSala(p?`O curso terminou: ${CURSOS[p].nome}. Faça a prova no escritório!`:'',[saudacao,...(p?[N('curso-terminou','Seu curso terminou! Faça a prova no escritório.')]:[])]);
 }
@@ -1477,7 +1538,7 @@ function abrirSala(aviso='',antes=[]){
   if(decide)av.push(`Cada hora extra custa ${brl(R.horaExtra)}.`);
   if(quase&&n)av.push('Falta menos de 1 hora para fechar. Dá tempo de mais um?');
   $('dAviso').textContent=av.filter(Boolean).join(' ');
-  desenharFila(pode);
+  desenharFila(pode);const D=jogo.decor,mostra=D.parede!==PAREDES[0][0]||Object.values(D.tem).some(v=>v!=null);$('cSala').classList.toggle('hide',!mostra);if(mostra)cenaSala($('cSala').getContext('2d'));
   marcaNoTopo();dizer([...antes,...(foram.length?[N('foi-embora','Um cliente cansou de esperar e foi embora.')]:[]),N(id,txt)]);
 }
 let ocupado=false;
@@ -1501,7 +1562,7 @@ $('bFechar').onclick=()=>{
   fecharDiaOng();abrirFim();
 };
 function abrirFim(falas=null){
-  const H=jogo.hoje,g=H.gastos,gasto=g.shampoo+g.agua+g.energia+g.lamina+(g.material||0)+(g.equipe||0)+H.extra,lucro=r2(H.entrou-gasto),n=H.feitos.length;
+  const H=jogo.hoje,g=H.gastos,gasto=g.shampoo+g.agua+g.energia+g.lamina+(g.material||0)+(g.equipe||0)+H.extra,V=H.loja||{n:0,entrou:0,custo:0},lucro=r2(H.entrou+V.entrou-V.custo-gasto),n=H.feitos.length;
   $('fTitulo').textContent=`Fim da ${DIAS[(jogo.dia-1)%5].toLowerCase()}, dia ${jogo.dia}`;
   const est='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="currentColor"/></svg>';
   $('fFeitos').replaceChildren(...H.feitos.map(f=>{const d=document.createElement('div'),e=document.createElement('span'),q=document.createElement('small'),b=document.createElement('b');
@@ -1509,7 +1570,7 @@ function abrirFim(falas=null){
   const vermelho=jogo.caixa<0;
   const notas=[...(vermelho?['O caixa ficou no vermelho: a clínica está devendo. Com mais atendimentos, ela se recupera.']:[]),...(H.quitou?['Você terminou de pagar um empréstimo. Parabéns!']:[]),...(n?[]:['Nenhum pet foi atendido hoje.']),...H.perdidos.map(p=>p.por==='preco'?`${p.tutor} achou caro e foi embora.`:`${p.tutor} e ${p.nome} cansaram de esperar.`),...jogo.amanha.map(f=>`${f.tutor} e ${f.nome} voltam amanhã.`)];
   $('fNotas').replaceChildren(...notas.map(x=>{const l=document.createElement('li');l.textContent=x;return l}));
-  linhas($('fContas'),[[`Você recebeu (${n} ${n===1?'pet':'pets'})`,brl(H.entrou)],['Shampoo','− '+brl(g.shampoo)],['Água','− '+brl(g.agua)],['Energia do secador','− '+brl(g.energia)],
+  linhas($('fContas'),[[`Você recebeu (${n} ${n===1?'pet':'pets'})`,brl(H.entrou)],...(V.n?[[`Vendas da loja (${V.n} ${V.n===1?'produto':'produtos'})`,brl(V.entrou)],['Quanto esses produtos custaram','− '+brl(V.custo)]]:[]),['Shampoo','− '+brl(g.shampoo)],['Água','− '+brl(g.agua)],['Energia do secador','− '+brl(g.energia)],
     ...(g.lamina?[['Desgaste da lâmina','− '+brl(g.lamina)]]:[]),...(g.material?[['Material e exames','− '+brl(g.material)]]:[]),...(g.equipe?[['Parte de quem ajudou','− '+brl(g.equipe)]]:[]),...(H.extra?[[`Hora extra (${duracao(H.horas*60)})`,'− '+brl(H.extra)]]:[]),
     [lucro<0?'Prejuízo do dia':'Lucro do dia',brl(Math.abs(lucro)),1],...H.contas.map(([a,v])=>[a,'− '+brl(v)]),['Caixa da clínica',brl(jogo.caixa),1]]);
   $('bAmanha').textContent=`Começar o dia ${jogo.dia+1}`;
@@ -1588,6 +1649,8 @@ const DICAS={ // [título, explicação falada ao abrir]
   video:['Vídeo','Faça um vídeo para mostrar como é o banho na sua clínica.'],
   cursos:['Cursos','Estude para cuidar de outros bichos e fazer coisas novas.'],
   aula:['Aula','Preste atenção: depois tem três perguntas.'],
+  loja:['Loja','Compre produtos, arrume a prateleira e escolha o preço.'],
+  decora:['Decoração','Deixe a sala de espera bem bonita. Quem espera fica mais calmo!'],
   ong:['ONG','A ONG ajuda bichos que precisam. Quem paga são as doações.'],
   adocao:['Adoção','Toda família é boa. Ache a que combina mais!'],
   vistoria:['Vistoria','Arrume a clínica para a fiscal: ache os problemas e toque neles.']
@@ -1612,8 +1675,8 @@ const nomeClinica=()=>(jogo.clinica.logo?.nome||'').trim()||'Minha clínica';
 function marcaNoTopo(){
   const c=jogo.clinica,tem=c.marcaOk&&c.logo;$('hLogo').classList.toggle('hide',!tem);
   $('hLogo').innerHTML=tem?logoSVG(c.logo):'';
-  const d=quem(eu),a=tela!=='start'&&jogo.atual&&quem(jogo.atual.por);
-  $('hSub').textContent=a?`${a.apelido} ajuda na clínica de ${d?.apelido}`:[d?.apelido,tem&&nomeClinica()].filter(Boolean).join(' · ')||'Entrega 8: ONG e resgates';
+  const d=quem(eu),a=tela!=='start'&&quem((jogo.atual||jogo.compra)?.por);
+  $('hSub').textContent=a?`${a.apelido} ajuda na clínica de ${d?.apelido}`:[d?.apelido,tem&&nomeClinica()].filter(Boolean).join(' · ')||'Entrega 9: loja e decoração';
 }
 function fachada(tipo,placa=true){
   const c=jogo.clinica,j=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#bfe6f5" stroke="#fff" stroke-width="5"/>`,
@@ -1638,7 +1701,7 @@ const el=(tag,p={},...f)=>{const e=document.createElement(tag);
   e.append(...f.flat().filter(x=>x!=null&&x!==false));return e};
 let confirma=null,bValor=1000,bSemanas=8,vistMsg='',vistDica=0;
 function abrirObra(painel='hub',antes=[]){
-  jogo.painel=painel;confirma=null;vistMsg='';escolha=null;errou='';filme=null;irPara('obra');desenharObra();
+  jogo.painel=painel;confirma=null;vistMsg='';escolha=null;errou='';filme=null;naMao=null;irPara('obra');desenharObra();
   const p=proximoPasso(),fala=painel==='aula'&&curso(jogo.aula)?falaAula():painel==='hub'?N('obra-'+p,PASSOS[p][0]):N('painel-'+painel,DICAS[painel][1]);
   dizer([...antes,fala]);
 }
@@ -1726,7 +1789,127 @@ function cenaFamilia(c,x,comPet){ // a casa mostra o que o texto diz: quintal, t
   if(T.amigos===true||T.unico===false)bichinhoDaCasa(c,90,460);
 }
 function telaFamilia(x){const c=el('canvas',{width:400,height:240,role:'img','aria-label':x.nome}),k=c.getContext('2d');k.scale(.5,.5);cenaFamilia(k,x);return c}
+// ================= loja: estoque, prateleira e venda =================
+let naMao=null; // produto escolhido no depósito
+const naPrat=id=>jogo.loja.lugares.filter(x=>x===id).length,noDep=id=>jogo.loja.dep[id]||0;
+const precoDe=id=>jogo.loja.preco[id]??r5((PRODUTOS[id].faixa[0]+PRODUTOS[id].faixa[1])/2);
+const lojaVazia=()=>jogo.loja.aberta&&!jogo.loja.lugares.some(Boolean);
+function statusLoja(){const L=jogo.loja,n=L.lugares.filter(Boolean).length;return !L.aberta?'Vender produtos para os pets':n?`${n} de ${LOJA.lugares} lugares cheios`:'A prateleira está vazia!'}
+function statusDecora(){const n=Object.keys(jogo.decor.tem).length;return n?`${n} de ${Object.keys(ENFEITES).length} enfeites`:'Enfeitar a sala de espera'}
+const telaProduto=(id,n=120)=>{const c=el('canvas',{width:n,height:n,'aria-hidden':'true'}),k=c.getContext('2d');k.scale(n/100,n/100);desenharProduto(k,id);return c};
+function guardarNaPrat(id,i){const L=jogo.loja;if(!noDep(id)||L.lugares[i])return false;L.lugares[i]=id;L.dep[id]--;if(!L.dep[id]&&naMao===id)naMao=null;return true}
+function encherPrat(){ // põe primeiro o produto que menos aparece
+  for(let i=0;i<LOJA.lugares;i++)if(!jogo.loja.lugares[i]){const id=Object.keys(PRODUTOS).filter(noDep).sort((a,b)=>naPrat(a)-naPrat(b))[0];if(!id)break;guardarNaPrat(id,i)}
+}
+// Depois do atendimento, o tutor pode olhar a loja. Só leva o que está na prateleira; caro demais, ele não leva.
+function querComprar(f,nota,sempre=false){
+  const L=jogo.loja,esp=RACAS.find(r=>r.nome===f.raca).esp,ids=Object.keys(PRODUTOS).filter(id=>PRODUTOS[id].para.includes(esp));
+  if(!L.aberta||nota<3||!ids.length||!sempre&&Math.random()>=LOJA.chance)return {compra:null,aviso:''};
+  const n=1+(Math.random()<LOJA.itens[0])+(Math.random()<LOJA.itens[1]),itens=[];let total=0,caro='',falta='';
+  for(const id of ids.map(id=>[Math.random(),id]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1])){
+    const {faixa:[a,b],um}=PRODUTOS[id],p=precoDe(id),lim=b*f.folga;
+    if(!naPrat(id)){falta=um;continue}
+    if(p>b&&(p>=lim||Math.random()<LOJA.recusa+(1-LOJA.recusa)*(p-b)/(lim-b))){caro=um;continue}
+    if(p<=b&&Math.random()<LOJA.recusa*clamp((p-a)/(b-a))||itens.length&&total+p>LOJA.teto)continue;
+    itens.push({id,preco:p});total+=p;
+  }
+  return {compra:itens.length?{itens,total,tutor:f.tutor,fem:f.fem,sem:f.sem,por:f.por||null,et:itens.length>1?'soma':'troco'}:null,
+    aviso:caro?`${f.tutor} queria ${caro} da loja, mas achou caro.`:!itens.length&&falta?`${f.tutor} procurou ${falta} na loja, mas não tinha na prateleira.`:''};
+}
+// Três valores para escolher: o certo e dois parecidos.
+function tresValores(certo){
+  const set=new Set([certo]),cand=[certo+5,certo-5,certo+10,certo-10,certo+20].filter(v=>v>0);
+  while(set.size<3&&cand.length)set.add(cand.splice(Math.floor(Math.random()*cand.length),1)[0]);
+  return [...set].sort(()=>Math.random()-.5);
+}
+function abrirVenda(){irPara('venda');desenharVenda([falaVenda('loja-quer','Vou levar da loja também!')])}
+const falaVenda=(chave,texto)=>{const C=jogo.compra,v=C.fem?'tutora':'tutor';return [v+'-'+chave,texto,v,C.sem]};
+function desenharVenda(antes=[]){
+  const C=jogo.compra,soma=C.et==='soma',{pago,notas}=notasPara(C.total),uma=notas.length===1,obr=C.fem?'Obrigada':'Obrigado',aj=quem(C.por);
+  marcaNoTopo();$('vdQuem').textContent=aj?`Quem está no caixa: ${aj.apelido}`:'';$('vdMsg').textContent='';
+  $('vdFala').textContent=soma?`${C.tutor}: Vou levar da loja também!`:`${C.tutor}: ${obr}! Deu ${brl(C.total)}. Vou pagar com ${uma?'uma nota de '+brl(pago):brl(pago)+', em '+notas.length+' notas'}.`;
+  $('vdItens').replaceChildren(...C.itens.map(x=>el('div',{},telaProduto(x.id),el('div',{},PRODUTOS[x.id].nome),el('div',{class:'preco'},brl(x.preco)))));
+  $('vdNota').replaceChildren(...(soma?[]:notas.map(n=>el('div',{class:'note'},brl(n)))));
+  $('vdPerg').textContent=soma?'Some os preços. Quanto deu tudo?':`Quanto de troco você devolve? (${brl(pago)} − ${brl(C.total)})`;
+  const certo=soma?C.total:pago-C.total,ordem=C.itens.map(x=>x.preco).sort((a,b)=>b-a);
+  $('vdOpts').replaceChildren(...tresValores(certo).map(v=>{const b=el('button',{class:'alt',onclick:()=>{
+    if(tela!=='venda'||jogo.compra!==C||C.et!==(soma?'soma':'troco'))return;
+    if(v!==certo){b.disabled=true;$('vdMsg').style.color='var(--coral)';$('vdMsg').textContent=soma?`Quase! Comece por ${brl(ordem[0])}. Depois some ${ordem.slice(1).map(brl).join(' e ')}.`:`Hmm, confira de novo: ${brl(pago)} menos ${brl(C.total)}.`;
+      return dizer([soma?N('soma-errada','Quase! Some de novo, um preço de cada vez.'):N('troco-errado','Confira de novo a conta.')])}
+    if(soma){C.et='troco';salvar();return desenharVenda([N('soma-certa','Conta certinha!')])}
+    vender();$('vdOpts').querySelectorAll('button').forEach(x=>x.disabled=true);$('vdMsg').style.color='#1f8a4c';$('vdMsg').textContent=`Troco certinho! ${brl(C.total)} no caixa.`;dizer([N('troco-certo','Troco certinho!')]);
+    setTimeout(()=>{if(tela==='venda'&&!jogo.compra)abrirSala()},1300)}},brl(v));return b}));
+  dizer([...antes,...(soma?[N('loja-soma','Some os preços. Quanto deu tudo?')]:[uma?falaVenda('pagar',`${obr}! Vou pagar com esta nota.`):falaVenda('pagar-notas',`${obr}! Vou pagar com estas notas.`),N('troco-pergunta','Quanto de troco você devolve?')])]);
+}
+function vender(){ // o dinheiro entra uma vez só: a compra acaba aqui
+  const C=jogo.compra,L=jogo.loja,V=jogo.hoje.loja??={n:0,entrou:0,custo:0};jogo.compra=null;
+  for(const x of C.itens){const i=L.lugares.indexOf(x.id);if(i>=0)L.lugares[i]=null;V.custo+=PRODUTOS[x.id].custo}
+  V.n+=C.itens.length;V.entrou=r2(V.entrou+C.total);jogo.caixa=r2(jogo.caixa+C.total);
+  passar(REGRAS.pagamento);showStats();salvar();
+}
+function desenharProduto(c,id){ // 100 x 100
+  const cx=(cor,x,y,w,h,r)=>{c.fillStyle=cor;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()},pata=(cor,x,y,s)=>{bola(c,cor,x,y+s*.35,s*.55,s*.45);for(const [a,b] of [[-.6,-.25],[-.22,-.6],[.22,-.6],[.6,-.25]])bola(c,cor,x+a*s,y+b*s,s*.2,s*.26)};
+  bola(c,'rgba(80,50,20,.18)',50,94,40,5);
+  if(id==='racao'){cx('#ff8a5c',22,14,56,80,8);cx('#e06a3c',22,14,56,11,[8,8,2,2]);bola(c,'#fff7e6',50,56,22);pata('#a9682a',50,56,16)}
+  else if(id==='brinquedo'){vol(c,'#36a3e8',50,60,32);c.save();c.beginPath();c.arc(50,60,32,0,7);c.clip();curva(c,'#f6c945',9,14,48,50,72,88,48);c.restore();bola(c,'rgba(255,255,255,.6)',39,44,7,5)}
+  else if(id==='roupinha'){c.fillStyle='#c9405a';c.beginPath();c.moveTo(36,22);c.lineTo(64,22);c.lineTo(94,42);c.lineTo(83,60);c.lineTo(73,54);c.lineTo(75,90);c.lineTo(25,90);c.lineTo(27,54);c.lineTo(17,60);c.lineTo(6,42);c.closePath();c.fill();
+    bola(c,'#8f2a40',50,23,14,6);curva(c,'#fff',6,35,21,50,37,65,21);tracos(c,'#fff',5,[8,44,18,58],[92,44,82,58],[27,87,73,87]);coracaoSVG(c,50,58,12,'#fff')}
+  else if(id==='caminha'){vol(c,'#8d79c9',50,66,44,27);bola(c,'#5f4c9c',50,59,33,16);bola(c,'#f4ecff',50,62,29,13);for(const x of [38,50,62])bola(c,'#ffffff',x,59,10,7)}
+  else if(id==='casinha'){cx('#e7a43c',20,46,60,48,4);c.fillStyle='#b5553f';c.beginPath();c.moveTo(8,50);c.lineTo(50,12);c.lineTo(92,50);c.closePath();c.fill();c.fillStyle='#5b3820';c.beginPath();c.moveTo(36,94);c.lineTo(36,72);c.arc(50,72,14,Math.PI,0);c.lineTo(64,94);c.fill();bola(c,'#fff7e6',50,38,6)}
+}
+// ================= decoração da sala de espera =================
+const LUGAR_X=[110,300,500,690],ondeFica=(onde,k)=>Object.keys(ENFEITES).find(id=>ENFEITES[id].onde===onde&&jogo.decor.tem[id]===k);
+function porEnfeite(id){const k=[0,1,2,3].find(k=>!ondeFica(ENFEITES[id].onde,k));jogo.decor.tem[id]=k??null}
+function mudarEnfeite(id){ // vai para o lugar do lado; se tiver outro enfeite lá, os dois trocam
+  const T=jogo.decor.tem,k=T[id],n=(k+1)%4,o=ondeFica(ENFEITES[id].onde,n);T[id]=n;if(o)T[o]=k;
+}
+function cenaSala(c){ // 800 x 300
+  const D=jogo.decor;c.clearRect(0,0,800,300);c.fillStyle=D.parede;c.fillRect(0,0,800,210);c.fillStyle='rgba(255,255,255,.35)';for(let x=0;x<800;x+=80)c.fillRect(x,0,40,210);
+  c.fillStyle='#d9b98a';c.fillRect(0,210,800,90);c.fillStyle='#fff';c.fillRect(0,204,800,10);
+  for(const id of ['tapete',...Object.keys(ENFEITES).filter(x=>x!=='tapete')])if(D.tem[id]!=null)desenharEnfeite(c,id,LUGAR_X[D.tem[id]]);
+}
+function desenharEnfeite(c,id,x){
+  const cx=(cor,a,b,w,h,r=0)=>{c.fillStyle=cor;c.beginPath();c.roundRect(x+a,b,w,h,r);c.fill()};
+  if(id==='quadro'){cx('#a9682a',-52,40,104,92,6);cx('#fff7e6',-43,49,86,74,3);bola(c,'#ff6b57',x,98,18,14);for(const [a,b] of [[-20,80],[-7,69],[7,69],[20,80]])bola(c,'#ff6b57',x+a,b,6,8)}
+  else if(id==='nuvens'){for(const [a,b,s] of [[-56,84,.9],[2,44,.9],[58,78,.8]]){tracos(c,'#9fb0b8',2,[x+a,0,x+a,b]);for(const [p,q,r] of [[-18,4,14],[0,-4,19],[18,4,14]])bola(c,'#fff',x+a+p*s,b+q*s,r*s)}}
+  else if(id==='luzinhas'){curva(c,'#5d6d6b',3,x-88,24,x-44,74,x,34,x+44,74,x+88,24);[[-74,38,'#ff6b57'],[-48,50,'#f6c945'],[-22,45,'#36a3e8'],[22,45,'#7bc96f'],[48,50,'#e86aa6'],[74,38,'#f6c945']].forEach(([a,b,cor])=>{bola(c,cor,x+a,b+9,8,11);bola(c,'rgba(255,255,255,.7)',x+a-2,b+6,2.5,4)})}
+  else if(id==='estante'){cx('#a9682a',-74,112,148,10,3);cx('#a9682a',-74,60,148,8,3);['#ff6b57','#2b8fd6','#f6c945','#7c4a9e','#1f8a4c','#e86aa6'].forEach((cor,i)=>{const h=30+i%3*5;cx(cor,-64+i*17,112-h,14,h,2)});cx('#fff',44,88,22,24,5);['#2b8fd6','#1f8a4c','#ff6b57'].forEach((cor,i)=>cx(cor,-10+i*22,34,17,26,2))}
+  else if(id==='tapete'){bola(c,'#c9405a',x,264,96,24);bola(c,'#ffe3a3',x,264,78,18);bola(c,'#e8798c',x,264,58,12)}
+  else if(id==='planta'){for(const [a,b] of [[-62,128],[-40,96],[-14,78],[14,78],[40,96],[62,128]]){curva(c,'#3f9a55',7,x,214,x+a*.3,b,x+a,b+18);for(let i=1;i<6;i++){const k=i/6,px=x+a*k*k*.9+a*.1*k,py=214+(b+10-214)*k*(1.35-.35*k);tracos(c,'#5fb06b',5,[px-13,py+9,px,py,px+13,py+9])}}cx('#e07a4a',-28,212,56,56,[4,4,16,16]);cx('#c9622f',-33,206,66,13,5)}
+  else if(id==='arranhador'){cx('#8d79c9',-56,254,112,18,8);cx('#e3c79a',-13,118,26,138,4);for(let y=126;y<252;y+=11)tracos(c,'#c4a06a',3,[x-11,y,x+11,y+4]);cx('#8d79c9',-46,104,92,18,9);tracos(c,'#7c8a92',2,[x+34,122,x+34,154]);bola(c,'#ff6b57',x+34,162,9)}
+  else if(id==='poltrona'){cx('#5b3820',-50,254,12,20,3);cx('#5b3820',38,254,12,20,3);cx('#2b8f8a',-54,130,108,110,26);cx('#3aa8a2',-44,200,88,44,14);cx('#237a75',-70,178,30,80,14);cx('#237a75',40,178,30,80,14);cx('#f6c945',-20,170,40,36,9)}
+}
 const PAINEIS={
+  loja(){
+    const L=jogo.loja,muda=f=>()=>{if(tela!=='obra'||jogo.painel!=='loja')return;f();salvar();desenharObra()};
+    if(!L.aberta)return [el('div',{class:'itens'},item({nome:'Montar a loja',porque:'Uma prateleira na recepção. Depois do atendimento, alguns tutores vão querer comprar.'},false,'',
+      ...botaoPagar('Montar por',LOJA.prateleira,()=>L.aberta=true,[N('loja-abriu','Sua loja está pronta! Agora compre os produtos.')])))];
+    const ids=Object.keys(PRODUTOS),dep=ids.filter(noDep),vagos=L.lugares.some(x=>!x);
+    if(naMao&&!noDep(naMao))naMao=null;
+    return [el('div',{class:'sub',role:'status'},!L.lugares.some(Boolean)&&!dep.length?'A loja está sem produtos. Compre alguns aqui embaixo!':dep.length&&vagos?(naMao?`Toque num lugar vazio para pôr: ${PRODUTOS[naMao].nome}.`:'Escolha um produto do depósito para pôr na prateleira.'):dep.length?'A prateleira está cheia!':'O depósito está vazio.'),
+      el('div',{class:'prat'},L.lugares.map((id,i)=>id?el('button',{'aria-label':`${PRODUTOS[id].nome}, ${brl(precoDe(id))}. Tocar guarda no depósito.`,onclick:muda(()=>{L.lugares[i]=null;L.dep[id]=noDep(id)+1})},telaProduto(id),el('span',{class:'preco'},brl(precoDe(id))))
+        :el('button',{class:'vago'+(naMao?' pode':''),disabled:!naMao,'aria-label':'Lugar vazio '+(i+1),onclick:muda(()=>guardarNaPrat(naMao,i))},naMao?'Pôr aqui':'Vazio'))),
+      dep.length>0&&el('div',{class:'sub rot',style:'padding-bottom:6px'},'Depósito'),
+      dep.length>0&&el('div',{class:'deposito'},dep.map(id=>el('button',{'aria-pressed':String(naMao===id),onclick:()=>{naMao=naMao===id?null:id;desenharObra()}},telaProduto(id),PRODUTOS[id].nome,el('b',{},`Tem ${noDep(id)}`)))),
+      dep.length>0&&vagos&&el('div',{class:'bar',style:'padding-top:0'},el('button',{class:'alt',onclick:muda(encherPrat)},'Encher a prateleira')),
+      el('div',{class:'itens'},ids.map(id=>{const x=PRODUTOS[id],p=precoDe(id),g=p-x.custo,tem=noDep(id)+naPrat(id),cheio=tem+x.caixa>LOJA.maximo,poe=v=>muda(()=>L.preco[id]=clamp(p+v,5,300));
+        return el('div',{class:'item'},el('div',{class:'prod'},telaProduto(id),el('div',{},el('h3',{},x.nome),el('div',{class:'tip'},x.desc),el('div',{class:'rot'},`Você tem ${tem}`))),
+          el('div',{},el('div',{class:'rot'},'Seu preço'),el('div',{class:'price'},el('button',{class:'alt','aria-label':'Diminuir o preço: '+x.nome,disabled:p<=5,onclick:poe(-5)},'−'),el('output',{style:'font:800 28px "Baloo 2",sans-serif;min-width:92px;text-align:center'},brl(p)),el('button',{class:'alt','aria-label':'Aumentar o preço: '+x.nome,disabled:p>=300,onclick:poe(5)},'+')),
+            el('div',{class:'tip'},`Na região: de ${brl(x.faixa[0])} a ${brl(x.faixa[1])}.`),
+            el('div',{class:g>0?'ok':'warn'},g>0?`Você paga ${brl(x.custo)} e ganha ${brl(g)} em cada venda.`:g?`Você paga ${brl(x.custo)}: assim perde ${brl(-g)} em cada venda.`:`Você paga ${brl(x.custo)}: assim não ganha nada.`)),
+          ...(cheio?[el('div',{class:'tip'},'Já tem bastante. Venda antes de comprar mais.')]:botaoPagar(`Comprar ${x.caixa} por`,x.custo*x.caixa,()=>{L.dep[id]=noDep(id)+x.caixa;naMao??=id},[N('loja-chegou','Chegou! Agora arrume na prateleira.')])))}))].filter(Boolean);
+  },
+  decora(){
+    const D=jogo.decor,aqui=()=>tela==='obra'&&jogo.painel==='decora',muda=f=>()=>{if(!aqui())return;f();salvar();desenharObra()};
+    const cv=el('canvas',{width:800,height:300,role:'img','aria-label':'A sala de espera. Toque num enfeite para mudar de lugar.',style:'cursor:pointer',onclick:e=>{
+      const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800,y=(e.clientY-r.top)/r.height*300,k=LUGAR_X.reduce((m,v,i)=>Math.abs(v-x)<Math.abs(LUGAR_X[m]-x)?i:m,0);
+      const id=ondeFica(y<150?'parede':'chao',k);if(id)muda(()=>mudarEnfeite(id))()}});cenaSala(cv.getContext('2d'));
+    return [cv,el('div',{class:'sub',style:'padding-top:10px'},'Toque num enfeite para mudar de lugar.'),
+      el('div',{class:'sub'},el('div',{class:'rot'},'Cor da parede (de graça)'),el('div',{class:'esc',style:'padding-top:6px'},PAREDES.map(([v,n])=>el('button',{class:'cor','aria-label':n,title:n,'aria-pressed':String(D.parede===v),style:'background:'+v,onclick:muda(()=>D.parede=v)})))),
+      el('div',{class:'itens'},Object.entries(ENFEITES).map(([id,x])=>{const tem=id in D.tem,posto=tem&&D.tem[id]!=null;
+        return item(x,tem,tem?(posto?'✓ Na sala':'Guardado'):'',...(tem?[posto?el('button',{class:'alt',onclick:muda(()=>mudarEnfeite(id))},'Mudar de lugar'):null,el('button',{class:'alt',onclick:muda(()=>posto?D.tem[id]=null:porEnfeite(id))},posto?'Guardar':'Pôr na sala')]
+          :botaoPagar('Comprar por',x.preco,()=>porEnfeite(id),[N('decora-comprou','Ficou lindo!')])))}))];
+  },
   ong(){
     const o=jogo.ong,T=o.total;
     if(!o.nome)return [el('div',{class:'bar'},el('div',{class:'hint'},'Que nome vai ter a sua ONG?')),
@@ -1769,7 +1952,7 @@ const PAINEIS={
       ...(c.aberta?[]:[['reforma',reformaOk(),c.imovel?conta(local().reforma,pronto):'Escolha o imóvel antes',!!c.imovel],
         ['licencas',licencasOk(),c.imovel?conta(L,licencaOk):'Escolha o imóvel antes',!!c.imovel]]),
       ...(!c.aberta?[]:[['cursos',false,provaHoje()?'A prova é hoje!':estudando()?'Estudando: '+CURSOS[estudando()].nome:`${Object.keys(CURSOS).filter(feito).length} de ${Object.keys(CURSOS).length} diplomas`,true],['avaliacoes',false,avisoAval(),true],['rede',false,`${jogo.mkt.seguidores} seguidores`,true],
-        ['campanhas',false,ativas().length?ativas().length+' no ar':'Nenhuma no ar',true],['video',false,jogo.mkt.video?'Falta terminar':'Mostrar a clínica',true],['ong',false,statusOng(),true]]),
+        ['campanhas',false,ativas().length?ativas().length+' no ar':'Nenhuma no ar',true],['video',false,jogo.mkt.video?'Falta terminar':'Mostrar a clínica',true],['loja',false,statusLoja(),true],['decora',false,statusDecora(),true],['ong',false,statusOng(),true]]),
       ['banco',false,c.emprestimos.length?`Faltam ${c.emprestimos.reduce((a,e)=>a+e.restam,0)} parcelas`:'Pegar dinheiro emprestado',true]];
     return [
       el('div',{class:'topo'},el('h2',{},c.aberta?'Escritório':'Abrir a clínica'),el('div',{class:'rot'},`${DIAS[(jogo.dia-1)%5]}, dia ${jogo.dia}`)),
@@ -1779,7 +1962,7 @@ const PAINEIS={
       falta>0&&el('div',{class:'sub'},`Ainda falta pagar ${brl(falta)} para abrir. `+(falta>jogo.caixa?`No caixa tem ${brl(jogo.caixa)}: vão faltar ${brl(falta-jogo.caixa)}.`:`No caixa tem ${brl(jogo.caixa)}: vão sobrar ${brl(jogo.caixa-falta)}.`)),
       c.aberta&&medidorProcura(),
       c.aberta&&somaContas()>0&&el('div',{class:'sub'},`Próximas contas: ${contasSemana().map(([a,v])=>`${a}, ${brl(v)}`).join('; ')}. Vencem ${vencimento()===jogo.dia?'hoje':quando(vencimento())}.`),
-      el('div',{class:'passos'},...partes.map(([id,ok,st,livre])=>el('button',{class:'passo'+(ok?' pronto':'')+(id===p||id==='cursos'&&provaHoje()||id==='ong'&&jogo.ong.animais.some(podeAdotar)?' vez':''),disabled:!livre,onclick:()=>abrirObra(id)},el('b',{},DICAS[id][0]),el('span',{},(ok&&!c.aberta?'✓ ':'')+st))))
+      el('div',{class:'passos'},...partes.map(([id,ok,st,livre])=>el('button',{class:'passo'+(ok?' pronto':'')+(id===p||id==='cursos'&&provaHoje()||id==='loja'&&lojaVazia()||id==='ong'&&jogo.ong.animais.some(podeAdotar)?' vez':''),disabled:!livre,onclick:()=>abrirObra(id)},el('b',{},DICAS[id][0]),el('span',{},(ok&&!c.aberta?'✓ ':'')+st))))
     ].filter(Boolean);
   },
   imovel(){
@@ -2836,10 +3019,8 @@ function irPagamento(){
   $('pgFala').textContent=`${cli.fem?'Obrigada':'Obrigado'}! Ficou em ${brl(preco)}. Vou pagar com ${uma?'uma nota de '+brl(pago):brl(pago)+', em '+notas.length+' notas'}.`;
   $('pgNota').replaceChildren(...notas.map(n=>{const d=document.createElement('div');d.className='note';d.textContent=brl(n);return d}));
   $('pgPerg').textContent=`Quanto de troco você devolve? (${brl(pago)} − ${brl(preco)})`;
-  const set=new Set([troco]),cand=[troco+5,troco-5,troco+10,troco-10,troco+20].filter(v=>v>0);
-  while(set.size<3&&cand.length)set.add(cand.splice(Math.floor(Math.random()*cand.length),1)[0]);
   $('pgOpts').innerHTML='';$('pgMsg').textContent='';
-  [...set].sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('button');b.className='alt';b.textContent=brl(v);
+  tresValores(troco).forEach(v=>{const b=document.createElement('button');b.className='alt';b.textContent=brl(v);
     b.onclick=()=>{
       if(certo)return;
       if(v===troco){certo=true;$('pgMsg').textContent=`Troco certinho! ${cli.fem?'A cliente ficou impressionada.':'O cliente ficou impressionado.'}`;$('pgMsg').style.color='#1f8a4c';dizer([N('troco-certo','Troco certinho!')]);cli.troco=cli.troco!==false;setTimeout(()=>{if(tela==='pag')avaliar()},1300)}
@@ -2901,6 +3082,7 @@ function avaliar(){
   const M=jogo.mkt;
   M.avals.unshift({tutor:cli.tutor,pet:cli.nome,dia:jogo.dia,nota,frase:jogo.av.frase,resposta:null});M.avals.length=Math.min(30,M.avals.length);
   if(nota>=3){M.album.unshift({f:{...f,corte:cli.corte},nota,ok:null,postada:false});M.album.length=Math.min(6,M.album.length)}
+  const Q=querComprar(f,nota,new URLSearchParams(location.search).has('loja'));jogo.compra=Q.compra;jogo.av.loja=Q.aviso;
   jogo.atual=jogo.lida=null;
   abrirAvaliacao();
   dizer([N('nota-'+String(nota).replace('.','-'),`A nota foi ${NOTAS[nota]}.`),T('aval-'+nivelAv,AVAL[nivelAv]),...(mot?[T('motivo-'+mk[0],mot)]:[]),...(custos.equipe?[N('ajudou','Quem ajudou também ganhou uma parte!')]:[])]);
@@ -2914,12 +3096,14 @@ function abrirAvaliacao(){
   linhas($('avContas'),a.contas);
   if(a.dica){const r=document.createElement('p');r.className='tip';r.textContent='Dica: confira sempre o troco antes de devolver.';$('avContas').append(r)}
   if(a.ajuda)$('avContas').append(el('p',{class:'ok'},a.ajuda));
+  if(a.loja)$('avContas').append(el('p',{class:'rot'},a.loja));
+  $('bProx').textContent=jogo.compra?`${a.tutor} quer comprar na loja`:'Voltar para a sala de espera';
   irPara('av');
 }
-$('bProx').onclick=()=>{if(tela==='av')abrirSala()};
+$('bProx').onclick=()=>{if(tela==='av')jogo.compra?abrirVenda():abrirSala()};
 
 // ================= navegação, pausa e continuar =================
-const VISTAS={start:'vStart',obra:'vObra',sala:'vSala',rec:'vRec',banho:'vBanho',tosa:'vTosa',clin:'vClin',cons:'vCons',pag:'vPag',av:'vAv',fim:'vFim',resg:'vResg'};
+const VISTAS={start:'vStart',obra:'vObra',sala:'vSala',rec:'vRec',banho:'vBanho',tosa:'vTosa',clin:'vClin',cons:'vCons',pag:'vPag',av:'vAv',fim:'vFim',resg:'vResg',venda:'vVenda'};
 function irPara(f){
   if(f==='start')salvar();else jogo.fase=f;
   tela=f;for(const k in VISTAS)$(VISTAS[k]).classList.toggle('hide',k!==f);
@@ -2945,6 +3129,8 @@ function arrumar(j){ // tira raça ou cor que saiu do jogo
   if(j.atual&&!fichaVale(j.atual))j.atual=j.lida=null;
   j.ong.animais=j.ong.animais.filter(a=>fichaVale(a.f));if(j.ong.chamado&&!fichaVale(j.ong.chamado))j.ong.chamado=null;if(j.ong.resg&&!fichaVale(j.ong.resg.f)){j.ong.resg=null;if(j.fase==='resg')j.fase='fim'}
   const o=j.ong,ha=sem=>o.animais.some(a=>a.f.sem===sem);o.familias=o.familias.filter(x=>fichaVale(x.f)&&x.f.fam);if(!ha(o.adota))o.adota=null;
+  const L=j.loja;L.lugares=Array.from({length:LOJA.lugares},(_,i)=>L.lugares[i] in PRODUTOS?L.lugares[i]:null);for(const k in j.decor.tem)if(!ENFEITES[k])delete j.decor.tem[k];
+  if(j.compra&&!j.compra.itens.every(x=>x.id in PRODUTOS))j.compra=null;
   if(j.painel==='adocao'&&!o.adota&&!o.familias.length)j.painel='ong';
   if(j.atual?.abrigo&&!ha(j.atual.sem)){j.atual=j.lida=null;j.fase='obra';j.painel='ong'}
   return j;
@@ -3031,6 +3217,8 @@ function comecar(){
   const q=new URLSearchParams(location.search);
   if(q.has('pronta')||q.has('raca')){jogo.clinica=clinicaPronta(1);if(q.has('cursos'))for(const i in CURSOS)jogo.clinica.cursos[i]={ok:true};
     if(q.has('consulta')||q.has('caso'))jogo.clinica.servicos.consulta=true;
+    if(q.has('loja')){Object.assign(jogo.loja,{aberta:true,dep:{racao:3,brinquedo:3,roupinha:2,caminha:2,casinha:1}});encherPrat()}
+    if(q.has('decora'))for(const id in ENFEITES)porEnfeite(id);
     if(q.has('ong'))Object.assign(jogo.ong,{nome:ONG_NOMES[0],van:true,cofre:ONG.reserva,total:{doacoes:ONG.reserva+ONG.van,racao:0,resgates:0,van:ONG.van}});
     if(q.has('abrigo'))for(const [tipo,ok] of [['descuido',false],['arvore',true]])jogo.ong.animais.push({f:fichaResgate(tipo),dia:1-ONG.descanso,por:null,quem:null,banho:ok,exame:ok}); // para testar o abrigo e a adoção
     return abrirDia()}
@@ -3041,6 +3229,7 @@ async function continuar(){
   if(fase==='novo')return comecar();
   if(fase==='obra')return abrirObra(PAINEIS[jogo.painel]?jogo.painel:'hub');
   if(fase==='av'&&jogo.av)return abrirAvaliacao();
+  if(fase==='venda'&&jogo.compra)return abrirVenda();
   if(fase==='fim')return abrirFim();
   if(fase==='resg'){
     const R=jogo.ong.resg;if(!R)return abrirFim();
@@ -3058,7 +3247,7 @@ async function continuar(){
   abrirSala();
 }
 $('bAbrir').onclick=()=>entrar();
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={CONSULTAS,PARTES,LABS,DIAG,lupa,faltaPista,ONG,QUER,familiasPara,podeAdotar,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={LOJA,PRODUTOS,ENFEITES,querComprar,precoDe,encherPrat,limiteEspera,paciencia,desenharProduto,CONSULTAS,PARTES,LABS,DIAG,lupa,faltaPista,ONG,QUER,familiasPara,podeAdotar,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
 const boot=async d=>{
   jogadores=lerLista();const l=comNome();
   if(l.length&&!guardado(LISTA))salvarLista(); // o jogador criado pelos atalhos de teste

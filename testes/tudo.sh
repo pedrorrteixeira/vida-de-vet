@@ -37,7 +37,13 @@ abrigo-casas abrigo casas
 consulta-regras consulta regras
 consulta-telas consulta telas
 consulta-junto consulta junto
-consulta-desenhos lupas'
+consulta-desenhos lupas
+loja-fluxo loja fluxo
+loja-decora loja decora
+loja-velho loja velho
+loja-junto loja junto
+loja-dinheiro loja dinheiro
+loja-telas loja telas'
 for c in otite espinho micose carrapato acaro pulgas dente barriga vermes tosse cistite peso;do lista+=$'\n'"consulta-$c consulta casos $c";done
 grep -E -- "${1:-.}" <<<"$lista"|awk '{print 9400+NR,$0}'|xargs -P 10 -L 1 "$S/rodar.sh";c=$?
 [ $c = 0 ]&&echo "== tudo certo"||echo "== há falhas: veja testes/saida/<nome>/log";exit $c

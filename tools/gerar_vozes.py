@@ -109,6 +109,14 @@ NARRADOR = {
     "fim-dia": "Fim do dia! Veja quanto a clínica ganhou.",
     "fim-dia-prejuizo": "Hoje a clínica gastou mais do que ganhou. Amanhã vai ser melhor!",
     "pausa": "Jogo em pausa.",
+    "painel-loja": "Compre produtos, arrume a prateleira e escolha o preço.",
+    "painel-decora": "Deixe a sala de espera bem bonita. Quem espera fica mais calmo!",
+    "loja-abriu": "Sua loja está pronta! Agora compre os produtos.",
+    "loja-chegou": "Chegou! Agora arrume na prateleira.",
+    "loja-soma": "Some os preços. Quanto deu tudo?",
+    "soma-certa": "Conta certinha!",
+    "soma-errada": "Quase! Some de novo, um preço de cada vez.",
+    "decora-comprou": "Ficou lindo!",
     "painel-ong": "A ONG ajuda bichos que precisam. Quem paga são as doações.",
     "ong-fundou": "Sua ONG nasceu! As primeiras doações já chegaram.",
     "ong-van": "A van chegou! Agora a ONG já pode fazer resgates.",
@@ -569,6 +577,7 @@ def catalogo():
         f("caro", "Está caro demais! Pode baixar um pouco?")
         f("caro-ainda", "Ainda está caro para mim. Pode baixar mais?")
         f("desistiu", "Vou procurar outro lugar. Até mais!")
+        f("loja-quer", "Vou levar da loja também!")
         f("pagar", f"{'Obrigada' if fem else 'Obrigado'}! Vou pagar com esta nota.")
         f("pagar-notas", f"{'Obrigada' if fem else 'Obrigado'}! Vou pagar com estas notas.")
         f("sugestao-sim", f"Pode ser, {'adorei a ideia' if fem else 'gostei da ideia'}!")

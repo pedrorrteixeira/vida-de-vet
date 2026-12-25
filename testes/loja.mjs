@@ -1,0 +1,60 @@
+// Entrega 9.1: loja (estoque, prateleira, preço, venda) e decoração
+const modo=process.argv[3];
+const btn=async(re,sel='#vObra button')=>{const r=await ev(`(()=>{const b=[...document.querySelectorAll('${sel}')].filter(b=>!b.disabled&&b.getClientRects().length&&${re}.test(b.textContent+' '+(b.getAttribute('aria-label')||'')));if(!b[0])return false;b[0].click();return true})()`);if(!r)throw Error('sem botão '+re);await zz(50)};
+const item=(nome,re)=>ev(`(()=>{const i=[...document.querySelectorAll('.item')].find(i=>i.querySelector('h3')?.textContent==='${nome}'),b=[...i.querySelectorAll('button')].find(b=>${re}.test(b.textContent+' '+(b.getAttribute('aria-label')||'')));if(!b||b.disabled)return false;b.click();return true})()`);
+const loja=()=>J('.loja'),entra=async()=>{await cl('bAbrir');await zz(200)};
+const val=t=>ev(`(()=>{const b=[...document.querySelectorAll('#vdOpts button')].find(b=>b.textContent.replace(/\\u00a0/g,' ')==='R$ ${t}');if(!b)return false;b.click();return true})()`);
+const erra=t=>ev(`[...document.querySelectorAll('#vdOpts button')].find(b=>b.textContent.replace(/\\u00a0/g,' ')!=='R$ ${t}').click()`);
+const pago=async()=>(await txt('vdPerg')).match(/\d+/g).map(Number);
+// põe uma compra certa no lugar da sorteada
+const compra=ids=>ev(`(()=>{const j=__vdv.jogo,f=j.compra||{tutor:'Ana',fem:1,sem:5,por:null},it=${JSON.stringify(ids)}.map(id=>({id,preco:__vdv.precoDe(id)}));j.compra={...f,itens:it,total:it.reduce((a,x)=>a+x.preco,0),et:it.length>1?'soma':'troco'}})()`);
+try{await tam(1280,900);
+if(modo==='fluxo'){
+ await ir('&pronta&raca=Pug',true);await entra();await est('sala');await cl('bEscritorio');await est('obra');await btn('/^Loja/');let cx=await J('.caixa');
+ await btn('/^Montar por/');ok(await J('.caixa')===cx-300&&(await loja()).aberta,'montar custa R$ 300');await zz(150);await foto('vazia');
+ cx=await J('.caixa');ok(await item('Ração Nhoc Nhac','/^Comprar 3/'),'compra ração');ok(await J('.caixa')===cx-60&&(await loja()).dep.racao===3,'3 rações por R$ 60');
+ await btn('/Pôr aqui/');ok((await loja()).lugares[0]==='racao'&&(await loja()).dep.racao===2,'pôs na prateleira');await btn('/Tocar guarda/');ok((await loja()).lugares[0]===null&&(await loja()).dep.racao===3,'tocar guarda no depósito');
+ await item('Bolinha Pulapula','/^Comprar 3/');await item('Blusa Abracinho','/^Comprar 2/');await btn('/^Encher/');ok((await loja()).lugares.filter(Boolean).length===8,'encher usa os 8 lugares');
+ await item('Ração Nhoc Nhac','/^Comprar 3/');ok(!await item('Ração Nhoc Nhac','/^Comprar 3/'),'no máximo 6 de cada');
+ for(let i=0;i<4;i++)await item('Ração Nhoc Nhac','/Diminuir/');ok(/assim perde/.test(await ev(`document.querySelector('#oCorpo .item .warn')?.textContent`)),'avisa que perde dinheiro');for(let i=0;i<3;i++)await item('Ração Nhoc Nhac','/Aumentar/');ok((await loja()).preco.racao===30,'preço mudou para 30',(await loja()).preco.racao);await zz(150);await foto('cheia');
+ const antes=await loja();await ir('');await entra();await est('obra');ok(JSON.stringify(await loja())===JSON.stringify(antes),'loja salva e volta igual');
+ await btn('/^Voltar/');await btn('/^Voltar para a sala/');await est('sala');await atender1();await servir();await ev('__vdv.jogo.compra=null');await compra(['racao','brinquedo','roupinha']);
+ cx=await J('.caixa');await cl('bProx');await est('venda');ok(await vis('vVenda'),'abre o caixa da loja');await zz(100);await foto('soma');
+ await erra(100);ok(/Comece por R\$.50\. Depois some R\$.30 e R\$.20/.test(await txt('vdMsg')),'errar a soma ensina',await txt('vdMsg'));await ir('');await entra();await est('venda');ok(await J('.compra.et')==='soma'&&await J('.caixa')===cx,'reabre na soma');
+ ok(await val(100),'soma certa: 30+20+50');let [p,v]=await pago();ok(v===100&&p===150,'paga com sobra',p);await zz(100);await foto('troco');await ir('');await entra();await est('venda');ok(await J('.compra.et')==='troco','reabre no troco');[p,v]=await pago();
+ const l0=(await loja()).lugares;await erra(p-v);ok(/confira/.test(await txt('vdMsg'))&&await J('.caixa')===cx,'troco errado não cobra');await val(p-v);ok(await J('.caixa')===cx+100,'dinheiro entrou uma vez');await val(p-v);ok(await J('.caixa')===cx+100,'tocar de novo não paga outra vez');
+ const l1=(await loja()).lugares;ok(l0.filter(Boolean).length-l1.filter(Boolean).length===3,'saíram 3 da prateleira');await ir('');await entra();await est('sala');ok(await J('.caixa')===cx+100,'reabrir depois não paga de novo');
+ const H=await J('.hoje');ok(H.loja.n===3&&H.loja.entrou===100&&H.loja.custo===55,'fim do dia tem os números',JSON.stringify(H.loja));
+ await ev(`(()=>{const j=__vdv.jogo;j.fila=[];j.chegadas=[];__vdv.abrirSala()})()`);await cl('bFechar');await est('fim');const t=(await txt('fContas')).replace(/\u00a0/g,' ');ok(/Vendas da loja \(3 produtos\)R\$ 100Quanto esses produtos custaram− R\$ 55/.test(t),'mostra vendas e custo');
+ const g=H.gastos,lu=H.entrou+45-g.shampoo-g.agua-g.energia-g.lamina-g.material;ok(t.includes('Lucro do dia'+(await ev(`__vdv.brl(${Math.round(lu*100)/100})`)).replace(/\u00a0/g,' ')),'lucro do dia certo',lu);await foto('fim');
+ // sorteio: só leva o que tem, para o bicho certo, até R$ 200
+ await ir('&pronta&loja',true);await entra();const r=await ev(`(()=>{const V=__vdv,j=V.jogo,f=(r)=>({raca:r,folga:1.3,tutor:'Ana',fem:1,sem:1}),R=[];const roda=(r,n=4000)=>Array.from({length:n},()=>V.querComprar(f(r),5));
+  const c=roda('Pug'),g=roda('Gato vira-lata');R.push(c.every(x=>!x.compra||x.compra.itens.every(i=>j.loja.lugares.includes(i.id))&&new Set(x.compra.itens.map(i=>i.id)).size===x.compra.itens.length&&(x.compra.itens.length<2||x.compra.total<=100)));
+  R.push(g.some(x=>x.compra)&&!g.some(x=>x.compra?.itens.some(i=>i.id==='roupinha')));R.push(!roda('Cobra').some(x=>x.compra||x.aviso));R.push(!Array.from({length:500},()=>V.querComprar(f('Pug'),2)).some(x=>x.compra));
+  for(const k in V.PRODUTOS)j.loja.preco[k]=300;const a=roda('Pug');R.push(!a.some(x=>x.compra)&&a.some(x=>/achou caro/.test(x.aviso)));j.loja.lugares.fill(null);const b=roda('Pug');R.push(!b.some(x=>x.compra)&&b.some(x=>/não tinha/.test(x.aviso)));j.loja.aberta=false;R.push(!roda('Pug').some(x=>x.compra||x.aviso));return R})()`);
+ ['só leva o que está na prateleira, sem somar mais de R$ 100','gato não compra blusa','exótico não compra','nota baixa não compra','caro demais: não leva e avisa','faltou na prateleira: avisa','loja fechada: nada'].forEach((m,i)=>ok(r[i],m));
+}
+if(modo==='decora'){
+ await ir('&pronta',true);await entra();await est('sala');ok(!await vis('cSala'),'sem enfeite, a sala fica como antes');const c0=await ev('__vdv.paciencia()');await cl('bEscritorio');await est('obra');await btn('/^Decoração/');let cx=await J('.caixa'),soma=0;
+ for(const [id,x] of Object.entries(await ev('__vdv.ENFEITES'))){ok(await item(x.nome,'/^Comprar/'),'compra '+x.nome);soma+=x.preco}
+ ok(await J('.caixa')===cx-soma,'preço certo',soma);let T=await J('.decor.tem');ok(new Set(['quadro','nuvens','luzinhas','estante'].map(k=>T[k])).size===4&&new Set(['tapete','planta','arranhador','poltrona'].map(k=>T[k])).size===4,'um enfeite por lugar');
+ await item('Poltrona','/^Mudar/');T=await J('.decor.tem');ok(T.poltrona===0&&T.tapete===3,'troca de lugar');await clicar('#oCorpo canvas');await zz(80);const T2=await J('.decor.tem');ok(JSON.stringify(T)!==JSON.stringify(T2),'tocar na sala também muda');
+ await item('Quadro de patinha','/^Guardar/');ok(await J('.decor.tem.quadro')===null,'guarda');await item('Quadro de patinha','/^Pôr/');ok(await J('.decor.tem.quadro')!==null,'põe de volta');await btn('/lilás/');ok(await J('.caixa')===cx-soma,'parede é de graça');await ev('scrollTo(0,0)');await zz(150);await foto('sala-dec');
+ await btn('/^Voltar/');await btn('/^Voltar para a sala/');await est('sala');ok(await vis('cSala'),'a sala mostra os enfeites');ok(Math.abs(await ev('__vdv.paciencia()')-c0*1.24)<.01,'espera 24% mais calma');await zz(400);await foto('sala');await ir('');await entra();await est('sala');ok(await vis('cSala')&&await J('.decor.parede')==='#e3d5f0','volta igual');
+}
+if(modo==='velho'){ // jogo salvo na Entrega 8, sem loja, no meio da avaliação
+ await ir('&pronta&raca=Pug',true);await entra();await atender1();await servir();const s=await ev(`(()=>{const j=JSON.parse(JSON.stringify(__vdv.jogo));delete j.loja;delete j.decor;delete j.compra;delete j.hoje.loja;return JSON.stringify(j)})()`);
+ await cmd('Page.navigate',{url:'http://localhost:8000/README.md'});await zz(300);await ev(`localStorage.setItem('vdv-jogo4',${JSON.stringify(s)})`);await ir('');await entra();await est('av');ok(await J('.caixa')===JSON.parse(s).caixa,'caixa igual');await cl('bProx');await est('sala');
+ await cl('bEscritorio');await btn('/^Loja/');await btn('/^Montar/');await item('Ração Nhoc Nhac','/^Comprar/');await btn('/^Encher/');await compra(['racao']);await ev('__vdv.jogo.fase="venda"');const cx=await J('.caixa');await ir('');await entra();await est('venda');const [p,v]=await pago();ok(v===35,'um item só vai direto para o troco',v);await val(p-v);ok(await J('.caixa')===cx+35&&await J('.hoje.loja.n')===1,'vende no mesmo dia do jogo antigo');await est('sala');
+ await ev(`(()=>{const j=__vdv.jogo;j.fila=[];j.chegadas=[];__vdv.abrirSala()})()`);await cl('bFechar');await est('fim');await cl('bAmanha');await est('sala');
+}
+if(modo==='junto'){await ir('',true);await ev(`localStorage.setItem('vdv-jogadores',JSON.stringify({v:1,lista:[{id:'j1',apelido:'Cometa',simbolo:'pata',fundo:'#0f6e6a'},{id:'p2',apelido:'Panda',simbolo:'pata',fundo:'#7c4a9e'}]}))`);
+ await ir('&pronta&loja&raca=Pug');await btn('/Cometa/','.jog');await zz(300);await entra();await est('sala');await btn('/^Panda/','#vSala button');await atender1();await servir();await ev('__vdv.jogo.compra=null');await compra(['caminha']);await ev(`__vdv.jogo.compra.por='p2'`);
+ const rec=()=>ev(`Object.keys(localStorage).filter(k=>k.startsWith('vdv-ganho-p2-')).length`),n=await rec();await cl('bProx');await est('venda');ok(/Panda/.test(await txt('vdQuem')),'quem cuidou do pet fica no caixa');const [p,v]=await pago();await val(p-v);await est('sala');ok(n===1&&await rec()===1,'a venda é da clínica; a parte de quem ajuda é a do atendimento')}
+if(modo==='dinheiro'){await ir('&pronta&loja',true);await entra();
+ const r=await ev(`(()=>{const V=__vdv,j=V.jogo,P=V.PRODUTOS,N=20000,o={};for(const [n,f] of [['barato',x=>x[0]],['meio',x=>null],['caro da região',x=>x[1]],['20% acima',x=>Math.round(x[1]*1.2/5)*5]]){for(const k in P){const p=f(P[k].faixa);if(p)j.loja.preco[k]=p;else delete j.loja.preco[k]}j.loja.lugares=[...Object.keys(P),null,null,null];
+  let g=0,q=0,s=0;for(let i=0;i<N;i++){const c=V.querComprar(V.sortearFicha([]),5).compra;if(c){q++;s+=c.itens.length;for(const x of c.itens)g+=x.preco-P[x.id].custo}}o[n]=[g/N,q/N,s/N]}return o})()`);
+ for(const [n,[g,q,s]] of Object.entries(r))console.log(`   ${n}: R$ ${g.toFixed(1)} por cliente | ${Math.round(q*100)}% compram | ${s.toFixed(2)} itens | 4 clientes: R$ ${Math.round(g*4)} por dia, monta-se em ${(300/g/4).toFixed(1)} dias`);
+ ok(Object.values(r).every(x=>x[0]>0),'vender sempre rende');const m=300/r.meio[0]/4;ok(m>3&&m<15,'a prateleira se paga em tempo parecido com o consultório',m.toFixed(1));ok(r.barato[1]>r['20% acima'][1],'mais barato vende mais')}
+if(modo==='telas')for(const [w,h] of [[390,844],[844,390],[768,1024]]){await tam(w,h,true);await ir('&pronta&loja&decora&raca=Pug',true);await entra();const cabe=async m=>{await zz(250);ok(await ev('document.documentElement.scrollWidth<=innerWidth'),w+': '+m);const r=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});fs.writeFileSync(`${DIR}/t${w}-${m}.png`,Buffer.from(r.result.data,'base64'))};
+ await cabe('sala');await cl('bEscritorio');await cabe('escritorio');await btn('/^Loja/');await cabe('loja');await btn('/^Voltar/');await btn('/^Decoração/');await cabe('decora');await btn('/^Voltar/');await btn('/^Voltar para a sala/');await atender1();await servir();await ev('__vdv.jogo.compra=null');await compra(['racao','brinquedo','casinha']);await cl('bProx');await est('venda');await cabe('venda')}

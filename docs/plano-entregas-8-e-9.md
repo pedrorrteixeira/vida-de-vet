@@ -54,7 +54,7 @@ Tudo continua local, na mesma máquina, sem servidor. A etapa 7.2 fica para depo
 
 | Etapa | Pronta quando |
 | --- | --- |
-| 9.1 Loja e decoração | Comprar, pôr preço e vender, com o caixa certo |
+| 9.1 Loja e decoração (feita) | Comprar, pôr preço e vender, com o caixa certo |
 | 9.2 Hotel e creche | Uma hospedagem de 3 noites, salva e retomada no meio |
 | 9.3 Adestramento | Um pet aprende os três comandos |
 
