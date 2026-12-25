@@ -55,8 +55,15 @@ Tudo continua local, na mesma máquina, sem servidor. A etapa 7.2 fica para depo
 | Etapa | Pronta quando |
 | --- | --- |
 | 9.1 Loja e decoração (feita) | Comprar, pôr preço e vender, com o caixa certo |
-| 9.2 Hotel e creche | Uma hospedagem de 3 noites, salva e retomada no meio |
-| 9.3 Adestramento | Um pet aprende os três comandos |
+| 9.2 Hotel e creche (feita) | Uma hospedagem de 3 noites, salva e retomada no meio |
+| 9.3 Adestramento (feita) | Um pet aprende os três comandos |
+
+**Fontes dos cuidados (consultadas em 25/12/2026):**
+- Hotel, com a mesma comida, na medida de casa, e um objeto conhecido: [VCA](https://vcacanada.com/know-your-pet/take-him-or-leave-him-where-your-pet-should-stay-when-you-are-away), [Virginia Tech](https://news.vt.edu/articles/2026/11/thanksgiving-travel-holidays-dog-pet-owners-boarding-tips.html) e [PDSA](https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/all-pets/pet-boarding-kennels-and-holiday-care).
+- Creche, com grupos pelo jeito de brincar: [VCA](https://vcahospitals.com/know-your-pet/social-groups-for-dogs) e [Whole Dog Journal](https://www.whole-dog-journal.com/care/dog-daycare-what-you-should-look-for).
+- Adestramento, guiando com o petisco e premiando na hora: [VCA](https://vcahospitals.com/know-your-pet/puppy-behavior-training--training--sit-down-stand-and-stay), [AKC](https://www.akc.org/expert-advice/training/basic-training/lure-reward-training-dogs/) e [Humane World](https://www.humaneworld.org/en/resources/positive-reinforcement-training).
+
+Li só os resumos da busca, não as páginas inteiras. Falta a revisão de um veterinário.
 
 Cada novidade passa pela simulação de dinheiro, como foi com os cursos: deve se pagar, sem virar obrigação.
 

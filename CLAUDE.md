@@ -8,7 +8,7 @@ O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`
 
 O protótipo fica em **uma pasta só, que evolui**: `prototipos/jogo/index.html` (um arquivo, HTML + CSS + JS puro, canvas 2D). Cada entrega concluída vira uma etiqueta (tag) no Git: `entrega-1`, `entrega-2`… Para ver uma versão antiga: `git checkout entrega-1`. Não crie pastas novas por entrega.
 
-O que o protótipo tem hoje (até a etapa 9.1):
+O que o protótipo tem hoje (até a etapa 9.3):
 - Recepção, ficha (escrever o nome do pet), preço com faixa por porte e serviço, troco e avaliação de 1 a 5 estrelas.
 - Banho em etapas: chuveiro, shampoo, escova, secador.
 - Três vozes (narrador, tutora, tutor): toca os áudios de `assets/vozes/` quando existem; senão, usa a voz do aparelho (speechSynthesis).
@@ -55,9 +55,16 @@ O que o protótipo tem hoje (até a etapa 9.1):
   - A compra é sorteada uma vez, em `avaliar()` (`querComprar`), e fica em `jogo.compra`. Na tela `venda`, a criança soma (se houver mais de um item) e dá o troco; o dinheiro entra só em `vender()`. A soma de vários itens não passa de `LOJA.teto`, para a conta ser simples.
   - Quem cuidou do pet também fica no caixa, mas a venda é toda da clínica. No fim do dia, o lucro desconta o custo do que foi vendido, não o do estoque.
   - Decoração: 4 lugares na parede e 4 no chão; cada enfeite na sala deixa a espera 3% mais calma (`calma()`). Só enfeites seguros para os bichos.
-- `?pronta` começa com a clínica já aberta; `&loja` dá a loja cheia, e todo tutor de cão ou gato olha os produtos; `&decora` dá os enfeites; `&cursos` dá todos os diplomas; `&ong` dá a ONG com a van; `&ong&abrigo` já traz dois bichos, um para cuidar e um pronto para a adoção; `&consulta` dá o consultório, e `&caso=otite` (ou outro de `CONSULTAS`) força o caso; `&chamado=arvore`, `buraco` ou `descuido` força o chamado; `&exame=ultra` ou `&exame=cirurgia` força o exame; `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
+- Hotel (painel `hotel`; estado em `jogo.hotel`; valores em `HOTEL`): o hóspede é um cliente a mais no dia, com `exame:'hotel'` e as noites em `f.caso`. A ficha fica em `hospedes` até a família voltar; preço e faixa ficam nela, e o dinheiro entra só em `avaliar()`, na saída.
+  - `noitesDe()` e `voltaEm()`: a volta cai sempre num dia de trabalho; na sexta são 3 noites, até segunda. `vagasHotel()` conta os pedidos já feitos, para nunca faltar quarto. Não dá para fechar a clínica antes de entregar quem vai embora.
+  - Cuidado da noite, na tela do fim do dia (tela `hosp`, andamento em `jogo.hotel.cuida`): jantar, água, passeio (gato: peninha) e dormir, seguindo o `bilhete()`, que sai da semente. Quem recebeu o pet (`f.por`) cuida até o fim. Se a criança pular, a equipe da noite cuida: nenhum pet fica sem comida; só a nota cai.
+- Creche (painel `creche`; estado em `jogo.creche`; valores em `CRECHE`, `JEITOS`, `PARES`): só cães, 4 a 6 por dia conforme o preço, com dois jeitos por dia. Errar o grupo só explica. O dinheiro entra uma vez, em `fecharDiaCreche()`; sem os grupos, não ganha nem perde.
+- Adestramento (curso `adestra`; `exame:'adestra'`, só cães; tela `trein`, andamento em `ficha.trein`): senta, deita e dá a pata, primeiro guiando com o petisco, depois só com o gesto (`COMANDOS`, `ET_TREIN`). **Só recompensa, nunca bronca.** Demorar não tira nota; petisco fora de hora ou gesto errado tiram 0,25 cada, no máximo 1 estrela.
+  - `petPose()` faz as poses a partir do desenho de pé; `hosp` e `trein` usam a mesma tela (`vCuida`, rascunho `Y`).
+- Com muitos serviços, no máximo `PEDIDOS` (65%) dos cães e gatos vêm por eles: sempre sobra banho e tosa.
+- `?pronta` começa com a clínica já aberta; `&loja` dá a loja cheia, e todo tutor de cão ou gato olha os produtos; `&decora` dá os enfeites; `&hotel` dá o hotel, com um hóspede no primeiro dia; `&creche` dá a creche; `&cursos` dá todos os diplomas; `&ong` dá a ONG com a van; `&ong&abrigo` já traz dois bichos, um para cuidar e um pronto para a adoção; `&consulta` dá o consultório, e `&caso=otite` (ou outro de `CONSULTAS`) força o caso; `&chamado=arvore`, `buraco` ou `descuido` força o chamado; `&exame=ultra`, `cirurgia`, `hotel` ou `adestra` força o pedido (`adestra` pede também `&cursos`, para o curso); `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
 
-- Próxima etapa: a etapa 9.2 (hotel e creche), tudo local; plano em `docs/plano-entregas-8-e-9.md`. A etapa 7.2 (contas, área dos pais e servidor) está adiada: só quando o Pedro pedir.
+- A Entrega 9 está toda programada. A próxima é a 10 (carreiras), ainda sem plano detalhado. A etapa 7.2 (contas, área dos pais e servidor) está adiada: só quando o Pedro pedir.
 - Cada pet fica com uma pessoa só, do começo ao fim: não dividir o atendimento entre dois jogadores (decisão do Pedro).
 - Produção futura: Phaser (TypeScript) no cliente + Nakama no servidor (Docker no WSL).
 

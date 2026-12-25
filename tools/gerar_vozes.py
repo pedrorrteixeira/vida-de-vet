@@ -74,6 +74,8 @@ MOTIVOS = {
     "exame": "O resultado do exame demorou a sair.",
     "consulta": "Demorou um pouco para descobrir o problema.",
     "cirurgia": "A mão tremeu um pouco na cirurgia.",
+    "hotel": "Faltou seguir o bilhete em alguma noite.",
+    "adestra": "Alguns petiscos vieram fora de hora.",
 }
 NARRADOR = {
     "ficha": "Escreva o nome do pet na ficha.",
@@ -278,6 +280,68 @@ NARRADOR = {
     "curso-terminou": "Seu curso terminou! Faça a prova no escritório.",
     "curso-certo": "Isso mesmo!",
     "curso-diploma": "Parabéns! Você ganhou o diploma!",
+    "painel-hotel": "O pet dorme aqui enquanto a família viaja.",
+    "painel-creche": "Junte os cães que combinam para brincar.",
+    "hotel-abriu": "Seu hotel está pronto! Amanhã já pode chegar um hóspede.",
+    "hotel-entrou": "O quarto está pronto! No fim do dia, siga o bilhete.",
+    "hotel-buscar": "Uma família voltou para buscar o pet!",
+    "hotel-noite": "Hora do jantar no hotel! Siga o bilhete da família.",
+    "hotel-falta": "Ainda falta cuidar de quem está no hotel.",
+    "hotel-outro": "Agora falta o outro hóspede.",
+    "hotel-dormiu": "Todos dormindo! Bom trabalho.",
+    "hs-janta-1": "O bilhete diz: uma medida de ração.",
+    "hs-janta-2": "O bilhete diz: duas medidas de ração.",
+    "hs-janta-3": "O bilhete diz: três medidas de ração.",
+    "hs-janta-4": "O bilhete diz: quatro medidas de ração.",
+    "hs-janta-ok": "Medida certinha! Que fome!",
+    "hs-janta-falta": "Ainda falta ração. Leia o bilhete de novo.",
+    "hs-janta-muito": "Comida demais dá dor de barriga. Tire um pouco.",
+    "hs-agua": "Segure para encher o pote. Solte quando chegar à linha.",
+    "hs-agua-ok": "Água fresquinha, até a linha!",
+    "hs-agua-muito": "Derramou um pouquinho! Tente de novo.",
+    "hs-passeio": "Segure para passear. Quando parar para cheirar, solte.",
+    "hs-puxou": "Sem puxar! Solte e espere cheirar.",
+    "hs-passeio-ok": "Que passeio gostoso!",
+    "hs-brincar": "Mexa a peninha de um lado para o outro. Gato adora caçar!",
+    "hs-brincar-ok": "Pegou! Que caçada boa!",
+    "hs-sono-manta": "Hora de dormir. O bilhete diz: com a mantinha.",
+    "hs-sono-ursinho": "Hora de dormir. O bilhete diz: com o ursinho.",
+    "hs-sono-luz": "Hora de dormir. O bilhete diz: com a luzinha acesa.",
+    "hs-boa-noite": "Boa noite! Durma bem.",
+    "hs-sono-nao": "Não é isso. Leia o bilhete de novo.",
+    "creche-abriu": "Sua creche está pronta! Os cães chegam amanhã.",
+    "creche-chegou": "Os cães da creche chegaram! Monte os grupos.",
+    "creche-ok": "Que turma animada! Todo mundo combinou.",
+    "creche-nao-calmo": "Quem gosta de sossego se cansa com tanta agitação.",
+    "creche-nao-corre": "Quem adora correr precisa de amigos que também correm.",
+    "creche-nao-timido": "Quem tem medo precisa de amigos bem delicados.",
+    "creche-nao-agua": "Quem ama água quer amigos para brincar na piscininha.",
+    "jeito-calmo-1": "Gosta de deitar na sombra.",
+    "jeito-calmo-2": "Anda bem devagar.",
+    "jeito-calmo-3": "Prefere sossego.",
+    "jeito-corre-1": "Adora correr atrás da bola.",
+    "jeito-corre-2": "Pula e corre sem parar.",
+    "jeito-corre-3": "Tem muita energia.",
+    "jeito-timido-1": "Tem medo de barulho.",
+    "jeito-timido-2": "Ainda tem vergonha.",
+    "jeito-timido-3": "Precisa de amigos delicados.",
+    "jeito-agua-1": "Ama a piscininha.",
+    "jeito-agua-2": "Pula em toda poça.",
+    "jeito-agua-3": "Adora se molhar.",
+    "tr-senta-guiar": "Senta! Leve o petisco para cima da cabeça, devagar.",
+    "tr-deita-guiar": "Deita! Leve o petisco até o chão, bem devagar.",
+    "tr-pata-guiar": "Dá a pata! Leve a mão aberta até perto da pata.",
+    "tr-senta-gesto": "Agora, só com o gesto. Qual é o de sentar?",
+    "tr-deita-gesto": "Agora, só com o gesto. Qual é o de deitar?",
+    "tr-pata-gesto": "Agora, só com o gesto. Qual é o de dar a pata?",
+    "tr-gesto-erro": "Esse gesto é de outro comando. Olhe bem!",
+    "tr-espera": "Espere acertar. Depois, toque no petisco!",
+    "tr-agora": "Isso! Toque no petisco agora!",
+    "tr-cedo": "Cedo demais! Espere acertar.",
+    "tr-antes": "Primeiro, faça o gesto.",
+    "tr-tarde": "Passou da hora. Vamos tentar de novo!",
+    "tr-bom": "Muito bem! Hum, que gostoso!",
+    "tr-fim": "Que orgulho! Aprendeu os três comandos!",
 }
 # Consultas: os mesmos textos de PARTES, LABS, DIAG e CONSULTAS, no jogo.
 CONSULTAS = {
@@ -537,6 +601,14 @@ CURSOS = {
         ("O coração aparece na tela. Depois da cirurgia, o pet descansa quentinho.",
          "Do que o pet precisa depois da cirurgia?"),
     ],
+    "adestra": [
+        ("Guie com o petisco, bem devagar. O cachorro segue com o focinho.",
+         "O que ajuda o cachorro a entender?"),
+        ("Dê o petisco na hora em que ele acerta.",
+         "Quando a gente dá o petisco?"),
+        ("Nunca dê bronca. Quem tem medo não aprende.",
+         "O que fazer quando ele erra?"),
+    ],
 }
 NOTAS = {"1": "uma estrela", "1.5": "uma estrela e meia", "2": "duas estrelas", "2.5": "duas estrelas e meia",
          "3": "três estrelas", "3.5": "três estrelas e meia", "4": "quatro estrelas",
@@ -570,6 +642,10 @@ def catalogo():
         f("caso-ultra-engoliu", "Acho que engoliu alguma coisa. Pode olhar a barriga?")
         f("caso-cirurgia-engoliu", "Engoliu uma coisa e precisa operar para tirar.")
         f("caso-cirurgia-caroco", "Tem um carocinho na barriga e precisa operar para tirar.")
+        f("caso-hotel-1", "Vou viajar e volto amanhã. Deixei um bilhete com os cuidados.")
+        f("caso-hotel-2", "Vou viajar por duas noites. Deixei um bilhete com os cuidados.")
+        f("caso-hotel-3", "Vou viajar por três noites. Deixei um bilhete com os cuidados.")
+        f("caso-adestra-comandos", "Quero que aprenda a sentar, deitar e dar a pata.")
         for k, v in CONSULTAS_TUTOR.items():
             f(k, v)
         f("aviso-gato", "Cuidado, que gato não gosta muito de água!")
