@@ -8,6 +8,9 @@ const so=process.argv[3];
 try{await tam(1280,810);const [cor,seq,errada]=SEQ[so],N=so.slice(0,4);
 await poe(so,cor);await zz(400);await foto(N+'-rec');console.log('   '+await txt('rFala')+' | '+await txt('rTag')+' | '+await txt('pDica'));
 await nome();await cl('bCombinar');await est('banho');await zz(500);const d0=await dd();await foto(N+'-ini');ok(d0[0]>.05,'chega sujo',d0.join());
+if(so.startsWith('Porq')){const r=await ev(`(()=>{const c=__vdv.cells,g=c.map(x=>({...x})),n=c.length/10,poe=(s,w,d)=>{c.forEach((x,i)=>Object.assign(x,i<n?{d,d0:1,s,w}:{d:0,s:.8,w:1}));return __vdv.passo()[0]};
+const r=[poe(0,1,.4),poe(0,0,.4),poe(.8,1,.4),poe(.8,1,.35)];c.forEach((x,i)=>Object.assign(x,g[i]));return r.join()})()`);
+ok(r==='passo-shampoo,passo-porquinho-agua,passo-escova,passo-escova','sujeira sem espuma pede shampoo ou água, não escova; 3,5% ainda não é limpo',r)}
 await ev(`document.querySelector('${T[errada]}').click()`);await varrer('cBanho',300,500,260,300,40,8);ok((await txt('toast')).length>5,'ferramenta errada explica',await txt('toast'));
 const d1=await dd();ok(d1.join()===d0.join(),'ferramenta errada não age');ok(await ev('__vdv.estresse>0'),'e o estresse sobe');await foto(N+'-errado');await zz(2600);
 const passos=[];let usos=0;const quer={'passo-coelho-pano':'pano','passo-coelho-escova':'escova','passo-porquinho-agua':'agua','passo-shampoo':'shampoo','passo-escova':'escova','passo-enxaguar':'agua','passo-pano-secar':'pano','passo-pato-agua':'agua','passo-pato-escova':'escova','passo-cobra-agua':'agua','passo-cobra-pano':'pano'};

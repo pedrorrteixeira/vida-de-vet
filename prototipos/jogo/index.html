@@ -2411,6 +2411,7 @@ function aplicar(dt){
     if(tool==='secador')for(let i=0;i<2;i++)parts.push({x:px+50,y:py+rnd(-18,18),vx:-260,vy:rnd(-20,20),l:.25,c:'rgba(180,220,255,.8)',r:2});
   }
 }
+const LIMPO=.03; // até aqui conta como limpo, na orientação e na nota: as duas têm de concordar
 function passo(){
   const d=avg('d'),wetOk=frac('w',.5),esp=cli.raca.esp,gato=esp==='gato',X=TRATOS[esp];
   if(X){
@@ -2419,14 +2420,20 @@ function passo(){
     if(esp==='pato'&&d>.02)return seco?['passo-pato-agua','O pato adora água! Molhe bem as penas.']:['passo-pato-escova','Passe a escova macia nas penas sujas.'];
     if(esp==='cobra'){if(d>.02)return seco?['passo-cobra-agua','Molhe a cobra com água morna.']:['passo-cobra-pano','Passe o paninho nas escamas sujas.'];if(umido)return ['passo-pano-secar','Seque bem com o paninho.']}
     if(esp==='porquinho'){
-      if(d>.04&&avg('s')<.05&&wetOk<.8)return ['passo-porquinho-agua','Molhe aos pouquinhos, com água morna.'];
-      if(d<=.04&&frac('s',.05)<=.03&&umido)return ['passo-pano-secar','Seque bem com o paninho.'];
+      if(d>LIMPO&&avg('s')<.05&&wetOk<.8)return ['passo-porquinho-agua','Molhe aos pouquinhos, com água morna.'];
+      if(d<=LIMPO&&frac('s',.05)<=.03&&umido)return ['passo-pano-secar','Seque bem com o paninho.'];
     }
-    if(esp!=='porquinho'||d<=.04&&frac('s',.05)<=.03)return ['passo-pronto-limpeza','Prontinho! Toque em Terminar limpeza.'];
+    if(esp!=='porquinho'||d<=LIMPO&&frac('s',.05)<=.03)return ['passo-pronto-limpeza','Prontinho! Toque em Terminar limpeza.'];
   }
-  if(d>.04&&avg('s')<.05&&wetOk<.8)return gato?['passo-molhar-gato-'+sexo(),`Molhe ${artigo()} ${especie()} aos pouquinhos, sem assustar.`]:['passo-molhar','Molhe todo o pelo com o chuveiro.'];
-  if(d>.04&&frac('s',.15)<.5)return ['passo-shampoo','Agora passe o shampoo no pelo molhado.'];
-  if(d>.04)return ['passo-escova','Esfregue com a escova as partes sujas.'];
+  if(d>LIMPO&&avg('s')<.05&&wetOk<.8)return gato?['passo-molhar-gato-'+sexo(),`Molhe ${artigo()} ${especie()} aos pouquinhos, sem assustar.`]:['passo-molhar','Molhe todo o pelo com o chuveiro.'];
+  if(d>LIMPO&&frac('s',.15)<.5)return ['passo-shampoo','Agora passe o shampoo no pelo molhado.'];
+  if(d>LIMPO){ // sem espuma a escova não tira tudo: se a maior parte da sujeira está sem espuma, falta shampoo ali (ou água, se está seco)
+    const sem=cells.filter(c=>c.d>.05&&c.s<=.15),soma=l=>l.reduce((a,c)=>a+c.d,0);
+    if(soma(sem)>d*cells.length/2)return soma(sem.filter(c=>c.w<=.3))>soma(sem)/2
+      ?esp==='porquinho'?['passo-porquinho-agua','Molhe aos pouquinhos, com água morna.']:gato?['passo-molhar-gato-'+sexo(),`Molhe ${artigo()} ${especie()} aos pouquinhos, sem assustar.`]:['passo-molhar','Molhe todo o pelo com o chuveiro.']
+      :['passo-shampoo','Agora passe o shampoo no pelo molhado.'];
+    return ['passo-escova','Esfregue com a escova as partes sujas.'];
+  }
   if(frac('s',.05)>.03)return ['passo-enxaguar','Enxágue com o chuveiro até sair toda a espuma.'];
   if(frac('w',.15)>.05)return ['passo-secar','Seque o pelo com o secador.'];
   return cli.corte?['passo-pronto-tosa','Banho pronto! Toque em Terminar banho para ir à tosa.']:['passo-pronto','Prontinho! Toque em Terminar banho.'];
@@ -3413,10 +3420,10 @@ function avaliar(){
     if(erros){nota-=Math.min(1,.5*erros);ruim('exame','O resultado do exame demorou a sair.')}
     if(tremeu){nota-=Math.min(1.5,.5*tremeu);ruim('cirurgia','A mão tremeu um pouco na cirurgia.')}
   }else{
-  if(d>.03){nota-=Math.min(2.5,d*10);ruim(X?.onde?'sujeira-geral':'sujeira',`Ainda ficou sujeira ${onde}.`)}else bom.push(`Ficou bem limpinh${artigo()}.`);
+  if(d>LIMPO){nota-=Math.min(2.5,d*10);ruim(X?.onde?'sujeira-geral':'sujeira',`Ainda ficou sujeira ${onde}.`)}else bom.push(`Ficou bem limpinh${artigo()}.`);
   if(frac('s',.08)>.03){nota-=Math.min(1.5,.5+avg('s')*6);ruim('espuma','Sobrou espuma de shampoo no pelo.')}
   if(cli.raca.esp==='pato')bom.push('Brincou feliz na água.');
-  else if(w>.1){nota-=Math.min(1,w*1.5);ruim(X?.onde?'molhado-geral':'molhado',X?.onde?'Faltou secar direitinho.':'Foi embora com o pelo molhado.')}else if(d<=.03)bom.push(`Saiu sequinh${artigo()} e cheiros${artigo()}.`);
+  else if(w>.1){nota-=Math.min(1,w*1.5);ruim(X?.onde?'molhado-geral':'molhado',X?.onde?'Faltou secar direitinho.':'Foi embora com o pelo molhado.')}else if(d<=LIMPO)bom.push(`Saiu sequinh${artigo()} e cheiros${artigo()}.`);
   if(sustos){nota-=Math.min(1,.5*sustos);ruim(X?'susto-geral':'susto-'+sexo(),X?`Levou ${sustos===1?'um susto':sustos+' sustos'} na limpeza.`:`${cli.macho?'O gato':'A gata'} se assustou ${sustos===1?'uma vez':sustos+' vezes'} com a água.`)}
   else if(X)bom.push('Você cuidou do jeito certo, sem dar susto.');
   else if(cli.raca.esp==='gato')bom.push(cli.macho?'O gato ficou calminho no banho.':'A gata ficou calminha no banho.');
