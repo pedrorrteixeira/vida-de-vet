@@ -15,10 +15,11 @@ const F={
  cortar:async()=>risca(await ev('__vdv.LINHA'),40),
  nascer:async()=>{for(let i=0;i<3;i++){for(let k=0;k<40&&!await ev('__vdv.K.sai>=1');k++)await zz(50);if(i===1)await foto(N+'nascer');if(!i){await leva([400,236],[300,420]);ok(await ev('__vdv.K.n')===0,'soltar fora da toalha: volta')}await leva([400,236],[640,390]);ok(await ev('__vdv.K.n')===i+1,'filhote na toalha',i+1)}},
  secar:async()=>{await risca([[470,262],[480,262],[490,262],[480,262],[470,262]],40);ok(/carinha/.test(await txt('clMsg')),'começa pela carinha');
-  for(let i=0;i<3&&await et()==='secar';i++){for(let r=0;r<9&&await ev(`__vdv.K.e==='secar'&&!(__vdv.K.ok>0)`);r++){for(const y of [190,240,290,335]){const l=[];for(let x=200;x<=(r?600:320);x+=20)l.push([x,y]);await risca(l,14)}if(!i&&!r)await foto(N+'secar')}ok(await ev(`__vdv.K.ok>0`)||await et()!=='secar','filhote '+(i+1)+' seco');if(!i)await foto(N+'seco');for(let k=0;k<200&&await ev(`__vdv.K.e==='secar'&&__vdv.K.i===${i}`);k++)await zz(70)}},
+  const seco=i=>ev(`__vdv.K.e!=='secar'||__vdv.K.i>${i}||__vdv.K.ok>0`); // o jogo passa sozinho para o próximo
+  for(let i=0;i<3;i++){for(let r=0;r<9&&!await seco(i);r++){for(const y of [190,240,290,335]){const l=[];for(let x=200;x<=(r?600:320);x+=20)l.push([x,y]);await risca(l,14)}if(!i&&!r)await foto(N+'secar')}ok(await seco(i),'filhote '+(i+1)+' seco');if(!i)await foto(N+'seco');for(let k=0;k<200&&await ev(`__vdv.K.e==='secar'&&__vdv.K.i===${i}`);k++)await zz(70)}},
  aquecer:async()=>{await segura(400,250,'__vdv.K.v>.62');await foto(N+'aquecer')},
  fechar:async()=>risca(await ev('__vdv.K.p.map(p=>[p.x,p.y])'),60),
- coracao:async()=>{for(let k=0;k<60&&await et()==='coracao';k++){if(await ev('__vdv.K.t%1.1<.35')){await M('mousePressed',400,220);await M('mouseReleased',400,220)}await zz(170)}},
+ coracao:async()=>{for(let k=0;k<60&&await tela()==='clin'&&await et()==='coracao';k++){if(await ev('__vdv.K.t%1.1<.35')){await M('mousePressed',400,220);await M('mouseReleased',400,220)}await zz(170)}},
  mamar:async()=>{await foto(N+'mamar');const m=await ev('__vdv.K.meio');for(const p of await ev('__vdv.K.fil.map(p=>[p.x,p.y])'))await leva(p,[m[0],m[1]-20]);await zz(300);ok(await ev('__vdv.K.fil.every(p=>p.ok)'),'todos mamando');await foto(N+'familia')},
  recuperar:async()=>{for(const t of ['Pôr a manta','Dar água fresca','Fazer carinho'])await bot(t);await zz(1200);await foto(N+'acordou')},
  tartaro:async()=>{await foto(N+'tartaro');for(const p of await ev('__vdv.K.tt.map(p=>[p.x,p.y])'))await segura(...p,`__vdv.K.e!=='tartaro'||__vdv.K.tt.find(p=>p.x===${p[0]}&&p.y===${p[1]}).s>=1`)},
