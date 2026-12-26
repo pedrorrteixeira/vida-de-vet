@@ -56,7 +56,15 @@ SUJEIRA = {
     "poeira": ("Ele passou a semana na poeira da obra.", "Ela passou a semana na poeira da obra."),
 }
 CORTES = {"bebe": "tosa bebê", "leao": "tosa leão", "pontas": "aparar as pontas", "higienica": "tosa higiênica"}
+BANHOS = {
+    "rapido": "Já está quase sem sujeira. É só um banho rapidinho!",
+    "imundo": "Nunca vi tanta sujeira!",
+    "pulgas": "Está se coçando muito. Acho que são pulgas!",
+    "carrapatos": "Achei bichinhos grudados no pelo. Acho que são carrapatos!",
+}
 MOTIVOS = {
+    "pulga": "Ainda ficou pulga no pelo.",
+    "carrapato": "Ainda ficou carrapato no pelo.",
     "sujeira": "Ainda ficou sujeira no pelo.",
     "espuma": "Sobrou espuma de shampoo no pelo.",
     "molhado": "Foi embora com o pelo molhado.",
@@ -86,6 +94,15 @@ NARRADOR = {
     "passo-escova": "Esfregue com a escova as partes sujas.",
     "passo-enxaguar": "Enxágue com o chuveiro até sair toda a espuma.",
     "passo-secar": "Seque o pelo com o secador.",
+    "passo-carrapato": "Pegue a pinça. Segure em cada carrapato até ele soltar.",
+    "passo-pulgas": "Escove onde tem pulga. Ela vai pular fora!",
+    "passo-rapido-molhar": "Quase limpinho! Molhe só onde tem mancha.",
+    "passo-rapido-shampoo": "Ponha shampoo só na mancha.",
+    "carrapato-saiu": "Saiu inteirinho! Agora, o próximo.",
+    "carrapato-fim": "Todos no potinho! Agora, o banho.",
+    "carrapato-pinca": "O carrapato está grudado. Só a pinça tira!",
+    "pulga-shampoo": "Com shampoo, a pulga escorrega. Ponha espuma ali!",
+    "pulga-fim": "A última pulga foi embora!",
     "passo-pronto": "Prontinho! Toque em Terminar banho.",
     "passo-pronto-tosa": "Banho pronto! Toque em Terminar banho para ir à tosa.",
     "aviso-seco": "Molhe o pelo antes! No pelo seco o shampoo não espalha.",
@@ -634,6 +651,8 @@ def catalogo():
         for k, (m, fe) in SUJEIRA.items():
             f(f"sujeira-{k}-m", m)
             f(f"sujeira-{k}-f", fe)
+        for k, v in BANHOS.items():
+            f(f"banho-{k}", v)
         f("pedido-banho", "Quero um banho completo, por favor!")
         for k, nome in CORTES.items():
             f(f"pedido-tosa-{k}", f"Quero banho e tosa. Trouxe a foto do corte: {nome}.")

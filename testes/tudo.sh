@@ -1,5 +1,5 @@
 #!/bin/bash
-# Roda todos os testes, 10 de cada vez, num servidor próprio (porta 8009). Precisa de Node 22 ou mais novo, Python 3 e Google Chrome.
+# Roda todos os testes, 12 de cada vez (mais que isso sobrecarrega o computador, e os testes falham por lentidão) e os demorados primeiro, num servidor próprio (porta 8009). Precisa de Node 22 ou mais novo, Python 3 e Google Chrome.
 # Com um texto, roda só as linhas que o contêm: testes/tudo.sh consulta
 S=$(dirname "$(realpath "$0")");"$S/catalogo.sh"||exit 1
 (cd "$S/.."&&exec python3 -m http.server 8009 --bind 127.0.0.1 >/dev/null 2>&1)& srv=$!;trap 'kill $srv' EXIT
@@ -16,6 +16,12 @@ alto alto
 deit deit
 cursos cursos
 grana grana
+banho-regras banhos regras
+banho-rapido banhos fazer rapido Vira caramelo
+banho-rotina banhos fazer rotina Labrador preto
+banho-imundo banhos fazer imundo Gato-vira branco
+banho-pulgas banhos fazer pulgas Vira branco-com-manchas
+banho-carrapatos banhos fazer carrapatos Gato-vira cinza
 junto junto
 ong ong
 coelho exo Coelho
@@ -58,7 +64,16 @@ treino-poses hotel poses Vira
 treino-preto hotel poses Vira preto
 treino-branco hotel poses Vira branco-com-manchas
 treino-cinza hotel poses Vira cinza
-treino-marrom hotel poses Vira marrom'
+treino-marrom hotel poses Vira marrom
+poses-shih hotel poses Shih preto-e-branco
+poses-poodle hotel poses Poodle damasco
+poses-york hotel poses Yorkshire azul-e-dourado
+poses-spitz hotel poses Spitz laranja
+poses-golden hotel poses Golden dourado
+poses-labrador hotel poses Labrador amarelo
+poses-pinscher hotel poses Pinscher preto-e-fogo
+poses-salsicha hotel poses Dachshund avermelhado
+poses-pug hotel poses Pug bege'
 for c in otite espinho micose carrapato acaro pulgas dente barriga vermes tosse cistite peso;do lista+=$'\n'"consulta-$c consulta casos $c";done
-grep -E -- "${1:-.}" <<<"$lista"|awk '{print 9400+NR,$0}'|xargs -P 10 -L 1 "$S/rodar.sh";c=$?
+grep -E -- "${1:-.}" <<<"$lista"|awk -v L=" imagens salvar coelho porquinho pato cobra hotel-tres resto spr obracel treino treino-baixinho ong mkt " '{print (index(L," "$1" ")?0:1),$0}'|sort -s -n -k1,1|cut -d' ' -f2-|awk '{print 9400+NR,$0}'|xargs -P 12 -L 1 "$S/rodar.sh";c=$?
 [ $c = 0 ]&&echo "== tudo certo"||echo "== há falhas: veja testes/saida/<nome>/log";exit $c
