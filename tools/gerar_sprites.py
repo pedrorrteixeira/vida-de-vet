@@ -94,6 +94,26 @@ INFANTIL = ("O animal é uma fêmea, personagem de jogo para crianças pequenas:
 FUNDO = "Fundo totalmente transparente: só o animal, sem cenário, sem chão, sem sombra projetada e sem moldura."
 
 
+# Poses do adestramento e do hotel, feitas a partir do desenho em pé. O jogo só as usa se vierem as três.
+POSES_CAO = {
+    "senta": "Ele está SENTADO, como um cachorro sentado de verdade: o bumbum no chão, as patas de trás dobradas ao lado do "
+             "corpo, as patas da frente retas e apoiadas, as costas inclinadas e a cabeça alta.",
+    "deita": "Ele está DEITADO de barriga no chão, na pose de esfinge: as patas da frente esticadas para a frente, bem "
+             "formadas, os cotovelos no chão, as patas de trás dobradas ao lado do corpo e a cabeça erguida.",
+    "pata": "Ele está SENTADO, com o bumbum no chão, e DANDO A PATA: uma pata da frente levantada e estendida para a "
+            "esquerda, na altura do peito, com o cotovelo dobrado naturalmente. A outra pata da frente está reta e apoiada "
+            "no chão. São só quatro patas. Ele olha para a esquerda, contente.",
+}
+
+
+def prompt_pose(pose, estilo):
+    return (f"A imagem anexada mostra o cachorro do jogo. Desenhe exatamente o MESMO cachorro: mesma cor, orelhas, focinho, "
+            f"coleira, proporções e acabamento, virado para a esquerda, de corpo inteiro, com anatomia correta de "
+            f"cachorro. {POSES_CAO[pose]} O corpo inteiro aparece, com margem, e toca a parte de baixo da imagem. A barriga "
+            f"é lisa e coberta de pelo. Estilo: {estilo}. Fundo totalmente transparente: só o cachorro, sem cenário, sem "
+            f"chão e sem sombra projetada.")
+
+
 def niveis_de(pelo):
     return ["natural"] if pelo == "curto" else ["comprido", "medio", "curto"]
 
@@ -189,11 +209,49 @@ def referencia_para(raca, cor, nivel):
     return None
 
 
+def gerar_poses(args):
+    """Confira cada imagem antes de usar: barriga lisa, quatro patas e o tamanho da cabeça igual ao do desenho em pé.
+    Se a cabeça sair maior ou menor, acerte "escala" na entrada do manifesto (ex.: 0.91)."""
+    pares = [(r, c) for r, d in RACAS.items() if d[0] == "cao" for c in d[3]
+             if args.todas or (r == args.raca and c == args.cor)]
+    if not pares:
+        raise Erro("Informe --raca e --cor de um cão, ou use --todas.")
+    lista = [(r, c, n) for r, c in pares for n in POSES_CAO if not args.todas or not existentes(r, c, f"pose-{n}")]
+    if args.listar or args.simular:
+        env = ler_env() if args.simular else {}
+        for r, c, n in lista:
+            print(f"[{r} / {c} / {n}]" + (f" {prompt_pose(n, exigir(env, 'IMAGE_STYLE').rstrip('. '))}" if args.simular else ""))
+        print(f"{len(lista)} imagens seriam geradas.")
+        return
+    env = ler_env()
+    estilo, chave = exigir(env, "IMAGE_STYLE").rstrip(". "), exigir(env, "GEMINI_API_KEY")
+    modelo, manifesto = args.modelo or exigir(env, "NANO_BANANA_MODEL"), ler_manifesto()
+    if modelo not in MODELOS_COM_TRANSPARENCIA:
+        raise Erro(f"O modelo {modelo} não gera fundo transparente.")
+    for r, c, n in lista:
+        ref = (existentes(r, c, niveis_de(RACAS[r][1])[0]) or [None])[-1]
+        if not ref:
+            raise Erro(f"Gere a base de {r} {c} antes das poses.")
+        print(f"Gerando {r} / {c} / {n}...", flush=True)
+        prompt = prompt_pose(n, estilo)
+        dados, arquivo = gerar(chave, modelo, args.tamanho, prompt, ref), proximo(r, c, f"pose-{n}")
+        arquivo.write_bytes(dados)
+        manifesto["imagens"].append({
+            "arquivo": arquivo.relative_to(RAIZ).as_posix(), "tipo": "pose", "raca": r, "cor": c, "pose": n, "escala": 1,
+            "referencia": ref.relative_to(RAIZ).as_posix(), "modelo": modelo, "tamanho": args.tamanho, "proporcao": "4:3",
+            "transparente": True, "gerada_em": agora(), "prompt": prompt,
+        })
+        salvar_json(MANIFESTO, manifesto)
+        print(f"  salva em {arquivo.relative_to(RAIZ)}")
+    print("Pronto. Depois rode: python3 tools/otimizar_retratos.py")
+
+
 def main():
     p = argparse.ArgumentParser(description="Gera os pets de corpo inteiro com o Nano Banana.")
     p.add_argument("--raca", help="raça: " + ", ".join(RACAS))
     p.add_argument("--cor", help="cor da raça (entre aspas se tiver espaço)")
     p.add_argument("--variacoes", action="store_true", help="gera pelo médio e curto a partir da base")
+    p.add_argument("--poses", action="store_true", help="sentado, deitado e dando a pata, a partir da base (só cães)")
     p.add_argument("--todas", action="store_true", help="todas as raças e cores que faltam")
     p.add_argument("--listar", action="store_true", help="mostra o que existe e o que falta, sem gastar")
     p.add_argument("--simular", action="store_true", help="mostra os prompts sem chamar a API")
@@ -201,6 +259,8 @@ def main():
     p.add_argument("--tamanho", default="1K", choices=["1K", "2K", "4K"], help="padrão: 1K")
     args = p.parse_args()
 
+    if args.poses:
+        return gerar_poses(args)
     if args.listar or not (args.todas or args.raca):
         falta = 0
         for raca, (esp, pelo, _, cores) in RACAS.items():

@@ -1298,7 +1298,7 @@ function igualdade(A){const b=A.base,r=igualdadeBruta(A,A.pres);return b>=.999?1
 // ================= sprites gerados (assets/sprites, via manifest.json) =================
 // Se existir sprite da raça e cor, o pet é desenhado com as imagens do Nano Banana; senão, com drawAnimal.
 // Pelo longo: 3 camadas na mesma pose (curto por baixo, médio e comprido por cima, mascarados pela tosa).
-let SPR={};const IMGS={},IMG_CASO={};
+let SPR={};const IMGS={},IMG_CASO={},POSES={}; // POSES: 'vira-lata/caramelo' → {senta:[arquivo,escala],...}
 function carregarImg(stem){
   return IMGS[stem]??=new Promise(ok=>{const a=new Image();a.onload=()=>ok(a);
     a.onerror=()=>{const b=new Image();b.onload=()=>ok(b);b.onerror=()=>ok(null);b.src=ASSETS+'sprites/'+stem+'.png'};
@@ -1308,6 +1308,7 @@ async function carregarRecursos(){
   try{const r=await fetch(ASSETS+'vozes/falas.json',{cache:'no-cache'});if(r.ok){const j=await r.json();VOZES=j.vozes||{};FALAS=j.falas||null}}catch(e){}
   try{const r=await fetch(ASSETS+'manifest.json',{cache:'no-cache'});if(r.ok)for(const im of (await r.json()).imagens||[]){
     if(im.tipo==='caso'&&im.arquivo&&im.caso)IMG_CASO[im.caso]=im.arquivo.split('/').pop().replace(/\.png$/,''); // {tipo:'caso',caso:'otite-orelhas'}
+    if(im.tipo==='pose'&&im.arquivo)(POSES[im.raca+'/'+slug(im.cor)]??={})[im.pose]=[im.arquivo.split('/').pop().replace(/\.png$/,''),im.escala||1];
     if(im.tipo!=='sprite'||!im.arquivo)continue;
     ((SPR[im.raca]??={})[slug(im.cor)]??={})[im.nivel]=im.arquivo.split('/').pop().replace(/\.png$/,'')}}catch(e){}
 }
@@ -1317,6 +1318,12 @@ function caixaAlfa(img){
   let x0=c.width,y0=c.height,x1=0,y1=0;
   for(let y=0;y<c.height;y+=2)for(let i=0;i<c.width;i+=2)if(d[(y*c.width+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
   return {x0,y0,x1,y1};
+}
+// O ponto mais à esquerda do desenho: na pose da pata, é a ponta da patinha.
+function pontaEsq(im,b,e){
+  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  const d=x.getImageData(b.x0,0,16,c.height).data;let soma=0,n=0;for(let y=0;y<c.height;y++)for(let i=0;i<16;i++)if(d[(y*16+i)*4+3]>128){soma+=y;n++}
+  return [b.x0*e,(n?soma/n:b.y0)*e];
 }
 async function spritesDe(B,cor){
   const e=SPR[slug(B.nome)]?.[slug(cor.nome)];if(!e)return null;
@@ -1329,6 +1336,14 @@ async function spritesDe(B,cor){
   const alto=(CHAO-14)*(B.s>1?1:.88),k=Math.min((B.esp==='gato'?430:480)*B.s/Math.max(1,bb.x1-bb.x0),alto/Math.max(1,bb.y1-bb.y0));
   Object.assign(S,{k,dx:400-k*(bb.x0+bb.x1)/2,dy:CHAO-k*bb.y1,w:base.naturalWidth*k,h:base.naturalHeight*k});
   S.box={x0:S.dx+k*bb.x0,x1:S.dx+k*bb.x1,y0:S.dy+k*bb.y0,y1:CHAO};
+  // Poses (sentado, deitado, dando a pata): só valem se vierem todas. Os pés ficam no mesmo chão do desenho em pé.
+  const P=POSES[slug(B.nome)+'/'+slug(cor.nome)];
+  if(P&&['senta','deita','pata'].every(n=>P[n])){
+    const l=await Promise.all(['senta','deita','pata'].map(async n=>{const im=await carregarImg(P[n][0]);if(!im)return null;
+      const b=caixaAlfa(im),e=k*P[n][1]*base.naturalWidth/im.naturalWidth;
+      return [n,{im,x:400-e*im.naturalWidth/2+(S.dx+S.w/2-400),y:CHAO-e*b.y1,w:im.naturalWidth*e,h:im.naturalHeight*e,topo:CHAO-e*(b.y1-b.y0),ponta:n==='pata'?pontaEsq(im,b,e):null}]}));
+    if(l.every(Boolean)){S.poses=Object.fromEntries(l);const q=S.poses.pata;q.ponta=[q.x+q.ponta[0],q.y+q.ponta[1]]}
+  }
   return S;
 }
 const mascaras=[0,1].map(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c});
@@ -1435,7 +1450,7 @@ function sortearFicha(outras=[],estreia=null){ // estreia: o curso que acabou de
   const exame=raca.curso?null:CONSULTAS[q.get('caso')]?.esp.includes(raca.esp)?'consulta':q.get('exame') in E&&(q.get('exame')!=='hotel'||pode.hotel)?q.get('exame'):E[est]&&(est!=='hotel'||pode.hotel)?est:ids.find(k=>(u-=E[k].chance*aperta)<0)||null;
   const caso=!exame?null:exame==='hotel'?String(pick(noitesDe(jogo.dia+1))):exame==='adestra'?'comandos':exame==='consulta'?(casosDe(raca.esp).find(k=>k===q.get('caso'))||pick(livres(casosDe(raca.esp),k=>!outras.some(o=>o.caso===k)&&!jogo.casos?.includes(k)))):exame==='ultra'?(!macho&&Math.random()<.65?'filhotes':'engoliu'):Math.random()<.5?'caroco':'engoliu';
   const corte=!exame&&raca.cortes&&(q.has('raca')||S.tosa&&Math.random()<.85)?pick(raca.cortes):null;
-  return {sem:Math.floor(Math.random()*2**31),raca:raca.nome,cor:pick(raca.cores).nome,suj:pick(SUJ).nome,nome,macho,tutor,fem:!!fem,corte,sugeriu:false,aceitou:false,exame,caso,n:caso==='filhotes'?2+Math.floor(Math.random()*3):1,obj:caso==='engoliu'?pick(Object.keys(OBJETOS)):null,
+  return {sem:Math.floor(Math.random()*2**31),raca:raca.nome,cor:(raca.cores.find(c=>slug(c.nome)===q.get('cor'))||pick(raca.cores)).nome,suj:pick(SUJ).nome,nome,macho,tutor,fem:!!fem,corte,sugeriu:false,aceitou:false,exame,caso,n:caso==='filhotes'?2+Math.floor(Math.random()*3):1,obj:caso==='engoliu'?pick(Object.keys(OBJETOS)):null,
     folga:rnd(1.1,1.5)+local().folga,chegou:0, // folga: até quanto acima da faixa da região o cliente aceita pagar
     spots:Array.from({length:4},()=>({x:rnd(-.6,.7),y:rnd(-.6,.3),rx:rnd(18,34),ry:rnd(14,24)}))};
 }
@@ -3198,7 +3213,7 @@ function entrarCuidado(){
   }else{
     const et=f.trein.et,[k,modo]=ET_TREIN[et];Object.assign(Y,{k,modo,e:k+'-'+modo});$('cuBarra').style.width=et/ET_TREIN.length*100+'%';
     falas=modo==='guiar'?[`tr-${k}-guiar`,COMANDOS[k][0]]:[`tr-${k}-gesto`,COMANDOS[k][1]];
-    const n=focoEm(),de=Y.de=k==='pata'?[n[0]-150,400]:[n[0]-34,n[1]+6];Y.alvo=k==='senta'?[n[0]+70,Math.max(54,n[1]-120)]:k==='deita'?[n[0]-40,404]:[n[0]-6,346];[Y.x,Y.y]=de;
+    const n=focoEm(),de=Y.de=k==='pata'?[n[0]-150,400]:[n[0]-34,n[1]+6];Y.alvo=k==='senta'?[n[0]+70,Math.max(54,n[1]-120)]:k==='deita'?[n[0]-40,404]:cli.spr?.poses?noPet(cli.spr.poses.pata.ponta,[40,2]):[n[0]-6,346];[Y.x,Y.y]=de;
     if(modo==='gesto')bot.push(...embaralhar(Object.keys(COMANDOS),f.sem+et).map(q=>bt('alt',COMANDOS[q][2],()=>{if(Y.fim||Y.faz)return;
       if(q!==k){f.trein.erros++;salvar();return avisarCuida('tr-gesto-erro','Esse gesto é de outro comando. Olhe bem!')}
       Y.faz=1;Y.espera=1.3+Math.random()*.9;avisarCuida('tr-espera','Espere acertar. Depois, toque no petisco!')},iconeCuida(q))));
@@ -3214,6 +3229,7 @@ cU.addEventListener('traco',()=>{
   if(Y.modo==='guiar'&&perto(Y.x,Y.y,85)){Y.pega=true;Y.dx=Y.x-px;Y.dy=Y.y-py}
 });
 // ---- o pet nas poses: o desenho é sempre de pé, então a pose sai dele, em fatias ----
+const noPet=([x,y],[a,b]=[0,0])=>[Y.T.x+Y.T.sc*(x-(Y.B.x0+Y.B.x1)/2)+a,Y.T.y+Y.T.sc*(y-CHAO)+b]; // do desenho para a tela
 const focoEm=()=>{const B=Y.B,T=Y.T;return [T.x+T.sc*(B.foc[0]-(B.x0+B.x1)/2),T.y+T.sc*(B.foc[1]-CHAO)]};
 // Onde a barriga termina: a parte mais alta do vão entre as pernas.
 function barrigaEm(B){
@@ -3221,7 +3237,23 @@ function barrigaEm(B){
   for(let x=Math.round(B.x0+w*.36);x<B.x0+w*.68;x+=4){let y=0;while(y<CHAO&&!op(x,y))y++;while(y<CHAO&&op(x,y))y++;if(y>CHAO-alto*.6)m=Math.min(m,y)}
   return clamp(m,CHAO-alto*.45,CHAO-alto*.14);
 }
-function petPose(c,t,pose,p,o={}){ // pose: '', 'senta' ou 'deita'; p: de 0 a 1; o.sono: vira uma sombra azul
+// Com as imagens das poses: o corpo se prepara, e uma pose passa para a outra num instante, sem esticar o desenho.
+function petPoseImg(c,t,pose,p,o){
+  const B=Y.B,T=Y.T,S=cli.spr,larg=T.sc*(B.x1-B.x0),de=pose==='pata'?'senta':'',alvo=pose&&p>=.5?1:0,agora=performance.now();
+  if(Y.mixPose!==pose){Y.mixPose=pose;Y.mix=alvo}else Y.mix=clamp(Y.mix+(alvo?1:-1)*Math.min(.05,(agora-(Y.mixT||agora))/1000)/.26);Y.mixT=agora;
+  // Até 70% do caminho, o corpo desce até a altura da pose nova; aí uma troca pela outra, com as cabeças no mesmo lugar.
+  const m=Y.mix,bob=Math.sin(t*2.2)*1.2,q=n=>n?S.poses[n]:null,topo=n=>q(n)?.topo??B.y0,u=Math.min(1,m/.7),desce=(topo(pose)-topo(de))*u*u*(3-2*u),nova=clamp((m-.7)/.3);
+  const poe=(n,a,dy=0)=>{if(a<=0)return;pc.save();pc.globalAlpha=a;pc.beginPath();pc.rect(-W,-H,3*W,H+CHAO+6);pc.clip();pc.translate(0,dy);
+    if(q(n))pc.drawImage(q(n).im,q(n).x,q(n).y+bob*.5,q(n).w,q(n).h);else drawPet(pc,cli,t,{fur:cli.pres,happy:o.happy??.5});pc.restore()};
+  pc.setTransform(1,0,0,1,0,0);pc.globalCompositeOperation='source-over';pc.clearRect(0,0,W,H);
+  pc.setTransform(T.sc,0,0,T.sc,T.x-T.sc*(B.x0+B.x1)/2,T.y-T.sc*CHAO);
+  if(nova<.5)poe(de,1,desce);poe(pose,nova<.5?nova*2:1);pc.setTransform(1,0,0,1,0,0);
+  if(o.sono){pc.globalCompositeOperation='source-atop';pc.fillStyle=`rgba(74,104,158,${o.sono})`;pc.fillRect(0,0,W,H);pc.globalCompositeOperation='source-over'}
+  const pisca=1-.03*Math.sin(Math.PI*m)-.02*(alvo?0:p); // abaixa um pouquinho antes de trocar
+  bola(c,'rgba(0,0,0,.14)',T.x,T.y+3,larg*.5,11);c.drawImage(petc,0,T.y*(1-pisca),W,H*pisca);
+}
+function petPose(c,t,pose,p,o={}){ // pose: '', 'senta', 'deita' ou 'pata' (só com imagem); p: de 0 a 1; o.sono: vira uma sombra azul
+  if(cli.spr?.poses)return petPoseImg(c,t,pose,p,o);
   const B=Y.B,T=Y.T,larg=T.sc*(B.x1-B.x0),x0=T.x-larg/2-24,x1=T.x+larg/2+60,alto=CHAO-B.y0,desce=pose==='deita'?p*T.sc*Math.max(o.sono?alto*.3:0,CHAO-(Y.barriga??=barrigaEm(B)))*.96:0;
   pc.setTransform(1,0,0,1,0,0);pc.globalCompositeOperation='source-over';pc.clearRect(0,0,W,H);
   pc.setTransform(T.sc,0,0,T.sc,T.x-T.sc*(B.x0+B.x1)/2,T.y-T.sc*CHAO);drawPet(pc,cli,t,{fur:cli.pres,happy:o.happy??.5});pc.setTransform(1,0,0,1,0,0);
@@ -3319,14 +3351,16 @@ function quadroTreino(c,dt,t){
   }
   if(Y.agora>0&&!Y.fim){Y.agora-=dt;if(Y.agora<=0){Y.agora=0;Y.faz=0;Y.pega=false;if(modo==='guiar')Y.p=0;avisarCuida('tr-tarde','Passou da hora. Vamos tentar de novo!')}}
   const happy=Y.fim||Y.agora?1:.5;
-  if(k==='pata'){petPose(c,t,'senta',1,{happy});if(Y.p>.02)pataDada(c,Y.p)}else petPose(c,t,k,Y.p,{happy});
+  const maoAtras=k==='pata'&&cli.spr?.poses; // com a imagem, a patinha pousa em cima da mão
+  if(maoAtras){if(modo==='guiar'){if(Y.agora)brilho(c,Y.x,Y.y,54,t);if(!Y.deu)maoAberta(c,Y.x-14,Y.y+16)}else if(Y.faz||Y.fim)maoAberta(c,A[0]-14,A[1]+16)}
+  if(k==='pata'&&!cli.spr?.poses){petPose(c,t,'senta',1,{happy});if(Y.p>.02)pataDada(c,Y.p)}else petPose(c,t,k,Y.p,{happy});
   if(modo==='guiar'){
     if(!Y.fim&&!Y.agora){pontilhado(c,A[0],A[1],34,t);c.setLineDash([6,12]);tracos(c,'rgba(255,255,255,.9)',5,[de[0],de[1],A[0],A[1]]);c.setLineDash([])}
-    if(Y.agora)brilho(c,Y.x,Y.y,44,t);
-    if(!Y.deu){if(k==='pata'){maoAberta(c,Y.x-14,Y.y+16);petisco(c,Y.x-24,Y.y+4,.8)}else{curva(c,'#e9b48e',26,Y.x-220,Y.y+(k==='senta'?-90:70),Y.x-90,Y.y+(k==='senta'?-50:36),Y.x-26,Y.y+2);bola(c,'#e9b48e',Y.x-20,Y.y+2,20,16);petisco(c,Y.x+6,Y.y)}}
+    if(Y.agora&&!maoAtras)brilho(c,Y.x,Y.y,44,t);
+    if(!Y.deu){if(k==='pata'){if(!maoAtras)maoAberta(c,Y.x-14,Y.y+16);petisco(c,Y.x-(maoAtras?70:24),Y.y+(maoAtras?26:4),.8)}else{curva(c,'#e9b48e',26,Y.x-220,Y.y+(k==='senta'?-90:70),Y.x-90,Y.y+(k==='senta'?-50:36),Y.x-26,Y.y+2);bola(c,'#e9b48e',Y.x-20,Y.y+2,20,16);petisco(c,Y.x+6,Y.y)}}
   }else{
     if(Y.agora)brilho(c,...PETISCO,54,t);if(!Y.deu){bola(c,'#fff',...PETISCO,46);petisco(c,...PETISCO,1.3)}
-    if((Y.faz||Y.fim)&&k==='pata')maoAberta(c,A[0]-14,A[1]+16);
+    if((Y.faz||Y.fim)&&k==='pata'&&!maoAtras)maoAberta(c,A[0]-14,A[1]+16);
   }
   if(Y.fim){coracoes(c,Y.T.x-120,150,t);if(ficha().trein.et===ET_TREIN.length-1)for(let i=0;i<24;i++){const y=(t*140+i*61)%520-20;c.fillStyle=['#ff6b57','#f6c945','#36a3e8','#7bc96f'][i%4];c.fillRect((i*97)%W+12*Math.sin(t*3+i),y,10,14)}}
 }

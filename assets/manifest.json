@@ -973,6 +973,52 @@
       "transparente": true,
       "gerada_em": "2026-12-25T16:36:12-03:00",
       "prompt": "Ilustração de corpo inteiro de uma jiboia mansinha e simpática, sem presas à mostra. Pele dourada com manchas alaranjadas. Vista de lado (perfil), enrolada em três voltas, com a cabeça erguida à esquerda, virado para a esquerda, com a cabeça levemente voltada para quem olha e expressão alegre e simpática. Sem coleira e sem acessórios. O corpo inteiro aparece, com uma pequena margem, e toca a parte de baixo da imagem. Personagem de jogo para crianças pequenas, fofo e nada assustador. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o animal, sem cenário, sem chão, sem sombra projetada e sem moldura."
+    },
+    {
+      "arquivo": "assets/sprites/vira-lata-caramelo-pose-senta-01.png",
+      "tipo": "pose",
+      "raca": "vira-lata",
+      "cor": "caramelo",
+      "pose": "senta",
+      "escala": 1,
+      "referencia": "assets/sprites/vira-lata-caramelo-natural-03.png",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "4:3",
+      "transparente": true,
+      "gerada_em": "2026-12-26T12:42:42-03:00",
+      "prompt": "A imagem anexada mostra o cachorro do jogo. Desenhe exatamente o MESMO cachorro: mesma cor, orelhas, focinho, coleira, proporções e acabamento, virado para a esquerda, de corpo inteiro, com anatomia correta de cachorro. Ele está SENTADO, como um cachorro sentado de verdade: o bumbum no chão, as patas de trás dobradas ao lado do corpo, as patas da frente retas e apoiadas, as costas inclinadas e a cabeça alta. O corpo inteiro aparece, com margem, e toca a parte de baixo da imagem. A barriga é lisa e coberta de pelo. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão e sem sombra projetada."
+    },
+    {
+      "arquivo": "assets/sprites/vira-lata-caramelo-pose-deita-01.png",
+      "tipo": "pose",
+      "raca": "vira-lata",
+      "cor": "caramelo",
+      "pose": "deita",
+      "escala": 0.91,
+      "referencia": "assets/sprites/vira-lata-caramelo-natural-03.png",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "4:3",
+      "transparente": true,
+      "gerada_em": "2026-12-26T12:42:44-03:00",
+      "prompt": "A imagem anexada mostra o cachorro do jogo. Desenhe exatamente o MESMO cachorro: mesma cor, orelhas, focinho, coleira, proporções e acabamento, virado para a esquerda, de corpo inteiro, com anatomia correta de cachorro. Ele está DEITADO de barriga no chão, na pose de esfinge: as patas da frente esticadas para a frente, bem formadas, os cotovelos no chão, as patas de trás dobradas ao lado do corpo e a cabeça erguida. O corpo inteiro aparece, com margem, e toca a parte de baixo da imagem. A barriga é lisa e coberta de pelo. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão e sem sombra projetada."
+    },
+    {
+      "arquivo": "assets/sprites/vira-lata-caramelo-pose-pata-01.png",
+      "tipo": "pose",
+      "raca": "vira-lata",
+      "cor": "caramelo",
+      "pose": "pata",
+      "escala": 1,
+      "referencia": "assets/sprites/vira-lata-caramelo-natural-03.png",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "4:3",
+      "transparente": true,
+      "gerada_em": "2026-12-26T12:42:46-03:00",
+      "prompt": "A imagem anexada mostra o cachorro do jogo. Desenhe exatamente o MESMO cachorro: mesma cor, orelhas, focinho, coleira, proporções e acabamento, virado para a esquerda, de corpo inteiro, com anatomia correta de cachorro. Ele está SENTADO, com o bumbum no chão, e DANDO A PATA: uma pata da frente levantada e estendida para a esquerda, na altura do peito, com o cotovelo dobrado naturalmente. A outra pata da frente está reta e apoiada no chão. São só quatro patas. Ele olha para a esquerda, contente. O corpo inteiro aparece, com margem, e toca a parte de baixo da imagem. A barriga é lisa e coberta de pelo. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão e sem sombra projetada.",
+      "retoque": "barriga lisa, com o pelo da pose sentada"
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 Jogo 2D de clínica veterinária e pet shop, online, jogado no navegador (PC, celular e tablet, sem instalar nada), para crianças a partir de 6 anos. Textos e falas em português do Brasil.
 
-O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`. Leia antes de mudanças grandes.
+O plano completo, com todas as decisões e as entregas, está em `docs/plano.md`; o que vem agora, com a aprovação do Pedro em 26/12/2026, está em `docs/plano-vida-real.md`. Leia antes de mudanças grandes.
 
 ## Estado atual
 
@@ -60,9 +60,9 @@ O que o protótipo tem hoje (até a etapa 9.3):
   - Cuidado da noite, na tela do fim do dia (tela `hosp`, andamento em `jogo.hotel.cuida`): jantar, água, passeio (gato: peninha) e dormir, seguindo o `bilhete()`, que sai da semente. Quem recebeu o pet (`f.por`) cuida até o fim. Se a criança pular, a equipe da noite cuida: nenhum pet fica sem comida; só a nota cai.
 - Creche (painel `creche`; estado em `jogo.creche`; valores em `CRECHE`, `JEITOS`, `PARES`): só cães, 4 a 6 por dia conforme o preço, com dois jeitos por dia. Errar o grupo só explica. O dinheiro entra uma vez, em `fecharDiaCreche()`; sem os grupos, não ganha nem perde.
 - Adestramento (curso `adestra`; `exame:'adestra'`, só cães; tela `trein`, andamento em `ficha.trein`): senta, deita e dá a pata, primeiro guiando com o petisco, depois só com o gesto (`COMANDOS`, `ET_TREIN`). **Só recompensa, nunca bronca.** Demorar não tira nota; petisco fora de hora ou gesto errado tiram 0,25 cada, no máximo 1 estrela.
-  - `petPose()` faz as poses a partir do desenho de pé; `hosp` e `trein` usam a mesma tela (`vCuida`, rascunho `Y`).
+  - `petPose()` usa as imagens das poses (`spr.poses`; no manifesto, `tipo: "pose"`, com `escala` para a cabeça ficar do tamanho da do desenho em pé) quando a raça e a cor têm as três; senão, estica o desenho de pé. Por enquanto, só o vira-lata caramelo tem (`tools/gerar_sprites.py --poses`). `hosp` e `trein` usam a mesma tela (`vCuida`, rascunho `Y`).
 - Com muitos serviços, no máximo `PEDIDOS` (65%) dos cães e gatos vêm por eles: sempre sobra banho e tosa.
-- `?pronta` começa com a clínica já aberta; `&loja` dá a loja cheia, e todo tutor de cão ou gato olha os produtos; `&decora` dá os enfeites; `&hotel` dá o hotel, com um hóspede no primeiro dia; `&creche` dá a creche; `&cursos` dá todos os diplomas; `&ong` dá a ONG com a van; `&ong&abrigo` já traz dois bichos, um para cuidar e um pronto para a adoção; `&consulta` dá o consultório, e `&caso=otite` (ou outro de `CONSULTAS`) força o caso; `&chamado=arvore`, `buraco` ou `descuido` força o chamado; `&exame=ultra`, `cirurgia`, `hotel` ou `adestra` força o pedido (`adestra` pede também `&cursos`, para o curso); `?raca=Poodle` também, e força uma raça; `?teste` expõe `window.__vdv` para testes automáticos.
+- `?pronta` começa com a clínica já aberta; `&loja` dá a loja cheia, e todo tutor de cão ou gato olha os produtos; `&decora` dá os enfeites; `&hotel` dá o hotel, com um hóspede no primeiro dia; `&creche` dá a creche; `&cursos` dá todos os diplomas; `&ong` dá a ONG com a van; `&ong&abrigo` já traz dois bichos, um para cuidar e um pronto para a adoção; `&consulta` dá o consultório, e `&caso=otite` (ou outro de `CONSULTAS`) força o caso; `&chamado=arvore`, `buraco` ou `descuido` força o chamado; `&exame=ultra`, `cirurgia`, `hotel` ou `adestra` força o pedido (`adestra` pede também `&cursos`, para o curso); `?raca=Poodle` também, e força uma raça; `&cor=caramelo` força a cor; `?teste` expõe `window.__vdv` para testes automáticos.
 
 - A Entrega 9 está toda programada. A próxima é a 10 (carreiras), ainda sem plano detalhado. A etapa 7.2 (contas, área dos pais e servidor) está adiada: só quando o Pedro pedir.
 - Cada pet fica com uma pessoa só, do começo ao fim: não dividir o atendimento entre dois jogadores (decisão do Pedro).

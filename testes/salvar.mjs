@@ -65,7 +65,8 @@ for(const [q,r] of [['&raca=Poodle','Poodle (cacheado)'],['&raca=Pug','Pug (pelo
  ok(Math.abs(dm/seg-1.4)<.25,'relógio anda no banho',`${dm.toFixed(1)} min em ${seg.toFixed(1)} s`);
  await cl('bPausa');const p0=await J('.min');await zz(1200);ok(await J('.min')===p0,'pausa para o relógio',await txt('pTxt'));const c0=await corpo(),u0=await ev('JSON.stringify(__vdv.jogo.lida).length');await foto('e3-pausa');
  await cl('bSair');await est('start');await zz(200);await cl('bAbrir');await est('banho');ok(await corpo()===c0,'sair e continuar: mesma sujeira, água e espuma');
- await cl('bPausa');const c1=await corpo();[a,b]=await recarregar(q);const c2=await corpo();ok(a.replace(/"min":\d+/,'')===b.replace(/"min":\d+/,'')&&await tela()==='banho','fechar e reabrir no banho');
+ await cl('bPausa');const c1=await corpo();[a,b]=await recarregar(q);const c2=await corpo();// o relógio anda no banho: entre as duas fotos, quem ia chegar pode ter chegado; ninguém pode sumir
+ const juntos=x=>{const {min,fila,cheg,...o}=JSON.parse(x);return JSON.stringify([o,[...fila,...cheg]])};ok(juntos(a)===juntos(b)&&JSON.parse(b).min-JSON.parse(a).min<=2&&await tela()==='banho','fechar e reabrir no banho');
  ok(c1===c2,'  pet idêntico',`${JSON.parse(c1).d.length} pontos, ${Math.round(u0/1024)} KB salvos`);
  await limpar();await cl('bFim');await zz(200);
  if(await tela()==='tosa'){const m0=await J('.min');await varrer('cTosa',150,480,120,360,22,10);await zz(350);const ig=await txt('tIgual');ok((await J('.min'))>m0,'relógio anda na tosa');await cl('bPausa');const k1=await corpo();await recarregar(q);ok(await tela()==='tosa'&&await corpo()===k1,'fechar e reabrir na tosa: mesmo corte',ig);await zz(350);ok(await txt('tIgual')===ig,'  mesma semelhança com a foto');await foto('e3-tosa-'+r.slice(0,4));await cortar();await cl('bFimTosa')}
