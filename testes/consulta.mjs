@@ -21,6 +21,15 @@ if(modo==='casos')for(const c of arg){
  const cx=await J('.caixa');await btn('/^Terminar/');await est('pag');await ir('');await cl('bAbrir');await est('pag');await troco();const av=await J('.av');ok(av.nota===4,c+': nota',av.nota);
  const val=await J('.hoje.feitos[0].valor'),gasto=await J('.hoje.gastos.material'),lab=await ev(`__vdv.CONSULTAS['${c}'].pistas.reduce((a,k)=>a+(__vdv.LABS[k]?.[3]||0),8)`);ok(gasto===lab&&await J('.caixa')===cx+val-lab,c+': caixa certo',val+' - '+gasto);
  ok(await J('.hoje.feitos[0].servico')==='Consulta',c+': serviço');await zz(100);await foto(c+'-av');await ir('');await cl('bAbrir');await est('av');ok(await J('.caixa')===cx+val-lab,c+': não paga duas vezes')}
+if(modo==='lupa'){const [caso,parte,bicho,...cores]=arg; // ex.: lupa otite orelhas Vira caramelo:caramelo preto:escuro
+ for(const x of cores){const [cor,tom]=x.split(':');await abre(caso,`&raca=${bicho}&cor=${cor}`);
+  ok(await ev(`__vdv.tomPelo(__vdv.cli.cor.base)`)===tom,`${cor}: tom ${tom}`,await ev(`__vdv.cli.raca.nome+' '+__vdv.cli.cor.nome`));
+  await zz(400);await toca(parte);await zz(200);const [src,larg]=await ev(`(()=>{const i=__vdv.fotoCaso('${caso}-${parte}')[0];return [i.src,i.naturalWidth]})()`);
+  ok(src.includes(`/casos/web/${caso}-${parte}-${tom}-`)&&larg===480,cor+': imagem do tom certo',src.split('/').pop());await foto(cor)}
+ await cl('bCsOuvir');
+ // todo cão e gato, em toda cor, acha uma imagem
+ const l=await ev(`(()=>{const c0=__vdv.cli.cor,l=[];for(const r of __vdv.RACAS)if(__vdv.CONSULTAS['${caso}'].esp.includes(r.esp))for(const c of r.cores){__vdv.cli.cor=c;l.push([r.nome+' '+c.nome,__vdv.tomPelo(c.base),!!__vdv.fotoCaso('${caso}-${parte}')])}__vdv.cli.cor=c0;return l})()`);
+ ok(l.length>5&&l.every(x=>x[2]),'toda raça e cor tem imagem',l.map(x=>x[0]+': '+x[1]).join(', '))}
 if(modo==='regras'){await ir('&pronta',true);
  const S=await ev(`Object.entries(__vdv.CONSULTAS).map(([k,X])=>({k,p:X.pistas,a:Object.keys(X.achou),n:Object.keys(X.nao),c:X.cuida.length,e:X.evita.length}))`),D=await ev('Object.keys(__vdv.DIAG)'),P=await ev('[...Object.keys(__vdv.PARTES),...Object.keys(__vdv.LABS)]');
  for(const s of S)ok(s.p.every(x=>s.a.includes(x)&&P.includes(x))&&s.a.includes('conversa')&&s.a.every(x=>P.includes(x))&&D.includes(s.k)&&s.n.length===2&&s.n.every(d=>D.includes(d)&&d!==s.k)&&s.c===2&&s.e===2,s.k+' completo');
