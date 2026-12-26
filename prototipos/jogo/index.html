@@ -1339,7 +1339,7 @@ async function spritesDe(B,cor){
   // Poses (sentado, deitado, dando a pata): só valem se vierem todas. Os pés ficam no mesmo chão do desenho em pé.
   const P=POSES[slug(B.nome)+'/'+slug(cor.nome)];
   if(P&&['senta','deita','pata'].every(n=>P[n])){
-    const l=await Promise.all(['senta','deita','pata'].map(async n=>{const im=await carregarImg(P[n][0]);if(!im)return null;
+    const l=await Promise.all(['senta','deita','pata',...(P.dorme?['dorme']:[])].map(async n=>{const im=await carregarImg(P[n][0]);if(!im)return null;
       const b=caixaAlfa(im),e=k*P[n][1]*base.naturalWidth/im.naturalWidth;
       return [n,{im,x:400-e*im.naturalWidth/2+(S.dx+S.w/2-400),y:CHAO-e*b.y1,w:im.naturalWidth*e,h:im.naturalHeight*e,topo:CHAO-e*(b.y1-b.y0),ponta:n==='pata'?pontaEsq(im,b,e):null}]}));
     if(l.every(Boolean)){S.poses=Object.fromEntries(l);const q=S.poses.pata;q.ponta=[q.x+q.ponta[0],q.y+q.ponta[1]]}
@@ -3239,7 +3239,7 @@ function barrigaEm(B){
 }
 // Com as imagens das poses: o corpo se prepara, e uma pose passa para a outra num instante, sem esticar o desenho.
 function petPoseImg(c,t,pose,p,o){
-  const B=Y.B,T=Y.T,S=cli.spr,larg=T.sc*(B.x1-B.x0),de=pose==='pata'?'senta':'',alvo=pose&&p>=.5?1:0,agora=performance.now();
+  const B=Y.B,T=Y.T,S=cli.spr,larg=T.sc*(B.x1-B.x0),de={pata:'senta',dorme:'deita'}[pose]||'',alvo=pose&&p>=.5?1:0,agora=performance.now();
   if(Y.mixPose!==pose){Y.mixPose=pose;Y.mix=alvo}else Y.mix=clamp(Y.mix+(alvo?1:-1)*Math.min(.05,(agora-(Y.mixT||agora))/1000)/.26);Y.mixT=agora;
   // Até 70% do caminho, o corpo desce até a altura da pose nova; aí uma troca pela outra, com as cabeças no mesmo lugar.
   const m=Y.mix,bob=Math.sin(t*2.2)*1.2,q=n=>n?S.poses[n]:null,topo=n=>q(n)?.topo??B.y0,u=Math.min(1,m/.7),desce=(topo(pose)-topo(de))*u*u*(3-2*u),nova=clamp((m-.7)/.3);
@@ -3288,6 +3288,13 @@ function quartoHotel(c){
   c.fillStyle='#22386e';c.fillRect(70,50,170,150);bola(c,'#fff6c9',185,95,24);bola(c,'#22386e',175,89,21);for(const [x,y] of [[100,80],[125,150],[210,160],[95,120]])bola(c,'#fff',x,y,3);c.strokeStyle='#fff';c.lineWidth=10;c.strokeRect(70,50,170,150);tracos(c,'#fff',6,[155,50,155,200]);
   c.fillStyle='#fff7e6';c.beginPath();c.roundRect(560,60,150,84,10);c.fill();c.fillStyle='#7c4a9e';c.textAlign='center';c.font='800 34px "Baloo 2",Nunito,sans-serif';c.fillText(ficha().nome,635,114,136);
 }
+// A mantinha segue o contorno do corpo: pinta o desenho do pet, do ombro até antes do rabo, e engrossa um pouco.
+function mantaNoCorpo(c){
+  const x0=528,x1=690;pc.setTransform(1,0,0,1,0,0);pc.globalCompositeOperation='source-in';pc.fillStyle='#7c4a9e';pc.fillRect(0,0,W,H);pc.globalCompositeOperation='source-over';
+  c.save();c.beginPath();c.moveTo(x0+14,200);c.quadraticCurveTo(x0-16,350,x0+4,428);c.lineTo(x1+6,428);c.quadraticCurveTo(x1+20,350,x1-6,200);c.closePath();c.clip();
+  for(let i=0;i<12;i++)c.drawImage(petc,7*Math.cos(i*Math.PI/6),7*Math.sin(i*Math.PI/6));c.fillStyle='#7c4a9e';c.fillRect(x0-20,392,x1-x0+50,36); // tampa o vão embaixo da barriga
+  curva(c,'#9a6bbd',7,x0+22,312,x0-4,370,x0+12,426);for(const [x,y] of [[580,352],[628,346],[606,392],[660,386]])coracaoSVG(c,x,y,9,'#ffd9ec');c.restore();
+}
 function quadroHosp(c,e,dt,t){
   if(e==='passeio'){
     const cheira=Y.cheira>0;Y.d??=0;
@@ -3312,8 +3319,9 @@ function quadroHosp(c,e,dt,t){
   }
   bola(c,'#8d79c9',560,430,210,34);bola(c,'#b9a8e6',560,424,180,22); // caminha
   if(e==='sono'){
-    const f=Y.fim;Y.k=f?Math.min(1,(Y.k||0)+dt*1.2):0;petPose(c,t,'deita',f?Y.k:0,{sono:f?.8*Y.k:0,happy:.6});if(f){c.save();c.beginPath();c.rect(0,430,W,60);c.clip();bola(c,'#8d79c9',560,430,210,34);c.restore()} // a borda da caminha fica na frente
-    if(f){if(Y.item==='manta'){c.fillStyle='#7c4a9e';c.beginPath();c.moveTo(520,436);c.quadraticCurveTo(530,436-120*Y.k,630,436-116*Y.k);c.quadraticCurveTo(735,436-104*Y.k,740,436);c.closePath();c.fill();for(const [a,b] of [[580,-34],[630,-66],[685,-34]])coracaoSVG(c,a,436+b*Y.k,10,'#ffd9ec')}
+    const f=Y.fim;Y.k=f?Math.min(1,(Y.k||0)+dt*1.2):0;const olhos=cli.spr?.poses?.dorme; // com a imagem de olhos fechados, ele deita, adormece e não precisa da sombra azul
+    if(olhos&&Y.k>=.6)petPose(c,t,'dorme',(Y.k-.6)/.4);else petPose(c,t,'deita',f?Y.k:0,{sono:f&&!olhos?.8*Y.k:0,happy:.6});if(f){c.save();c.beginPath();c.rect(0,430,W,60);c.clip();bola(c,'#8d79c9',560,430,210,34);c.restore()} // a borda da caminha fica na frente
+    if(f){if(Y.item==='manta'&&olhos){if(Y.k>=1)mantaNoCorpo(c)}else if(Y.item==='manta'){c.fillStyle='#7c4a9e';c.beginPath();c.moveTo(520,436);c.quadraticCurveTo(530,436-120*Y.k,630,436-116*Y.k);c.quadraticCurveTo(735,436-104*Y.k,740,436);c.closePath();c.fill();for(const [a,b] of [[580,-34],[630,-66],[685,-34]])coracaoSVG(c,a,436+b*Y.k,10,'#ffd9ec')}
       c.fillStyle=`rgba(18,38,78,${.5*Y.k})`;c.fillRect(0,0,W,H);if(Y.item!=='manta')itemSono(c,Y.item,300,424);if(Y.k>=1){c.save();c.translate(60,60);zzz(c,t);c.restore()}}
     return;
   }

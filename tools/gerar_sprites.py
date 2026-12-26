@@ -103,6 +103,10 @@ POSES_CAO = {
     "pata": "Ele está SENTADO, com o bumbum no chão, e DANDO A PATA: uma pata da frente levantada e estendida para a "
             "esquerda, na altura do peito, com o cotovelo dobrado naturalmente. A outra pata da frente está reta e apoiada "
             "no chão. São só quatro patas. Ele olha para a esquerda, contente.",
+    "dorme": "Ele está DORMINDO, deitado de barriga no chão, com a cabeça apoiada em cima das patas da frente, que estão "
+             "esticadas para a frente. Os dois olhos estão bem FECHADOS, a boca está fechada e relaxada, sem mostrar a "
+             "língua nem os dentes, e as orelhas estão caídas. As patas de trás estão dobradas ao lado do corpo e o rabo "
+             "descansa no chão. Expressão tranquila de sono gostoso.",
 }
 
 
@@ -216,7 +220,8 @@ def gerar_poses(args):
              if args.todas or (r == args.raca and c == args.cor)]
     if not pares:
         raise Erro("Informe --raca e --cor de um cão, ou use --todas.")
-    lista = [(r, c, n) for r, c in pares for n in POSES_CAO if not args.todas or not existentes(r, c, f"pose-{n}")]
+    lista = [(r, c, n) for r, c in pares for n in POSES_CAO
+             if args.pose in (None, n) and (not args.todas or not existentes(r, c, f"pose-{n}"))]
     if args.listar or args.simular:
         env = ler_env() if args.simular else {}
         for r, c, n in lista:
@@ -251,7 +256,8 @@ def main():
     p.add_argument("--raca", help="raça: " + ", ".join(RACAS))
     p.add_argument("--cor", help="cor da raça (entre aspas se tiver espaço)")
     p.add_argument("--variacoes", action="store_true", help="gera pelo médio e curto a partir da base")
-    p.add_argument("--poses", action="store_true", help="sentado, deitado e dando a pata, a partir da base (só cães)")
+    p.add_argument("--poses", action="store_true", help="sentado, deitado, dando a pata e dormindo, a partir da base (só cães)")
+    p.add_argument("--pose", choices=list(POSES_CAO), help="com --poses, gera só esta")
     p.add_argument("--todas", action="store_true", help="todas as raças e cores que faltam")
     p.add_argument("--listar", action="store_true", help="mostra o que existe e o que falta, sem gastar")
     p.add_argument("--simular", action="store_true", help="mostra os prompts sem chamar a API")

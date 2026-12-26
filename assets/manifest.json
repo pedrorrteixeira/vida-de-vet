@@ -1019,6 +1019,21 @@
       "gerada_em": "2026-12-26T12:42:46-03:00",
       "prompt": "A imagem anexada mostra o cachorro do jogo. Desenhe exatamente o MESMO cachorro: mesma cor, orelhas, focinho, coleira, proporções e acabamento, virado para a esquerda, de corpo inteiro, com anatomia correta de cachorro. Ele está SENTADO, com o bumbum no chão, e DANDO A PATA: uma pata da frente levantada e estendida para a esquerda, na altura do peito, com o cotovelo dobrado naturalmente. A outra pata da frente está reta e apoiada no chão. São só quatro patas. Ele olha para a esquerda, contente. O corpo inteiro aparece, com margem, e toca a parte de baixo da imagem. A barriga é lisa e coberta de pelo. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão e sem sombra projetada.",
       "retoque": "barriga lisa, com o pelo da pose sentada"
+    },
+    {
+      "arquivo": "assets/sprites/vira-lata-caramelo-pose-dorme-01.png",
+      "tipo": "pose",
+      "raca": "vira-lata",
+      "cor": "caramelo",
+      "pose": "dorme",
+      "escala": 0.95,
+      "referencia": "assets/sprites/vira-lata-caramelo-natural-03.png",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "4:3",
+      "transparente": true,
+      "gerada_em": "2026-12-26T13:08:43-03:00",
+      "prompt": "A imagem anexada mostra o cachorro do jogo. Desenhe exatamente o MESMO cachorro: mesma cor, orelhas, focinho, coleira, proporções e acabamento, virado para a esquerda, de corpo inteiro, com anatomia correta de cachorro. Ele está DORMINDO, deitado de barriga no chão, com a cabeça apoiada em cima das patas da frente, que estão esticadas para a frente. Os dois olhos estão bem FECHADOS, a boca está fechada e relaxada, sem mostrar a língua nem os dentes, e as orelhas estão caídas. As patas de trás estão dobradas ao lado do corpo e o rabo descansa no chão. Expressão tranquila de sono gostoso. O corpo inteiro aparece, com margem, e toca a parte de baixo da imagem. A barriga é lisa e coberta de pelo. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão e sem sombra projetada."
     }
   ]
 }
