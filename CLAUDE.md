@@ -31,7 +31,8 @@ O que o protótipo tem hoje (até a etapa 9.3):
 - Consultas (serviço `consulta`, o consultório; tela `cons`; andamento em `ficha.cons`): a criança examina na ordem que quiser (`PARTES`), pede exames (`LABS`), dá o diagnóstico (`DIAG`) e escolhe dois cuidados. Ficha com `exame:'consulta'` e `caso`. Os 12 casos ficam em `CONSULTAS` (`aviso` troca a frase do fim, como na cistite), com fontes em `docs/plano-consultas.md`.
   - Diagnóstico só abre com todas as `pistas`, e o botão Dica aponta a próxima. Errar explica e tira no máximo 1 estrela; todo bicho melhora. Exame à toa só custa dinheiro.
   - Textos sem gênero ("Está mancando"), para usar um áudio só. Nunca pôr nome de remédio nem dose. Sinais novos: consultar fonte veterinária antes.
-  - `lupa(c, caso, parte)` desenha o sinal; confira em pelo preto e em pelo branco. Uma imagem com `tipo: "caso"` e `caso: "otite-orelhas"` no manifesto (WebP em `assets/casos/web/`) entra no lugar do desenho. Os pedidos das 12 estão em `tools/gerar_casos.py` (`--simular` mostra sem gastar). A cor do pelo muda de pet para pet: a imagem usa uma pista em que ela não aparece, ou só o sinal em fundo transparente (pista `pelo`), com o pelo desenhado pelo jogo.
+  - `lupa(c, caso, parte)` desenha o sinal; confira em pelo preto, branco e caramelo. Uma imagem com `tipo: "caso"` e `caso: "otite-orelhas"` no manifesto (WebP em `assets/casos/web/`) entra no lugar do desenho. Com `tom` (`claro`, `caramelo` ou `escuro`), vale a do pelo mais parecido (`tomPelo`); `foco: [x, y, zoom]` diz onde está o sinal na imagem e quanto aproximar.
+  - As imagens da lupa mostram **animal de verdade, de perto**, sem sangue nem cara de dor (pedido do Pedro). Já têm: otite e micose. Os pedidos ficam em `REAIS`, em `tools/gerar_casos.py` (`--simular` mostra sem gastar); os outros 10 casos ainda têm o pedido antigo, de desenho, e precisam passar para `REAIS` antes de gerar.
 - Um dia de trabalho, das 8h às 16h: sala de espera (o jogador escolhe quem atender), preço livre, hora extra ou remarcar para amanhã, fim do dia com o caixa.
   - Os valores para equilibrar ficam todos em `REGRAS` (horários, ritmo do relógio, paciência, hora extra, custos).
   - O relógio só anda no banho e na tosa (`passar(min)`). Ler, escrever e fazer conta gastam um tempo fixo: nunca apressar a criança na leitura.
@@ -119,7 +120,7 @@ python3 -m http.server 8000
 
 Dentro do protótipo, as imagens ficam em `../../assets/...`.
 
-**Testes automáticos** (pasta `testes/`, Chrome sem janela): `testes/tudo.sh` roda todos num servidor próprio, na porta 8009; `testes/tudo.sh consulta` roda só os que têm esse texto no nome. Rode tudo antes de cada commit que mexa no jogo.
+**Testes automáticos** (pasta `testes/`, Chrome sem janela): `testes/tudo.sh` roda todos num servidor próprio, na porta 8009; `testes/tudo.sh consulta` roda só os que têm esse texto no nome. Com duas cópias do projeto testando ao mesmo tempo, mude as portas em uma: `PORTA=8019 CHROME=9500 testes/tudo.sh`. Rode tudo antes de cada commit que mexa no jogo.
 - Teste novo: um arquivo `.mjs` com a parte do meio (`base.mjs` vem antes, `fim.txt` depois; os antigos são completos) e uma linha na lista de `tudo.sh`. As funções prontas (`ir`, `cl`, `est`, `ok`, `ev`, `foto`) estão em `base.mjs`.
 - Fotos e registros ficam em `testes/saida/`, fora do Git.
 - Mudou texto das consultas? `node testes/atualizar-falas.mjs` copia para `tools/gerar_vozes.py`.

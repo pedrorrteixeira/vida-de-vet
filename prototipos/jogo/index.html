@@ -1307,7 +1307,7 @@ function carregarImg(stem){
 async function carregarRecursos(){
   try{const r=await fetch(ASSETS+'vozes/falas.json',{cache:'no-cache'});if(r.ok){const j=await r.json();VOZES=j.vozes||{};FALAS=j.falas||null}}catch(e){}
   try{const r=await fetch(ASSETS+'manifest.json',{cache:'no-cache'});if(r.ok)for(const im of (await r.json()).imagens||[]){
-    if(im.tipo==='caso'&&im.arquivo&&im.caso)IMG_CASO[im.caso]=im.arquivo.split('/').pop().replace(/\.png$/,''); // {tipo:'caso',caso:'otite-orelhas'}
+    if(im.tipo==='caso'&&im.arquivo&&im.caso)(IMG_CASO[im.caso]??={})[im.tom||'todos']=[im.arquivo.split('/').pop().replace(/\.png$/,''),im.foco||[.5,.5,1]]; // {tipo:'caso',caso:'otite-orelhas',tom:'claro',foco:[x,y,zoom]}
     if(im.tipo==='pose'&&im.arquivo)(POSES[im.raca+'/'+slug(im.cor)]??={})[im.pose]=[im.arquivo.split('/').pop().replace(/\.png$/,''),im.escala||1];
     if(im.tipo!=='sprite'||!im.arquivo)continue;
     ((SPR[im.raca]??={})[slug(im.cor)]??={})[im.nivel]=im.arquivo.split('/').pop().replace(/\.png$/,'')}}catch(e){}
@@ -2732,6 +2732,7 @@ function iniciarConsulta(retomar=false){
   const f=ficha();
   if(!retomar||!f.cons){f.cons={et:'ver',vistos:[],olha:null,erros:0,fora:[],cuidou:[]};minutos=agua=shampoo=energia=estresse=sustos=0;pausa=0;
     jogo.casos=[f.caso,...(jogo.casos||[]).filter(k=>k!==f.caso)].slice(0,6);passar(EXAMES.consulta.min)}
+  for(const k in CONSULTAS[f.caso].achou)fotoCaso(f.caso+'-'+k); // já carrega as imagens, para a lupa abrir pronta
   consMsg=null;if(f.cons.et==='ver'&&f.cons.olha)consMsg=falaAchado(f,f.cons.olha);if(f.cons.et==='fim')consMsg=avisoFim(f);
   irPara('cons');desenharConsulta();dizer([falaPasso()]);
 }
@@ -2798,15 +2799,27 @@ function quadroConsulta(t){
 }
 let corpoDe=[];const corpoPet=f=>{if(corpoDe[0]!==cli)corpoDe=[cli,corpo()];return corpoDe[1]};
 // O que aparece na lupa, num círculo de raio 156 com o centro em 0,0. Sem caso, desenha a parte saudável (também serve de ícone).
-// Se houver imagem do caso no manifest (tipo "caso", caso "otite-orelhas"), ela entra no lugar do desenho.
+// Se houver imagem do caso no manifest (tipo "caso", caso "otite-orelhas"), ela entra no lugar do desenho. Com "tom", vale a do pelo
+// mais parecido (claro, caramelo ou escuro); "foco" diz onde está o sinal na imagem (x e y, de 0 a 1) e quanto aproximar.
+function tomPelo(hex){
+  const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),luz=.3*r+.59*g+.11*b,cinza=Math.max(r,g,b)-Math.min(r,g,b)<40;
+  return luz>(cinza?190:205)?'claro':cinza||luz<80?'escuro':'caramelo';
+}
 const imgCaso={},certo=(c,x,y)=>{bola(c,'#1f8a4c',x,y,34);tracos(c,'#fff',10,[x-15,y+1,x-4,y+13,x+16,y-12])};
+function fotoCaso(id){
+  const op=IMG_CASO[id],f=op&&(op[tomPelo(cli.cor.base)]||op.todos);
+  return f?[imgCaso[f[0]]??=Object.assign(new Image(),{src:ASSETS+'casos/web/'+f[0]+'.webp'}),f[1]]:null;
+}
 function lupa(c,caso,k,t){
   const X=CONSULTAS[caso],mal=!!X?.achou[k],id=caso+'-'+k;
   const base=caso?cli.cor.base:'#d6a066',claro=caso?cli.cor.belly:'#f3dcb3',risco=tom(claro,parseInt(claro.slice(1,3),16)<120?.4:-.28),fundo=cor=>{c.fillStyle=cor;c.fillRect(-165,-165,330,330)},rosa='#f4a9a6';
   const pelagem=()=>{fundo(base);c.lineCap='round';for(let i=0;i<150;i++){const x=(i*197.3%320)-160+13*Math.sin(i*5.1),y=Math.floor(i/10)*22-168+9*Math.sin(i*3.7);c.strokeStyle=tom(base,i%2?.22:-.2);c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+10,y+8,x+9,y+26);c.stroke()}};
-  // Nos sinais de pele, a imagem tem fundo transparente: o pelo do pet, na cor dele, aparece por trás.
-  if(mal&&IMG_CASO[id]){const i=imgCaso[id]??=Object.assign(new Image(),{src:ASSETS+'casos/web/'+IMG_CASO[id]+'.webp'});
-    if(i.complete&&i.naturalWidth){if(k==='pelo')pelagem();const e=320/Math.min(i.naturalWidth,i.naturalHeight);c.drawImage(i,-i.naturalWidth*e/2,-i.naturalHeight*e/2,i.naturalWidth*e,i.naturalHeight*e);return}}
+  // Sem tom, a imagem de um sinal de pele tem fundo transparente: o pelo do pet, na cor dele, aparece por trás.
+  const foto=mal&&fotoCaso(id);
+  if(foto){const [i,[fx,fy,z]]=foto,w=i.naturalWidth,h=i.naturalHeight;
+    if(i.complete&&w){if(k==='pelo')pelagem();
+      const e=320/Math.min(w,h)*z,lim=(f,tam)=>Math.min(-160,Math.max(160-tam*e,-f*tam*e)); // nunca deixa a borda da imagem aparecer
+      c.drawImage(i,lim(fx,w),lim(fy,h),w*e,h*e);return}}
   if(!k){fundo('#e4f3f5');c.fillStyle='#0f6e6a';c.font='800 170px "Baloo 2",Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',0,12);c.textBaseline='alphabetic';return}
   if(k==='conversa'){fundo('#ffe9c9');c.fillStyle='#fff';c.strokeStyle='#0f6e6a';c.lineWidth=9;c.beginPath();c.roundRect(-105,-85,210,130,34);c.fill();c.stroke();c.beginPath();c.moveTo(-50,42);c.lineTo(-66,92);c.lineTo(-6,44);c.fill();tracos(c,'#0f6e6a',9,[-54,46,-66,92],[-66,92,-6,46]);for(const x of [-52,0,52])bola(c,'#ff6b57',x,-20+(caso?6*Math.sin(t*5+x):0),14)}
   if(k==='pelo'){pelagem();
@@ -3671,7 +3684,7 @@ async function continuar(){
   abrirSala();
 }
 $('bAbrir').onclick=()=>entrar();
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={HOTEL,CRECHE,JEITOS,bilhete,noitesDe,voltaEm,vagasHotel,semBoaNoite,get Y(){return Y},LOJA,PRODUTOS,ENFEITES,querComprar,precoDe,encherPrat,limiteEspera,paciencia,desenharProduto,CONSULTAS,PARTES,LABS,DIAG,lupa,faltaPista,ONG,QUER,familiasPara,podeAdotar,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={HOTEL,CRECHE,JEITOS,bilhete,noitesDe,voltaEm,vagasHotel,semBoaNoite,get Y(){return Y},LOJA,PRODUTOS,ENFEITES,querComprar,precoDe,encherPrat,limiteEspera,paciencia,desenharProduto,CONSULTAS,PARTES,LABS,DIAG,lupa,tomPelo,fotoCaso,IMG_CASO,faltaPista,ONG,QUER,familiasPara,podeAdotar,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
 const boot=async d=>{
   jogadores=lerLista();const l=comNome();
   if(l.length&&!guardado(LISTA))salvarLista(); // o jogador criado pelos atalhos de teste

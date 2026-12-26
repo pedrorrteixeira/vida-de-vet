@@ -1279,6 +1279,117 @@
       "transparente": true,
       "gerada_em": "2026-12-26T13:14:36-03:00",
       "prompt": "A imagem anexada mostra o cachorro do jogo. Desenhe exatamente o MESMO cachorro: mesma cor, orelhas, focinho, coleira, proporções e acabamento, virado para a esquerda, de corpo inteiro, com anatomia correta de cachorro. Ele está DORMINDO, deitado de barriga no chão, com a cabeça apoiada em cima das patas da frente, que estão esticadas para a frente. Os dois olhos estão bem FECHADOS, a boca está fechada e relaxada, sem mostrar a língua nem os dentes, e as orelhas estão caídas. As patas de trás estão dobradas ao lado do corpo e o rabo descansa no chão. Expressão tranquila de sono gostoso. O corpo inteiro aparece, com margem, e toca a parte de baixo da imagem. A barriga é lisa e coberta de pelo. Estilo: ilustração estilo animação 3D, fofa e expressiva, cores vivas, iluminação suave, fundo simples, personagens originais, sem texto e sem marcas. Fundo totalmente transparente: só o cachorro, sem cenário, sem chão e sem sombra projetada."
+    },
+    {
+      "arquivo": "assets/casos/micose-pelo-caramelo-01.png",
+      "tipo": "caso",
+      "caso": "micose-pelo",
+      "tom": "caramelo",
+      "referencia": "assets/sprites/gato-vira-lata-laranja-natural-01.png",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": false,
+      "gerada_em": "2026-12-26T13:46:36-03:00",
+      "prompt": "A imagem anexada mostra o gato do jogo. Mostre um gato de verdade com a MESMA cor de pelo, em uma foto bem de perto, durante um exame: o lado da cabeça dele, com a orelha em cima e um pedaço do olho calmo na beirada. Exatamente no centro da imagem, no pelo logo abaixo da orelha, há uma falha arredondada de micose, grande, com cerca de um terço da largura da imagem. Ali o pelo caiu, com alguns fios curtos e quebrados; a pele aparece rosada, com a borda um pouco mais avermelhada e irregular e casquinhas claras e secas. O pelo em volta vai ficando ralo até a falha: ela faz parte da pele, não é um círculo perfeito nem um objeto colado. O jogo mostra a imagem dentro de um círculo, como em uma lupa: o mais importante fica bem no centro, grande, e nada importante fica nos cantos. Acabamento realista: pelo com fios de verdade, de vários tamanhos e direções, pele com textura natural, luz de consultório e fundo claro e desfocado. Sem coleira. Para crianças de 6 anos: claro, delicado e nada assustador ou nojento, sem sangue, sem ferida aberta e sem cara de dor. Sem letras, sem números, sem setas, sem marcas e sem lupa desenhada.",
+      "foco": [
+        0.5,
+        0.54,
+        1.5
+      ]
+    },
+    {
+      "arquivo": "assets/casos/micose-pelo-claro-01.png",
+      "tipo": "caso",
+      "caso": "micose-pelo",
+      "tom": "claro",
+      "referencia": "assets/sprites/gato-vira-lata-branco-natural-01.png",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": false,
+      "gerada_em": "2026-12-26T13:46:24-03:00",
+      "prompt": "A imagem anexada mostra o gato do jogo. Mostre um gato de verdade com a MESMA cor de pelo, em uma foto bem de perto, durante um exame: o lado da cabeça dele, com a orelha em cima e um pedaço do olho calmo na beirada. Exatamente no centro da imagem, no pelo logo abaixo da orelha, há uma falha arredondada de micose, grande, com cerca de um terço da largura da imagem. Ali o pelo caiu, com alguns fios curtos e quebrados; a pele aparece rosada, com a borda um pouco mais avermelhada e irregular e casquinhas claras e secas. O pelo em volta vai ficando ralo até a falha: ela faz parte da pele, não é um círculo perfeito nem um objeto colado. O jogo mostra a imagem dentro de um círculo, como em uma lupa: o mais importante fica bem no centro, grande, e nada importante fica nos cantos. Acabamento realista: pelo com fios de verdade, de vários tamanhos e direções, pele com textura natural, luz de consultório e fundo claro e desfocado. Sem coleira. Para crianças de 6 anos: claro, delicado e nada assustador ou nojento, sem sangue, sem ferida aberta e sem cara de dor. Sem letras, sem números, sem setas, sem marcas e sem lupa desenhada.",
+      "foco": [
+        0.45,
+        0.56,
+        1.15
+      ]
+    },
+    {
+      "arquivo": "assets/casos/micose-pelo-escuro-01.png",
+      "tipo": "caso",
+      "caso": "micose-pelo",
+      "tom": "escuro",
+      "referencia": "assets/sprites/gato-vira-lata-preto-natural-01.png",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": false,
+      "gerada_em": "2026-12-26T13:45:49-03:00",
+      "prompt": "A imagem anexada mostra o gato do jogo. Mostre um gato de verdade com a MESMA cor de pelo, em uma foto bem de perto, durante um exame: o lado da cabeça dele, com a orelha em cima e um pedaço do olho calmo na beirada. Exatamente no centro da imagem, no pelo logo abaixo da orelha, há uma falha arredondada de micose, grande, com cerca de um terço da largura da imagem. Ali o pelo caiu, com alguns fios curtos e quebrados; a pele aparece rosada, com a borda um pouco mais avermelhada e irregular e casquinhas claras e secas. O pelo em volta vai ficando ralo até a falha: ela faz parte da pele, não é um círculo perfeito nem um objeto colado. O jogo mostra a imagem dentro de um círculo, como em uma lupa: o mais importante fica bem no centro, grande, e nada importante fica nos cantos. Acabamento realista: pelo com fios de verdade, de vários tamanhos e direções, pele com textura natural, luz de consultório e fundo claro e desfocado. Sem coleira. Para crianças de 6 anos: claro, delicado e nada assustador ou nojento, sem sangue, sem ferida aberta e sem cara de dor. Sem letras, sem números, sem setas, sem marcas e sem lupa desenhada.",
+      "foco": [
+        0.54,
+        0.6,
+        1.25
+      ]
+    },
+    {
+      "arquivo": "assets/casos/otite-orelhas-caramelo-01.png",
+      "tipo": "caso",
+      "caso": "otite-orelhas",
+      "tom": "caramelo",
+      "referencia": "assets/sprites/vira-lata-caramelo-natural-03.png",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": false,
+      "gerada_em": "2026-12-26T13:45:30-03:00",
+      "prompt": "A imagem anexada mostra o cachorro do jogo. Mostre um cachorro de verdade com a MESMA cor de pelo, em uma foto bem de perto, durante um exame: o lado de dentro da orelha dele. A orelha caída está levantada por dedos com luva azul de veterinário, que aparecem só na beirada. A parte de dentro da orelha ocupa quase a imagem toda e a entrada do ouvido fica exatamente no centro. É uma orelha de cachorro com anatomia correta: pelo por fora e nas bordas, pele lisa por dentro e as dobras da cartilagem em volta da entrada do ouvido. A orelha está com otite: a pele de dentro está bem vermelha e inchada, e há bastante cera marrom-amarelada, úmida e fácil de ver, na entrada do ouvido e nas dobras em volta. Do resto da cabeça, aparece só um pedacinho do pelo. O jogo mostra a imagem dentro de um círculo, como em uma lupa: o mais importante fica bem no centro, grande, e nada importante fica nos cantos. Acabamento realista: pelo com fios de verdade, de vários tamanhos e direções, pele com textura natural, luz de consultório e fundo claro e desfocado. Sem coleira. Para crianças de 6 anos: claro, delicado e nada assustador ou nojento, sem sangue, sem ferida aberta e sem cara de dor. Sem letras, sem números, sem setas, sem marcas e sem lupa desenhada.",
+      "foco": [
+        0.49,
+        0.55,
+        1.35
+      ],
+      "retoque": "pele mais vermelha"
+    },
+    {
+      "arquivo": "assets/casos/otite-orelhas-claro-01.png",
+      "tipo": "caso",
+      "caso": "otite-orelhas",
+      "tom": "claro",
+      "referencia": "assets/sprites/vira-lata-branco-com-manchas-natural-01.png",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": false,
+      "gerada_em": "2026-12-26T13:46:33-03:00",
+      "prompt": "A imagem anexada mostra o cachorro do jogo. Mostre um cachorro de verdade com a MESMA cor de pelo, em uma foto bem de perto, durante um exame: o lado de dentro da orelha dele. A orelha caída está levantada por dedos com luva azul de veterinário, que aparecem só na beirada. A parte de dentro da orelha ocupa quase a imagem toda e a entrada do ouvido fica exatamente no centro. É uma orelha de cachorro com anatomia correta: pelo por fora e nas bordas, pele lisa por dentro e as dobras da cartilagem em volta da entrada do ouvido. A orelha está com otite: a pele de dentro está bem vermelha e inchada, muito mais vermelha que o normal, e há bastante cera grossa, marrom-amarelada, juntada na entrada do ouvido e espalhada nas dobras em volta, tão fácil de ver que uma criança percebe na hora, mesmo com a imagem pequena. Do resto da cabeça, aparece só um pedacinho do pelo. O jogo mostra a imagem dentro de um círculo, como em uma lupa: o mais importante fica bem no centro, grande, e nada importante fica nos cantos. Acabamento realista: pelo com fios de verdade, de vários tamanhos e direções, pele com textura natural, luz de consultório e fundo claro e desfocado. Sem coleira. Para crianças de 6 anos: claro, delicado e nada assustador ou nojento, sem sangue, sem ferida aberta e sem cara de dor. Sem letras, sem números, sem setas, sem marcas e sem lupa desenhada.",
+      "foco": [
+        0.46,
+        0.55,
+        1.35
+      ],
+      "retoque": "pelo da orelha clareado e pele mais vermelha"
+    },
+    {
+      "arquivo": "assets/casos/otite-orelhas-escuro-01.png",
+      "tipo": "caso",
+      "caso": "otite-orelhas",
+      "tom": "escuro",
+      "referencia": "assets/sprites/vira-lata-preto-natural-01.png",
+      "modelo": "gemini-nano-banana-3",
+      "tamanho": "1K",
+      "proporcao": "1:1",
+      "transparente": false,
+      "gerada_em": "2026-12-26T13:46:33-03:00",
+      "prompt": "A imagem anexada mostra o cachorro do jogo. Mostre um cachorro de verdade com a MESMA cor de pelo, em uma foto bem de perto, durante um exame: o lado de dentro da orelha dele. A orelha caída está levantada por dedos com luva azul de veterinário, que aparecem só na beirada. A parte de dentro da orelha ocupa quase a imagem toda e a entrada do ouvido fica exatamente no centro. É uma orelha de cachorro com anatomia correta: pelo por fora e nas bordas, pele lisa por dentro e as dobras da cartilagem em volta da entrada do ouvido. A orelha está com otite: a pele de dentro está bem vermelha e inchada, muito mais vermelha que o normal, e há bastante cera grossa, marrom-amarelada, juntada na entrada do ouvido e espalhada nas dobras em volta, tão fácil de ver que uma criança percebe na hora, mesmo com a imagem pequena. Do resto da cabeça, aparece só um pedacinho do pelo. O jogo mostra a imagem dentro de um círculo, como em uma lupa: o mais importante fica bem no centro, grande, e nada importante fica nos cantos. Acabamento realista: pelo com fios de verdade, de vários tamanhos e direções, pele com textura natural, luz de consultório e fundo claro e desfocado. Sem coleira. Para crianças de 6 anos: claro, delicado e nada assustador ou nojento, sem sangue, sem ferida aberta e sem cara de dor. Sem letras, sem números, sem setas, sem marcas e sem lupa desenhada.",
+      "foco": [
+        0.47,
+        0.55,
+        1.35
+      ],
+      "retoque": "pele mais vermelha"
     }
   ]
 }
