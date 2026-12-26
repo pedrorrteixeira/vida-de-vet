@@ -4,7 +4,8 @@
 # Duas cópias do projeto ao mesmo tempo? Mude as portas em uma delas: PORTA=8019 CHROME=9500 testes/tudo.sh
 PORTA=${PORTA:-8009};export CHROME=${CHROME:-9400}
 S=$(dirname "$(realpath "$0")");"$S/catalogo.sh"||exit 1
-(cd "$S/.."&&exec python3 -m http.server $PORTA --bind 127.0.0.1 >/dev/null 2>&1)& srv=$!;trap 'kill $srv' EXIT
+# O servidor padrão do Python só deixa 5 pedidos na fila; com 12 navegadores, os outros esperam 1 ou 2 segundos.
+(cd "$S/.."&&exec python3 -c 'import http.server as h,sys;h.ThreadingHTTPServer.request_queue_size=256;h.ThreadingHTTPServer(("127.0.0.1",int(sys.argv[1])),h.SimpleHTTPRequestHandler).serve_forever()' $PORTA >/dev/null 2>&1)& srv=$!;trap 'kill $srv' EXIT
 export JOGO=localhost:$PORTA;for _ in {1..30};do curl -sf -o /dev/null $JOGO/prototipos/jogo/&&break;sleep .2;done
 lista='dia dia
 salvar salvar
@@ -17,6 +18,9 @@ imagens real2
 alto alto
 deit deit
 cursos cursos
+prova prova
+clientes clientes
+extrato extrato
 grana grana
 banho-regras banhos regras
 banho-rapido banhos fazer rapido Vira caramelo

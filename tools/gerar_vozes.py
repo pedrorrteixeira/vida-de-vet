@@ -62,7 +62,18 @@ BANHOS = {
     "pulgas": "Está se coçando muito. Acho que são pulgas!",
     "carrapatos": "Achei bichinhos grudados no pelo. Acho que são carrapatos!",
 }
+JEITOS_CLIENTE = {
+    "tranquilo": "Pode fazer com calma, eu espero.",
+    "apressado": "Estou com pressa hoje!",
+    "exigente": "Quero tudo muito caprichado.",
+    "economico": "Hoje o dinheiro está curto.",
+    "generoso": "Pago bem por um bom trabalho.",
+}
 MOTIVOS = {
+    "sujeira-igual": "Voltou com a mesma sujeira.",
+    "exigente": "Eu reparo em cada detalhe.",
+    "apressado": "Eu estava com pressa.",
+    "economico": "O preço pesou no meu bolso.",
     "pulga": "Ainda ficou pulga no pelo.",
     "carrapato": "Ainda ficou carrapato no pelo.",
     "sujeira": "Ainda ficou sujeira no pelo.",
@@ -295,6 +306,8 @@ NARRADOR = {
     "painel-cursos": "Estude para cuidar de outros bichos e fazer coisas novas.",
     "curso-comecou": "Matrícula feita! Você estuda à noite e faz a prova no dia marcado.",
     "curso-terminou": "Seu curso terminou! Faça a prova no escritório.",
+    "curso-reprovou": "Desta vez, não passou. Leia de novo e tente outra vez!",
+    "painel-dinheiro": "Veja de onde vem e para onde vai o dinheiro da clínica.",
     "curso-certo": "Isso mesmo!",
     "curso-diploma": "Parabéns! Você ganhou o diploma!",
     "painel-hotel": "O pet dorme aqui enquanto a família viaja.",
@@ -627,9 +640,21 @@ CURSOS = {
          "O que fazer quando ele erra?"),
     ],
 }
-NOTAS = {"1": "uma estrela", "1.5": "uma estrela e meia", "2": "duas estrelas", "2.5": "duas estrelas e meia",
+NOTAS = {"0": "zero estrelas", "0.5": "meia estrela", "1": "uma estrela", "1.5": "uma estrela e meia", "2": "duas estrelas", "2.5": "duas estrelas e meia",
          "3": "três estrelas", "3.5": "três estrelas e meia", "4": "quatro estrelas",
          "4.5": "quatro estrelas e meia", "5": "cinco estrelas"}
+
+
+# A segunda pergunta de cada cuidado (CURSOS.outras, no jogo)
+PROVAS_B = {
+    "coelho": ["Pode dar banho de chuveiro no coelho?", "Para que serve a escova macia?", "Como são as orelhas do coelho?"],
+    "porquinho": ["Quanta água a gente usa no porquinho-da-índia?", "Por que secar bem o porquinho-da-índia?", "O que usar no lugar do secador?"],
+    "pato": ["O que a gente pode fazer com as penas do pato?", "O que protege as penas do pato?", "O que fazer com o pato molhado?"],
+    "cobra": ["Para que serve a água morna no banho da cobra?", "Como são as escamas da cobra?", "Por que não usar o secador na cobra?"],
+    "ultrassom": ["O gel dói?", "Para onde a gente olha no ultrassom?", "Para ver filhotes na barriga, qual exame ajuda?"],
+    "cirurgia": ["Quando a gente põe as luvas?", "O pet sente dor na cirurgia?", "O que a tela mostra durante a cirurgia?"],
+    "adestra": ["Como a gente mexe o petisco?", "Ele sentou! O que fazer agora?", "O que acontece com quem leva bronca?"],
+}
 
 
 def catalogo():
@@ -641,6 +666,7 @@ def catalogo():
         for i, (cuidado, pergunta) in enumerate(aula, 1):
             falas.append({"id": f"narrador-curso-{k}-{i}", "papel": "narrador", "texto": cuidado})
             falas.append({"id": f"narrador-prova-{k}-{i}", "papel": "narrador", "texto": pergunta})
+            falas.append({"id": f"narrador-prova-{k}-{i}b", "papel": "narrador", "texto": PROVAS_B[k][i - 1]})
     for papel, fem in (("tutora", True), ("tutor", False)):
         def f(chave, texto):
             falas.append({"id": f"{papel}-{chave}", "papel": papel, "texto": texto})
@@ -651,6 +677,8 @@ def catalogo():
         for k, (m, fe) in SUJEIRA.items():
             f(f"sujeira-{k}-m", m)
             f(f"sujeira-{k}-f", fe)
+        for k, v in JEITOS_CLIENTE.items():
+            f(f"jeito-{k}", v)
         for k, v in BANHOS.items():
             f(f"banho-{k}", v)
         f("pedido-banho", "Quero um banho completo, por favor!")
