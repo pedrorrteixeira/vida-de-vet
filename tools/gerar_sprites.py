@@ -65,6 +65,34 @@ RACAS = {
         "laranja": "laranja rajada", "cinza": "cinza", "preto": "preta", "branco": "branca"}),
     "gato-persa": ("gato", "longo", "um gato Persa, de rosto achatado e orelhas pequenas", {
         "branco": "branca", "creme": "creme", "cinza": "cinza"}),
+    "bulldog-frances": ("cao", "curto", "um cachorro Bulldog Francês pequeno e forte, de focinho achatado, orelhas grandes em "
+                        "pé como as de um morcego e rabo bem curtinho", {
+        "tigrado": "tigrada escura, com peito branco", "creme": "creme"}),
+    "pit-bull": ("cao", "curto", "um cachorro Pit Bull de porte médio, forte e muito simpático, de orelhas naturais, "
+                 "dobradas para a frente, e rabo comprido", {
+        "cinza": "cinza-azulada, com peito branco", "caramelo e branco": "caramelo, com peito, patas e focinho brancos"}),
+    "maltes": ("cao", "longo", "um cachorro Maltês bem pequeno, de orelhas caídas e pelo liso e sedoso", {
+        "branco": "branca"}),
+    "border-collie": ("cao", "longo", "um cachorro Border Collie de porte médio, de orelhas semierguidas e rabo peludo", {
+        "preto e branco": "preta, com o peito, o focinho, uma faixa na testa e as patas brancos",
+        "marrom e branco": "marrom-chocolate, com o peito, o focinho, uma faixa na testa e as patas brancos"}),
+    "gato-siames": ("gato", "curto", "um gato Siamês esguio, de olhos azuis e orelhas grandes", {
+        "creme e marrom": "creme-clara, com o rosto, as orelhas, as patas e o rabo marrom-escuros"}),
+    "gato-maine-coon": ("gato", "longo", "um gato Maine Coon grande, com tufos nas pontas das orelhas, juba no peito e rabo "
+                        "muito peludo", {
+        "marrom rajado": "marrom rajada de preto", "laranja": "laranja rajada"}),
+    "gato-sphynx": ("gato", "curto", "um gato Sphynx, a raça sem pelo, de orelhas muito grandes, olhos grandes e pele macia "
+                    "com dobrinhas", {
+        "rosado": "pele rosada clara, sem pelo nenhum", "cinza": "pele cinza, sem pelo nenhum"}),
+    "calopsita": ("calopsita", "curto", "uma calopsita, ave pequena de crista e bochechas redondas laranja", {
+        "cinza": "cinza, com a cabeça amarela", "amarela": "amarelo-clara e branca"}),
+    "periquito-australiano": ("periquito", "curto", "um periquito-australiano, avezinha de bico curto e rabo comprido, com risquinhos "
+                              "nas asas e pintinhas na garganta", {
+        "verde": "verde, com a cabeça amarela", "azul": "azul, com a cabeça branca"}),
+    "hamster": ("hamster", "curto", "um hamster redondinho, de bochechas cheias, orelhas pequenas e rabo quase invisível", {
+        "dourado": "dourada, com a barriga branca", "cinza": "cinza, com a barriga branca"}),
+    "chinchila": ("chinchila", "curto", "uma chinchila, de pelo muito denso e macio, orelhas grandes e redondas e rabo peludo", {
+        "cinza": "cinza-azulada, com a barriga branca"}),
     "coelho": ("coelho", "curto", "um coelho doméstico, de orelhas compridas em pé", {
         "branco": "branca", "marrom": "marrom, com peito e focinho creme", "cinza": "cinza, com peito cinza-claro"}),
     "porquinho-da-india": ("porquinho", "curto", "um porquinho-da-índia, de corpo comprido e redondinho, orelhas "
@@ -81,6 +109,10 @@ POSES = {
     "porquinho": ("Pelagem", "em pé sobre as quatro patinhas"),
     "pato": ("Plumagem", "em pé, com as asas fechadas"),
     "cobra": ("Pele", "enrolada em três voltas, com a cabeça erguida à esquerda"),
+    "calopsita": ("Plumagem", "em pé no chão sobre os dois pés, com as asas fechadas e a crista levantada"),
+    "periquito": ("Plumagem", "em pé no chão sobre os dois pés, com as asas fechadas"),
+    "hamster": ("Pelagem", "em pé sobre as quatro patinhas"),
+    "chinchila": ("Pelagem", "sentada sobre as patas de trás, com as patinhas da frente perto do peito e o rabo peludo para trás"),
 }
 NIVEIS = {
     "medio": "aparado de forma bem visível, com menos da metade do comprimento original, por igual no corpo todo: contorno "
@@ -90,6 +122,7 @@ NIVEIS = {
              "pescoço e pernas bem mais finos, orelhas finas e sem franjas, rabo fino, focinho e testa sem mechas "
              "compridas. Nenhum tufo aparece no contorno",
 }
+SEM_PELO = {"gato-sphynx"}
 INFANTIL = ("O animal é uma fêmea, personagem de jogo para crianças pequenas: a barriga é lisa e toda coberta de pelo, "
             "de contorno contínuo, como num bicho de pelúcia.")
 FUNDO = "Fundo totalmente transparente: só o animal, sem cenário, sem chão, sem sombra projetada e sem moldura."
@@ -110,13 +143,41 @@ POSES_CAO = {
              "descansa no chão. Expressão tranquila de sono gostoso.",
 }
 
+POSES_GATO = {
+    "deita": "Ele está DEITADO de barriga no chão, como um gato descansando: as patas da frente dobradas embaixo do peito ou "
+             "um pouco à frente, as de trás dobradas ao lado do corpo, o rabo encostado no corpo e a cabeça erguida.",
+    "dorme": "Ele está DORMINDO, deitado de barriga no chão, com a cabeça apoiada em cima das patas da frente. Os dois olhos "
+             "estão bem FECHADOS, a boca está fechada e relaxada, as patas de trás estão dobradas ao lado do corpo e o rabo "
+             "descansa junto do corpo. Expressão tranquila de sono gostoso.",
+}
 
-def prompt_pose(pose, estilo):
-    return (f"A imagem anexada mostra o cachorro do jogo. Desenhe exatamente o MESMO cachorro: mesma cor, orelhas, focinho, "
+
+def poses_de(raca):
+    return POSES_GATO if RACAS[raca][0] == "gato" else POSES_CAO
+
+
+def prompt_pose(raca, pose, estilo):
+    bicho, pele = "gato" if RACAS[raca][0] == "gato" else "cachorro", "sem pelo" if raca in SEM_PELO else "coberta de pelo"
+    return (f"A imagem anexada mostra o {bicho} do jogo. Desenhe exatamente o MESMO {bicho}: mesma cor, orelhas, focinho, "
             f"coleira, proporções e acabamento, virado para a esquerda, de corpo inteiro, com anatomia correta de "
-            f"cachorro. {POSES_CAO[pose]} O corpo inteiro aparece, com margem, e toca a parte de baixo da imagem. A barriga "
-            f"é lisa e coberta de pelo. Estilo: {estilo}. Fundo totalmente transparente: só o cachorro, sem cenário, sem "
+            f"{bicho}. {poses_de(raca)[pose]} O corpo inteiro aparece, com margem, e toca a parte de baixo da imagem. A barriga "
+            f"é lisa e {pele}. Estilo: {estilo}. Fundo totalmente transparente: só o {bicho}, sem cenário, sem "
             f"chão e sem sombra projetada.")
+
+
+# Recém-nascidos do parto: (animal, pelagem). O jogo escolhe pela cor da mãe.
+FILHOTES = {(e, t): (b, c) for e, b in (("cao", "cachorro"), ("gato", "gato")) for t, c in (
+    ("claro", "branca"), ("caramelo", "caramelo" if e == "cao" else "laranja rajada"), ("escuro", "preta"))}
+
+
+def prompt_filhote(animal, cor, estilo):
+    return (f"Um filhote de {animal} RECÉM-NASCIDO, com poucas horas de vida, pelagem {cor}, curtinha e fina. Ele é um bebê de "
+            f"verdade, muito pequeno, e não um filhote crescido: olhos completamente FECHADOS, orelhas minúsculas dobradas e "
+            f"coladas na cabeça, focinho curto, redondo e rosado, cabeça grande para o corpo, corpo rechonchudo e comprido como "
+            f"um pãozinho, patinhas bem curtas que ainda não ficam em pé e rabo curto e fino. Ele está deitado de barriga no "
+            f"chão, visto de lado, virado para a esquerda, limpo, seco e tranquilo, com a boca fechada. Sem coleira, sem sangue "
+            f"e sem mais nenhum animal. O corpo inteiro aparece, com margem. Personagem de jogo para crianças pequenas. Estilo: "
+            f"{estilo}. {FUNDO}")
 
 
 def niveis_de(pelo):
@@ -154,7 +215,7 @@ def prompt_base(raca, cor, estilo):
             f"as quatro patas, virado para a esquerda, com a cabeça levemente voltada para quem olha e expressão "
             f"alegre e simpática. Coleira {coleira} com uma medalhinha dourada lisa. O corpo inteiro aparece, das "
             f"orelhas à ponta do rabo, com uma pequena margem, e as patas tocam a parte de baixo da imagem."
-            f"{pelo_txt} {INFANTIL} Estilo: {estilo}. {FUNDO}")
+            f"{pelo_txt} {INFANTIL.replace('coberta de pelo', 'sem pelo') if raca in SEM_PELO else INFANTIL} Estilo: {estilo}. {FUNDO}")
 
 
 def prompt_variacao(nivel, estilo):
@@ -217,16 +278,16 @@ def referencia_para(raca, cor, nivel):
 def gerar_poses(args):
     """Confira cada imagem antes de usar: barriga lisa, quatro patas e o tamanho da cabeça igual ao do desenho em pé.
     Se a cabeça sair maior ou menor, acerte "escala" na entrada do manifesto (ex.: 0.91)."""
-    pares = [(r, c) for r, d in RACAS.items() if d[0] == "cao" for c in d[3]
+    pares = [(r, c) for r, d in RACAS.items() if d[0] in ("cao", "gato") for c in d[3]
              if args.todas or (r == args.raca and args.cor in (None, c))]
     if not pares:
-        raise Erro("Informe --raca de um cão (com --cor, refaz só aquela), ou use --todas.")
-    lista = [(r, c, n) for r, c in pares for n in POSES_CAO
+        raise Erro("Informe --raca de um cão ou gato (com --cor, refaz só aquela), ou use --todas.")
+    lista = [(r, c, n) for r, c in pares for n in poses_de(r)
              if args.pose in (None, n) and (args.cor or not existentes(r, c, f"pose-{n}"))]
     if args.listar or args.simular:
         env = ler_env() if args.simular else {}
         for r, c, n in lista:
-            print(f"[{r} / {c} / {n}]" + (f" {prompt_pose(n, exigir(env, 'IMAGE_STYLE').rstrip('. '))}" if args.simular else ""))
+            print(f"[{r} / {c} / {n}]" + (f" {prompt_pose(r, n, exigir(env, 'IMAGE_STYLE').rstrip('. '))}" if args.simular else ""))
         print(f"{len(lista)} imagens seriam geradas.")
         return
     env = ler_env()
@@ -239,7 +300,7 @@ def gerar_poses(args):
         raise Erro("Falta a base (o desenho em pé) de: " + ", ".join(f"{r} {c}" for (r, c), v in refs.items() if not v))
     falhas = []
     with ThreadPoolExecutor(3) as grupo:  # três pedidos por vez; só aqui, em ordem, se grava o manifesto
-        pedidos = [(r, c, n, grupo.submit(gerar, chave, modelo, args.tamanho, prompt_pose(n, estilo), refs[r, c]))
+        pedidos = [(r, c, n, grupo.submit(gerar, chave, modelo, args.tamanho, prompt_pose(r, n, estilo), refs[r, c]))
                    for r, c, n in lista]
         for r, c, n, pedido in pedidos:
             try:
@@ -257,7 +318,7 @@ def gerar_poses(args):
                 "arquivo": arquivo.relative_to(RAIZ).as_posix(), "tipo": "pose", "raca": r, "cor": c, "pose": n,
                 "escala": 1, "referencia": refs[r, c].relative_to(RAIZ).as_posix(), "modelo": modelo,
                 "tamanho": args.tamanho, "proporcao": "4:3", "transparente": True, "gerada_em": agora(),
-                "prompt": prompt_pose(n, estilo),
+                "prompt": prompt_pose(r, n, estilo),
             })
             salvar_json(MANIFESTO, manifesto)
             print(f"{r} / {c} / {n}: {arquivo.relative_to(RAIZ)}", flush=True)
@@ -266,12 +327,33 @@ def gerar_poses(args):
     print("Pronto. Depois rode: python3 tools/otimizar_retratos.py")
 
 
+def gerar_filhotes(args):
+    lista = [(e, t) for e, t in FILHOTES if not existentes("filhote-" + e, t, "nasceu")]
+    env = ler_env()
+    estilo, chave = exigir(env, "IMAGE_STYLE").rstrip(". "), exigir(env, "GEMINI_API_KEY")
+    modelo, manifesto = args.modelo or exigir(env, "NANO_BANANA_MODEL"), ler_manifesto()
+    for e, t in lista:
+        prompt = prompt_filhote(*FILHOTES[e, t], estilo)
+        if args.simular or args.listar:
+            print(f"[filhote / {e} / {t}] {prompt if args.simular else ''}")
+            continue
+        arquivo = proximo("filhote-" + e, t, "nasceu")
+        arquivo.write_bytes(gerar(chave, modelo, args.tamanho, prompt, None))
+        manifesto["imagens"].append({
+            "arquivo": arquivo.relative_to(RAIZ).as_posix(), "tipo": "filhote", "esp": e, "tom": t, "modelo": modelo,
+            "tamanho": args.tamanho, "proporcao": "4:3", "transparente": True, "gerada_em": agora(), "prompt": prompt})
+        salvar_json(MANIFESTO, manifesto)
+        print(f"filhote / {e} / {t}: {arquivo.relative_to(RAIZ)}", flush=True)
+    print(f"{len(lista)} imagens.")
+
+
 def main():
     p = argparse.ArgumentParser(description="Gera os pets de corpo inteiro com o Nano Banana.")
     p.add_argument("--raca", help="raça: " + ", ".join(RACAS))
     p.add_argument("--cor", help="cor da raça (entre aspas se tiver espaço)")
     p.add_argument("--variacoes", action="store_true", help="gera pelo médio e curto a partir da base")
-    p.add_argument("--poses", action="store_true", help="sentado, deitado, dando a pata e dormindo, a partir da base (só cães)")
+    p.add_argument("--poses", action="store_true", help="sentado, deitado, dando a pata e dormindo, a partir da base (gatos: só deitado e dormindo)")
+    p.add_argument("--filhotes", action="store_true", help="os recém-nascidos do parto que faltam")
     p.add_argument("--pose", choices=list(POSES_CAO), help="com --poses, gera só esta")
     p.add_argument("--todas", action="store_true", help="todas as raças e cores que faltam")
     p.add_argument("--listar", action="store_true", help="mostra o que existe e o que falta, sem gastar")
@@ -280,6 +362,8 @@ def main():
     p.add_argument("--tamanho", default="1K", choices=["1K", "2K", "4K"], help="padrão: 1K")
     args = p.parse_args()
 
+    if args.filhotes:
+        return gerar_filhotes(args)
     if args.poses:
         return gerar_poses(args)
     if args.listar or not (args.todas or args.raca):

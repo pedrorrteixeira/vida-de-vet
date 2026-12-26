@@ -12,13 +12,15 @@ ok(/terminou/.test(await txt('dAviso')),'aviso na sala',await txt('dAviso'));
 await cl('bEscritorio');await est('obra');await bt('/^Cursos/');await bt('/Ver a aula/');await zz(1200);await foto('aula');
 await bt('/Entendi/');await bt('/Entendi/');await bt('/Fazer a prova/');await zz(200);await foto('prova');
 await ir('');await cl('bAbrir');await est('obra');ok(await J('.painel')==='aula','reabre no meio da prova');
-await bt('/chuveiro/');ok(/Lembre/.test(await ev(`document.querySelector('#oCorpo .warn').textContent`)),'errar ensina de novo');await zz(200);await foto('prova-erro');
-const certas=await ev(`__vdv.CURSOS.coelho.aula.map(a=>a[2])`);for(const c of certas)await bt(`/^${c}$/`);
+const resp=async certo=>{const [c,...e]=(await ev(`__vdv.pergunta('coelho',__vdv.jogo.clinica.cursos.coelho.k%3)`)).slice(1);await bt(`/^${certo?c:e[0]}$/`)};
+await resp(false);ok(/A resposta certa é/.test(await ev(`document.querySelector('#oCorpo .warn').textContent`)),'errar mostra a resposta certa');await zz(200);await foto('prova-erro');
+await ir('');await cl('bAbrir');await est('obra');ok(/A resposta certa é/.test(await txt('oCorpo'))&&await J('.clinica.cursos.coelho.erros')===1,'reabrir não dá outra chance na mesma pergunta');
+await bt('/^Próxima/');await resp(true);await bt('/^Próxima/');await resp(true);await bt('/^Ver o resultado/');
 ok(await ev('__vdv.jogo.clinica.cursos.coelho.ok')===true,'diploma');await zz(1000);await foto('diploma');await bt('/Que bom/');await bt('/Voltar para a sala/');await est('sala');
 await fecha();const fs1=await ev(`[...__vdv.jogo.fila,...__vdv.jogo.chegadas].map(f=>f.raca)`);ok(fs1[0]==='Coelho','primeiro cliente é o coelho',fs1.join());
 await zz(1500);await foto('sala');
 // posições das respostas certas
-ok(await ev(`Object.keys(__vdv.CURSOS).every(k=>__vdv.CURSOS[k].aula.length===3&&__vdv.CURSOS[k].aula.every(a=>a.length===5))`),'aulas completas');
+ok(await ev(`Object.keys(__vdv.CURSOS).every(k=>__vdv.CURSOS[k].aula.length===3&&__vdv.CURSOS[k].aula.every(a=>a.length===5)&&__vdv.CURSOS[k].outras.length===3&&__vdv.CURSOS[k].outras.every(a=>a.length===4&&new Set(a).size===4))`),'aulas completas');
 // celular
 await tam(390,844,true);await cl('bEscritorio');await bt('/^Cursos/');await zz(300);await foto('cel-cursos');ok(await ev('document.documentElement.scrollWidth<=innerWidth'),'celular sem rolagem lateral');
 // jogo salvo da Entrega 5

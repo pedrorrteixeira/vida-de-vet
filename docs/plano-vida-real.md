@@ -4,6 +4,20 @@ Vem do teste do jogo em dezembro de 2026. O recado principal: **o jogo precisa s
 
 Vem antes da Entrega 10 (carreiras). A equipe e a crise financeira daqui adiantam parte das Entregas 10 e 11.
 
+## Situação em 26/12/2026
+
+As etapas A a E estão programadas, no ramo `vida-real`. Falta:
+
+- gravar as vozes das falas novas (`python3 tools/gerar_vozes.py --todas`, 100 falas por dia);
+- refazer o Maltês deitado, que ficou alto demais (o crédito do Gemini acabou).
+
+O que mudou em relação ao plano abaixo:
+
+- **Banho com 5 tipos** e sujeira refeita: pedido novo, feito junto com a etapa A.
+- **Aparelhos** de ultrassom e cirurgia alugados ou comprados: pedido novo, na etapa C.
+- **Pinscher** já existia; entrou o **Border Collie**.
+- **Jabuti e furão** não estão na lista de animais domésticos do Ibama; entraram a **chinchila** e o **periquito-australiano**.
+
 ## O que foi pedido, e onde entra
 
 | Pedido | Etapa |
@@ -64,3 +78,41 @@ Vem antes da Entrega 10 (carreiras). A equipe e a crise financeira daqui adianta
 1. A ordem: A, B, C, D, E.
 2. Regra da prova: duas erradas de três reprovam; volta em 2 dias úteis, pela metade do preço.
 3. Briga na creche sem mostrar a mordida, e parto sem sangue: mantém a regra de "nada assustador" para 6 anos.
+
+## Fontes
+
+Consultadas em dezembro de 2026. No jogo, tempos e valores são menores que os reais.
+
+**Demissão sem justa causa e trabalho** (planalto.gov.br e gov.br)
+
+- Aviso prévio de 30 dias (CLT, art. 487), mais 3 por ano de casa, até 90 (Lei 12.506/2011).
+- Férias depois de 12 meses (CLT, art. 130), proporcionais na saída (arts. 146 e 147), com um terço a mais (Constituição, art. 7º, XVII).
+- Décimo terceiro proporcional (Lei 4.090/1962).
+- Multa de 40% do FGTS (Lei 8.036/1990, art. 18, § 1º).
+- Pagamento em até 10 dias e papéis do seguro-desemprego (CLT, art. 477, §§ 6º e 10).
+- Dois dias de folga por semana: [Emenda Constitucional 141/2026](https://www.planalto.gov.br/ccivil_03/constituicao/Emendas/Emc/emc141.htm).
+- Produto com defeito: Código de Defesa do Consumidor, arts. 18 e 26.
+
+**Parto e recém-nascidos**
+
+- [Manual da Unoeste sobre gestantes e neonatos caninos](https://www.unoeste.br/Content/Documentos/ebooks/Manual%20de%20Cuidados%20com%20Gestantes%20e%20Neonatos%20Caninos.pdf)
+- [Manual MSD: cuidado do recém-nascido](https://www.msdvetmanual.com/management-and-nutrition/management-of-the-neonate/management-of-the-neonate-in-dogs-and-cats)
+- [RECOVER 2025: reanimação de recém-nascidos](https://pmc.ncbi.nlm.nih.gov/articles/PMC12374490)
+- [Cats Protection: gatas prenhes](https://www.cats.org.uk/media/vtfjwa3l/pregnant-cats-2025.pdf)
+- O manual da Unoeste (p. 17) fala em balançar o filhote; o MSD e o RECOVER dizem para não fazer isso. O jogo segue os dois últimos.
+
+**Outros cuidados**
+
+| Assunto | Onde |
+| --- | --- |
+| Curativo | VCA, *Wound care dos and don'ts* |
+| Sinais de briga e como separar | ASPCApro, *Canine body language tips*; SF SPCA, *Separating fighting dogs*; AKC |
+| Engasgo | AKC; Texas A&M |
+| Dentes | Colorado State; Illinois |
+| Aves | VCA, *Bathing birds*; PetMD |
+| Hamster | Wood Green; PetMD; PDSA |
+| Chinchila | RSPCA; PDSA; PetMD; MSD |
+| Sphynx | Associação Veterinária Australiana; PetMD |
+| Carrapato | Manual MSD |
+
+**Animais permitidos:** [Portaria Ibama 93/1998](https://www.legisweb.com.br/legislacao/?id=360953), lista de animais domésticos.

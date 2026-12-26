@@ -1,0 +1,17 @@
+// Creche: sinais na segunda vez, briga na terceira, curativo ou pontos por conta da clínica.
+const bt=async re=>{const r=await ev(`(()=>{const b=[...document.querySelectorAll('#vObra button')].find(b=>!b.disabled&&${re}.test(b.textContent));if(!b)return false;b.click();return true})()`);if(!r)throw Error('sem botão '+re)};
+const errado=()=>ev(`(()=>{const D=__vdv.jogo.creche.hoje;D.caes.forEach((x,i)=>x.g=i%2);const j=D.caes.map(x=>x.jeito);if(D.caes.every(x=>x.g===D.caes.find(y=>y.jeito===x.jeito).g)){D.caes[0].g=1-D.caes[0].g}__vdv.abrirObra('creche')})()`),certo=()=>ev(`(()=>{const D=__vdv.jogo.creche.hoje,a=D.caes[0].jeito;D.caes.forEach(x=>x.g=x.jeito===a?0:1);__vdv.abrirObra('creche')})()`);
+const abre=async q=>{await ir('&pronta&creche'+q,true);await cl('bAbrir');await est('sala');await ev(`(()=>{const j=__vdv.jogo;j.fila=[];j.chegadas=[];__vdv.abrirSala()})()`);await cl('bFechar');await est('fim');await cl('bAmanha');await est('sala');await ev('__vdv.jogo.chegadas=[];__vdv.jogo.fila=[]')};
+const brigar=async()=>{for(let i=1;i<=3;i++){await errado();await zz(60);await bt('/^Brincar/');if(i===2){ok(/corpo duro/.test(await txt('oCorpo')),'na segunda vez, mostra os sinais');await foto('sinais')}}ok(await ev('!!__vdv.jogo.creche.hoje.briga'),'na terceira, briga')};
+try{await tam(1280,860);await abre('');const n=(await J('.creche.hoje.caes')).length;await brigar();await zz(500);await foto('briga');
+await ir('');await cl('bAbrir');await est('obra');ok(/Como separar/.test(await txt('oCorpo')),'reabre no meio da briga');
+await bt('/^Pôr a mão/');ok(/Nunca ponha a mão/.test(await txt('oCorpo')),'mão no meio: explica');await bt('/^Bater palmas/');await zz(200);await foto('depois');
+const f=(await J('.fila')).at(-1);ok(f.gratis&&f.exame==='curativo'&&f.tutor,'vai para a fila com curativo',f.nome+', com '+f.tutor);ok((await J('.creche.hoje.caes')).length===n-1,'um cão a menos na creche');
+for(let i=0;i<2;i++){await errado();await bt('/^Brincar/')}ok(!await ev('__vdv.jogo.creche.hoje.briga'),'só uma briga por dia');await certo();await bt('/^Brincar/');ok(await J('.creche.hoje.ok')===true,'grupos certos');await zz(300);await foto('brincando');
+await ev('__vdv.abrirSala()');await est('sala');await ev('__vdv.passar(300)');ok((await J('.fila')).some(x=>x.gratis),'não vai embora sem cuidado');await ev('__vdv.abrirSala()');await foto('sala');
+const cx=await J('.caixa');await ev(`[...document.querySelectorAll('#dFila .card')].find(c=>/creche/.test(c.textContent)).querySelector('button').click()`);await est('clin');ok(await ev('__vdv.K.e')==='apertar','direto para o curativo, sem preço');
+await ir('');await cl('bAbrir');await est('clin');ok(true,'reabre no curativo');
+await ev('__vdv.jogo.atual.clin.et=3');await ir('');await cl('bAbrir');await est('clin');await zz(100);await ev('__vdv.K.pts.forEach(p=>p.s=1)');for(let i=0;i<60&&await tela()!=='av';i++)await zz(80);await est('av');
+const av=await J('.av');ok(av.nota===3.5&&/creche/.test(av.motivos.join())&&await J('.caixa')===cx-10,'a clínica paga, e a nota cai (também esperou muito)',av.nota+' '+(await J('.caixa')-cx));await foto('nota');
+await abre('&cursos');await brigar();await bt('/^Bater palmas/');ok((await J('.fila')).at(-1).exame==='pontos','com a sala de cirurgia: pontos');
+await ev('__vdv.abrirSala()');await ev(`document.querySelector('#dFila .card button').click()`);await est('clin');ok(await ev('__vdv.K.e')==='preparar','começa pelo preparo');

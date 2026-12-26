@@ -56,7 +56,26 @@ SUJEIRA = {
     "poeira": ("Ele passou a semana na poeira da obra.", "Ela passou a semana na poeira da obra."),
 }
 CORTES = {"bebe": "tosa bebê", "leao": "tosa leão", "pontas": "aparar as pontas", "higienica": "tosa higiênica"}
+BANHOS = {
+    "rapido": "Já está quase sem sujeira. É só um banho rapidinho!",
+    "imundo": "Nunca vi tanta sujeira!",
+    "pulgas": "Está se coçando muito. Acho que são pulgas!",
+    "carrapatos": "Achei bichinhos grudados no pelo. Acho que são carrapatos!",
+}
+JEITOS_CLIENTE = {
+    "tranquilo": "Pode fazer com calma, eu espero.",
+    "apressado": "Estou com pressa hoje!",
+    "exigente": "Quero tudo muito caprichado.",
+    "economico": "Hoje o dinheiro está curto.",
+    "generoso": "Pago bem por um bom trabalho.",
+}
 MOTIVOS = {
+    "sujeira-igual": "Voltou com a mesma sujeira.",
+    "exigente": "Eu reparo em cada detalhe.",
+    "apressado": "Eu estava com pressa.",
+    "economico": "O preço pesou no meu bolso.",
+    "pulga": "Ainda ficou pulga no pelo.",
+    "carrapato": "Ainda ficou carrapato no pelo.",
     "sujeira": "Ainda ficou sujeira no pelo.",
     "espuma": "Sobrou espuma de shampoo no pelo.",
     "molhado": "Foi embora com o pelo molhado.",
@@ -76,6 +95,9 @@ MOTIVOS = {
     "cirurgia": "A mão tremeu um pouco na cirurgia.",
     "hotel": "Faltou seguir o bilhete em alguma noite.",
     "adestra": "Alguns petiscos vieram fora de hora.",
+    "calma": "Faltou calma na hora do susto.",
+    "briga": "Se machucou na creche.",
+    "areia": "Sobrou areia no pelo.",
 }
 NARRADOR = {
     "ficha": "Escreva o nome do pet na ficha.",
@@ -86,6 +108,15 @@ NARRADOR = {
     "passo-escova": "Esfregue com a escova as partes sujas.",
     "passo-enxaguar": "Enxágue com o chuveiro até sair toda a espuma.",
     "passo-secar": "Seque o pelo com o secador.",
+    "passo-carrapato": "Pegue a pinça. Segure em cada carrapato até ele soltar.",
+    "passo-pulgas": "Escove onde tem pulga. Ela vai pular fora!",
+    "passo-rapido-molhar": "Quase limpinho! Molhe só onde tem mancha.",
+    "passo-rapido-shampoo": "Ponha shampoo só na mancha.",
+    "carrapato-saiu": "Saiu inteirinho! Agora, o próximo.",
+    "carrapato-fim": "Todos no potinho! Agora, o banho.",
+    "carrapato-pinca": "O carrapato está grudado. Só a pinça tira!",
+    "pulga-shampoo": "Com shampoo, a pulga escorrega. Ponha espuma ali!",
+    "pulga-fim": "A última pulga foi embora!",
     "passo-pronto": "Prontinho! Toque em Terminar banho.",
     "passo-pronto-tosa": "Banho pronto! Toque em Terminar banho para ir à tosa.",
     "aviso-seco": "Molhe o pelo antes! No pelo seco o shampoo não espalha.",
@@ -234,9 +265,84 @@ NARRADOR = {
     "post-nao": "A família prefere não mostrar. Tudo bem, a gente respeita.",
     "postou": "Foto postada! Mais gente conhece a sua clínica.",
     "campanha": "Campanha no ar! Amanhã já faz efeito.",
+    "mapa-pronto": "A clínica está no mapa! Agora é fácil achar.",
+    "anuncio-servico": "O que você quer anunciar?",
+    "anuncio-publico": "Para quem mostrar o anúncio?",
+    "anuncio-pronto": "Anúncio pronto! Agora é só pagar.",
+    "publico-certo": "Isso! Essas pessoas precisam da clínica.",
+    "publico-longe": "É muito longe! Mostre para quem mora perto da clínica.",
+    "publico-criancas": "Anúncio é para adultos. Quem decide é a família.",
+    "publico-sem": "Sem pet, a pessoa não precisa desse serviço. Tente outro!",
+    "sug-notas": "As notas estão baixas. Responda a quem não gostou, antes de anunciar.",
+    "sug-capricho": "As notas estão baixas. Capriche nos próximos pets, antes de anunciar.",
+    "sug-mapa": "Comece pelo mapa: é de graça, e todo mundo acha a clínica.",
+    "sug-espera": "Você já tem duas campanhas no ar. Espere para ver o resultado!",
+    "sug-novo": "Você tem um serviço novo. Conte para quem está procurando!",
+    "sug-melhor": "Pouca gente está vindo. Repita a campanha que mais deu certo!",
+    "sug-busca": "Pouca gente conhece a clínica. Apareça para quem está procurando!",
+    "sug-panfletos": "O dinheiro está curto. Panfleto é barato e já ajuda.",
+    "sug-caixa": "O caixa está baixo. Atenda mais pets antes de anunciar.",
+    "sug-zap": "Você já tem clientes. Mande um recado para eles voltarem!",
+    "sug-amigo": "Os clientes adoram a clínica! Peça para trazerem um amigo.",
+    "sug-video": "Mostre como é o banho. Grave um vídeo da clínica!",
+    "sug-tube": "Você já tem um vídeo. Mostre para mais gente!",
+    "sug-chega": "Não precisa anunciar agora. Guarde o dinheiro!",
     "video-ordem": "Toque nas cenas na ordem certa.",
     "video-quase": "Quase! Pense: o que vem antes?",
     "video-pronto": "Seu vídeo ficou ótimo!",
+    "nao-sphynx-escova": "A escova arranha a pele. Use o paninho.",
+    "nao-sphynx-secador": "O ar quente resseca a pele. Seque com o paninho.",
+    "nao-ave-agua": "O jato do chuveiro é forte demais para uma ave. Use o borrifador.",
+    "nao-ave-shampoo": "Shampoo não é para aves. Use só água morna.",
+    "nao-ave-escova": "A escova amassa as penas. Use o borrifador.",
+    "nao-ave-secador": "O vento do secador faz mal para a ave. Ela se seca sozinha.",
+    "nao-hamster-agua": "Hamster não toma banho de água! Ele sente muito frio. Use a areia.",
+    "nao-hamster-shampoo": "Shampoo não é para hamster. Use a areia própria.",
+    "nao-hamster-secador": "O barulho do secador assusta o hamster.",
+    "nao-chinchila-agua": "A água faz mal: o pelo da chinchila não seca direito. Use o pó.",
+    "nao-chinchila-shampoo": "Shampoo não é para chinchila. Use o pó próprio.",
+    "nao-chinchila-escova": "Não puxe o pelo da chinchila. Use o pó.",
+    "nao-chinchila-secador": "A chinchila gosta de lugar fresco. Nada de secador!",
+    "passo-ave-borrifo": "Borrife água morna, bem de leve.",
+    "passo-hamster-areia": "Espalhe a areia própria onde tem sujeira.",
+    "passo-hamster-escova": "Agora, tire a areia com a escova macia.",
+    "passo-chinchila-po": "Espalhe o pó próprio onde tem sujeira.",
+    "passo-chinchila-espera": "Solte e espere: a chinchila sacode o pó sozinha!",
+    "passo-shampoo-suave": "Ponha um pouquinho de shampoo suave.",
+    "passo-sphynx-pano": "Esfregue com o paninho, com cuidado nas dobrinhas.",
+    "aviso-areia": "Primeiro, espalhe a areia na sujeira.",
+    "gestao-ok": "Agora você vê a previsão da semana e paga menos ao fornecedor!",
+    "cl-nascer": "Tire um filhote de cada vez e ponha na toalha.",
+    "cl-secar": "Seque com a toalha. Comece pela carinha!",
+    "cl-aquecer": "Segure o dedo até o ninho ficar quentinho, de 29 a 32 graus.",
+    "cl-mamar": "Ponha cada filhote pertinho da mãe, para mamar.",
+    "cl-tartaro": "Segure o aparelho em cada mancha, até ela soltar.",
+    "cl-polir": "Agora passe a escovinha em todos os dentes.",
+    "cl-apertar": "Aperte com a gaze limpa e segure, sem espiar.",
+    "cl-lavar": "Lave o machucado com soro, bem de leve.",
+    "cl-gaze": "Ponha a gaze limpa em cima do machucado.",
+    "cl-faixa": "Enrole a faixa: passe o dedo em cada linha.",
+    "cl-calma": "Calma! O que fazer primeiro?",
+    "cl-olhar": "Abra a boca e procure com a luz.",
+    "cl-pinca": "Achou! Tire com a pinça e ponha na bandeja.",
+    "cl-nao-sacode": "Sacudir machuca. Tenha calma.",
+    "cl-nao-agua": "Com a garganta tampada, a água não passa.",
+    "cl-calma-ok": "Isso! Com calma, tudo fica mais fácil.",
+    "cl-dentes-ok": "Acordou! Que dentes limpinhos!",
+    "cl-nasceram": "Nasceram todos! Que lindos!",
+    "cl-carinha": "Comece pela carinha, para respirar melhor.",
+    "cl-chorou": "Chorou! Está respirando bem.",
+    "cl-mamar-ok": "Todos mamando! Que família linda!",
+    "cl-espiar": "Não espie ainda! Segure mais um pouquinho.",
+    "cl-faixa-ok": "Pronto! E nada de lamber o curativo.",
+    "cl-respirou": "Saiu! Agora respira bem.",
+    "briga": "Eles brigaram! Como separar sem se machucar?",
+    "creche-sinais": "Olhe os sinais: corpo duro, olhar parado e rosnado. Troque os grupos, antes que eles briguem!",
+    "briga-mao": "Nunca ponha a mão! Chame um adulto e use uma barreira.",
+    "briga-grito": "Correr e gritar deixa os cães mais nervosos.",
+    "briga-ok": "Isso! Eles se separaram. Um cão machucou a pata: cuide dele na sala de espera.",
+    "vivo-sacode": "Splash! Voou água para todo lado!",
+    "vivo-espirro": "Atchim! A espuma fez cócegas.",
     "nao-coelho-agua": "Coelho não toma banho de chuveiro! Use o paninho úmido.",
     "nao-coelho-shampoo": "Shampoo não é para coelho. Use o paninho úmido.",
     "nao-coelho-secador": "O barulho do secador assusta o coelho. Use a escova.",
@@ -278,6 +384,47 @@ NARRADOR = {
     "painel-cursos": "Estude para cuidar de outros bichos e fazer coisas novas.",
     "curso-comecou": "Matrícula feita! Você estuda à noite e faz a prova no dia marcado.",
     "curso-terminou": "Seu curso terminou! Faça a prova no escritório.",
+    "painel-equip": "Alugue ou compre aparelhos, e cuide para não quebrar.",
+    "painel-problemas": "Toda clínica tem imprevistos. Escolha como resolver.",
+    "painel-equipe": "Contrate quem ajuda e cuide bem de quem trabalha.",
+    "painel-justica": "Leia a reclamação, junte as provas e tente um acordo.",
+    "painel-ampliar": "Faça obras para a clínica ficar maior.",
+    "falta-aparelho": "Agora falta o aparelho! Veja em Equipamentos.",
+    "consertou": "Consertado! Já pode usar de novo.",
+    "revisou": "Revisão feita! Assim dura mais.",
+    "trocou": "Equipamento novo! Este dura o dobro.",
+    "equip-comprou": "Agora o aparelho é seu! Não paga mais aluguel.",
+    "equip-pronto": "Tudo pronto! Amanhã já pode chegar um cliente.",
+    "equip-alugou": "Aparelho alugado! O aluguel vence toda sexta-feira.",
+    "kit-chegou": "A caixa de remédios chegou!",
+    "produto-vender": "Não pode: a família levaria um produto com defeito para casa.",
+    "produto-jogar": "Espere! Quem vendeu com defeito precisa trocar.",
+    "produto-troca": "Isso mesmo! O fornecedor vai mandar um novo.",
+    "imprevisto-ok": "Resolvido! A clínica voltou ao normal.",
+    "imprevisto-adiou": "Tudo bem esperar um pouco. Mas depois fica mais caro.",
+    "imprevisto-infiltracao": "Choveu muito, e a água entrou pela parede da sala de espera.",
+    "imprevisto-cano": "Um cano furou perto da banheira.",
+    "imprevisto-piso": "O piso ficou liso. Alguém pode escorregar.",
+    "imprevisto-tomada": "Uma tomada esquentou e parou de funcionar.",
+    "imprevisto-produto": "Um produto da loja chegou com defeito.",
+    "demite-inicio": "Perder o trabalho é difícil. Fale com respeito.",
+    "demite-grosso": "Assim machuca. Fale com respeito e explique o motivo.",
+    "demite-esconde": "A pessoa precisa saber a verdade, com calma.",
+    "demite-conta": "Agora marque tudo o que a pessoa tem direito de receber.",
+    "demite-faltou": "Faltou um direito. A clínica paga a diferença na sexta, com um pouco a mais.",
+    "demite-certo": "Tudo certo. A despedida foi justa.",
+    "ferias": "Boas férias! Descansar também é um direito.",
+    "contratou": "Bem-vinda, nova pessoa da equipe! Começa amanhã, com carteira assinada.",
+    "justica-chegou": "Chegou uma reclamação na justiça. Vamos ler com calma?",
+    "justica-provas": "O que mostra o que aconteceu? Junte as provas.",
+    "justica-acordo": "Agora pense: a família tem razão?",
+    "justica-fez": "Acordo feito! Conversar resolve muita coisa.",
+    "justica-juiz": "O juiz leu tudo e decidiu.",
+    "prova-boato": "Isso é boato. Prova é o que mostra o que aconteceu.",
+    "prova-desenho": "É bonito, mas não mostra o que aconteceu no dia.",
+    "obra-comecou": "A obra começou! A clínica continua aberta.",
+    "curso-reprovou": "Desta vez, não passou. Leia de novo e tente outra vez!",
+    "painel-dinheiro": "Veja de onde vem e para onde vai o dinheiro da clínica.",
     "curso-certo": "Isso mesmo!",
     "curso-diploma": "Parabéns! Você ganhou o diploma!",
     "painel-hotel": "O pet dorme aqui enquanto a família viaja.",
@@ -609,10 +756,85 @@ CURSOS = {
         ("Nunca dê bronca. Quem tem medo não aprende.",
          "O que fazer quando ele erra?"),
     ],
+    "aves": [
+        ("Borrife água morna bem de leve, como uma chuvinha.",
+         "Como é o banho das aves?"),
+        ("A ave se seca sozinha, em um lugar quente e sem vento.",
+         "Onde a ave se seca?"),
+        ("Nunca aperte o peito da ave: ela precisa dele para respirar.",
+         "Onde a gente nunca aperta a ave?"),
+    ],
+    "hamster": [
+        ("Hamster não toma banho de água: ele sente muito frio.",
+         "Pode dar banho de água no hamster?"),
+        ("Ele se limpa na areia própria para banho. Pó fininho faz mal.",
+         "O que limpa o hamster?"),
+        ("O hamster dorme de dia. Espere ele acordar para cuidar dele.",
+         "Quando a gente cuida do hamster?"),
+    ],
+    "chinchila": [
+        ("A água faz mal: o pelo dela é tão cheio que não seca direito.",
+         "Por que a chinchila não toma banho de água?"),
+        ("O banho dela é de pó próprio, por até 10 minutos.",
+         "Como é o banho da chinchila?"),
+        ("Nunca puxe o pelo nem a cauda. Ela gosta de lugar fresco e seco.",
+         "O que a gente nunca puxa na chinchila?"),
+    ],
+    "gestao": [
+        ("Antes de gastar, olhe as contas que vêm na sexta-feira.",
+         "O que olhar antes de gastar?"),
+        ("Compare os preços e converse com o fornecedor: dá para ter desconto.",
+         "Como pagar menos ao fornecedor?"),
+        ("Guarde uma parte do que sobra, para os dias ruins.",
+         "O que fazer com uma parte do que sobra?"),
+    ],
+    "parto": [
+        ("Quando os filhotes não conseguem nascer sozinhos, a cirurgia ajuda.",
+         "Para que serve essa cirurgia?"),
+        ("Seque o filhote com a toalha, começando pela carinha. Nunca balance!",
+         "Como a gente seca o filhote?"),
+        ("O filhote sente frio. Ele precisa de um ninho quentinho e do leite da mãe.",
+         "Do que o filhote precisa logo que nasce?"),
+    ],
+    "dentes": [
+        ("O tártaro é uma sujeira dura que gruda no dente.",
+         "O que é o tártaro?"),
+        ("A limpeza é feita com o pet dormindo: não dói, e ele não se mexe.",
+         "Como o pet fica na limpeza dos dentes?"),
+        ("Em casa, escove os dentes do pet com pasta de bicho, nunca a de gente.",
+         "Qual pasta a gente usa no pet?"),
+    ],
+    "socorro": [
+        ("Na emergência, respire e tenha calma. O pet percebe.",
+         "O que vem primeiro na emergência?"),
+        ("Olhe dentro da boca com uma luz. Só tire o que der para ver.",
+         "O que a gente tira da boca do pet?"),
+        ("Depois do susto, o veterinário sempre examina o pet.",
+         "E depois que o engasgo passa?"),
+    ],
 }
-NOTAS = {"1": "uma estrela", "1.5": "uma estrela e meia", "2": "duas estrelas", "2.5": "duas estrelas e meia",
+NOTAS = {"0": "zero estrelas", "0.5": "meia estrela", "1": "uma estrela", "1.5": "uma estrela e meia", "2": "duas estrelas", "2.5": "duas estrelas e meia",
          "3": "três estrelas", "3.5": "três estrelas e meia", "4": "quatro estrelas",
          "4.5": "quatro estrelas e meia", "5": "cinco estrelas"}
+
+
+# A segunda pergunta de cada cuidado (CURSOS.outras, no jogo)
+PROVAS_B = {
+    "coelho": ["Pode dar banho de chuveiro no coelho?", "Para que serve a escova macia?", "Como são as orelhas do coelho?"],
+    "porquinho": ["Quanta água a gente usa no porquinho-da-índia?", "Por que secar bem o porquinho-da-índia?", "O que usar no lugar do secador?"],
+    "pato": ["O que a gente pode fazer com as penas do pato?", "O que protege as penas do pato?", "O que fazer com o pato molhado?"],
+    "cobra": ["Para que serve a água morna no banho da cobra?", "Como são as escamas da cobra?", "Por que não usar o secador na cobra?"],
+    "ultrassom": ["O gel dói?", "Para onde a gente olha no ultrassom?", "Para ver filhotes na barriga, qual exame ajuda?"],
+    "cirurgia": ["Quando a gente põe as luvas?", "O pet sente dor na cirurgia?", "O que a tela mostra durante a cirurgia?"],
+    "adestra": ["Como a gente mexe o petisco?", "Ele sentou! O que fazer agora?", "O que acontece com quem leva bronca?"],
+    "aves": ["O que a gente usa para molhar as penas?", "Por que não usar o secador na ave?", "Para que a ave precisa do peito livre?"],
+    "hamster": ["O que o hamster sente quando se molha?", "Por que não usar pó fininho no hamster?", "O que fazer se o hamster está dormindo?"],
+    "chinchila": ["Como é o pelo da chinchila?", "Quanto tempo dura o banho de pó?", "Qual lugar é bom para a chinchila?"],
+    "gestao": ["Quando vencem as contas da clínica?", "O que uma boa conversa com o fornecedor traz?", "Para que serve o dinheiro guardado?"],
+    "parto": ["Quem essa cirurgia ajuda?", "Pode balançar o filhote?", "Como é o ninho dos filhotes?"],
+    "dentes": ["Onde o tártaro gruda?", "Por que o pet dorme na limpeza?", "O que ajuda os dentes em casa?"],
+    "socorro": ["Por que a gente tem calma?", "O que ajuda a enxergar dentro da boca?", "Quem examina o pet depois do susto?"],
+}
 
 
 def catalogo():
@@ -624,6 +846,7 @@ def catalogo():
         for i, (cuidado, pergunta) in enumerate(aula, 1):
             falas.append({"id": f"narrador-curso-{k}-{i}", "papel": "narrador", "texto": cuidado})
             falas.append({"id": f"narrador-prova-{k}-{i}", "papel": "narrador", "texto": pergunta})
+            falas.append({"id": f"narrador-prova-{k}-{i}b", "papel": "narrador", "texto": PROVAS_B[k][i - 1]})
     for papel, fem in (("tutora", True), ("tutor", False)):
         def f(chave, texto):
             falas.append({"id": f"{papel}-{chave}", "papel": papel, "texto": texto})
@@ -634,6 +857,10 @@ def catalogo():
         for k, (m, fe) in SUJEIRA.items():
             f(f"sujeira-{k}-m", m)
             f(f"sujeira-{k}-f", fe)
+        for k, v in JEITOS_CLIENTE.items():
+            f(f"jeito-{k}", v)
+        for k, v in BANHOS.items():
+            f(f"banho-{k}", v)
         f("pedido-banho", "Quero um banho completo, por favor!")
         for k, nome in CORTES.items():
             f(f"pedido-tosa-{k}", f"Quero banho e tosa. Trouxe a foto do corte: {nome}.")
@@ -646,6 +873,11 @@ def catalogo():
         f("caso-hotel-2", "Vou viajar por duas noites. Deixei um bilhete com os cuidados.")
         f("caso-hotel-3", "Vou viajar por três noites. Deixei um bilhete com os cuidados.")
         f("caso-adestra-comandos", "Quero que aprenda a sentar, deitar e dar a pata.")
+        f("caso-parto-cesarea", "Os filhotes vão nascer hoje e precisam da sua ajuda!")
+        f("caso-dentes-limpeza", "Está com mau hálito. Quero limpar os dentes.")
+        f("caso-curativo-pata", "Machucou a pata no passeio. Está mancando um pouco.")
+        f("caso-socorro-engasgo", "Socorro! Engasgou com alguma coisa!")
+        f("caso-pontos-briga", "Machucou a pata em uma briga e precisa de pontos.")
         for k, v in CONSULTAS_TUTOR.items():
             f(k, v)
         f("aviso-gato", "Cuidado, que gato não gosta muito de água!")
