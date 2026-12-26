@@ -21,6 +21,14 @@ cursos cursos
 prova prova
 clientes clientes
 extrato extrato
+equip equip
+vida-dinheiro vida-dinheiro
+empresa-desgaste empresa desgaste
+empresa-imprevisto empresa imprevisto
+empresa-equipe empresa equipe
+empresa-justica empresa justica
+empresa-crescer empresa crescer
+empresa-velho empresa velho
 grana grana
 banho-regras banhos regras
 banho-rapido banhos fazer rapido Vira caramelo
