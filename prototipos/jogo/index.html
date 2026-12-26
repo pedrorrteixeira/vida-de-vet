@@ -295,6 +295,8 @@ button.passo.pronto{border-color:#1f8a4c}
     <button data-t="secador" aria-pressed="false"><svg viewBox="0 0 40 40"><path d="M6 12h18a7 7 0 0 1 0 14H6z" fill="#7c4a9e"/><rect x="12" y="24" width="7" height="12" rx="3" fill="#7c4a9e"/><g stroke="#9ad0ff" stroke-width="2.5" stroke-linecap="round"><path d="M31 14h6M32 19h6M31 24h6"/></g></svg>Secador</button>
     <button data-t="pano" aria-pressed="false" class="hide" id="tPano"><svg viewBox="0 0 40 40"><path d="M6 14Q13 6 21 11T35 11V28Q27 34 20 29T6 31Z" fill="#8fd0e8"/><path d="M6 25Q13 18 21 23T35 22" fill="none" stroke="#fff" stroke-width="3"/><circle cx="31" cy="35" r="2.5" fill="#36a3e8"/></svg>Paninho</button>
     <button data-t="pinca" aria-pressed="false" class="hide" id="tPinca"><svg viewBox="0 0 40 40"><path d="M9 5Q9 20 19 35M31 5Q31 20 21 35" fill="none" stroke="#7c8a92" stroke-width="4" stroke-linecap="round"/><path d="M8 5H32" stroke="#ff6b57" stroke-width="5" stroke-linecap="round"/></svg>Pinça</button>
+    <button data-t="borrifo" aria-pressed="false" class="hide"><svg viewBox="0 0 40 40"><rect x="17" y="16" width="16" height="21" rx="5" fill="#36a3e8"/><path d="M20 16V10H12M20 10H31V6H18" fill="none" stroke="#2f6f9a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#8fd0e8"><circle cx="7" cy="7" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="8" cy="16" r="2"/></g></svg>Borrifador</button>
+    <button data-t="areia" aria-pressed="false" class="hide"><svg viewBox="0 0 40 40"><path d="M5 20H35L31 34H9Z" fill="#7c4a9e"/><path d="M7 20Q13 9 20 14T33 20Z" fill="#e8cf9a"/><g fill="#c9a765"><circle cx="15" cy="17" r="1.4"/><circle cx="22" cy="16" r="1.4"/><circle cx="27" cy="18" r="1.4"/></g></svg><span id="tAreiaN">Areia</span></button>
   </div>
   <div class="bar" style="padding-top:0">
     <span class="tip">Arraste o dedo ou o mouse sobre o pet.</span>
@@ -779,7 +781,35 @@ const CURSOS={
     ['Nunca dê bronca. Quem tem medo não aprende.','O que fazer quando ele erra?','Tentar de novo, com calma','Dar uma bronca','Desistir dele']],
     outras:[['Como a gente mexe o petisco?','Bem devagar','Bem rápido','Escondido no bolso'],
       ['Ele sentou! O que fazer agora?','Dar o petisco na hora','Esperar uma semana','Tirar o petisco dele'],
-      ['O que acontece com quem leva bronca?','Fica com medo e não aprende','Aprende mais rápido','Fica mais alto']]}
+      ['O que acontece com quem leva bronca?','Fica com medo e não aprende','Aprende mais rápido','Fica mais alto']]},
+  aves:{nome:'Aves',porque:'Para cuidar de calopsitas e periquitos.',preco:180,dias:2,aula:[
+    ['Borrife água morna bem de leve, como uma chuvinha.','Como é o banho das aves?','Uma chuvinha morna, bem de leve','Um jato bem forte','Um balde de água gelada'],
+    ['A ave se seca sozinha, em um lugar quente e sem vento.','Onde a ave se seca?','Em um lugar quente, sem vento','Na frente do ventilador','Na geladeira'],
+    ['Nunca aperte o peito da ave: ela precisa dele para respirar.','Onde a gente nunca aperta a ave?','No peito','No poleiro','Na gaiola']],
+    outras:[['O que a gente usa para molhar as penas?','O borrifador, de leve','A mangueira','O shampoo'],
+      ['Por que não usar o secador na ave?','O vento faz mal para ela','Ele muda a cor das penas','Ele é muito pequeno'],
+      ['Para que a ave precisa do peito livre?','Para respirar bem','Para guardar comida','Para ficar mais alta']]},
+  hamster:{nome:'Hamsters',porque:'Eles são pequenos, dormem de dia e não tomam banho de água.',preco:120,dias:2,aula:[
+    ['Hamster não toma banho de água: ele sente muito frio.','Pode dar banho de água no hamster?','Não, ele sente muito frio','Sim, todo dia','Só no inverno'],
+    ['Ele se limpa na areia própria para banho. Pó fininho faz mal.','O que limpa o hamster?','A areia própria para banho','O pó fininho','A areia da praia'],
+    ['O hamster dorme de dia. Espere ele acordar para cuidar dele.','Quando a gente cuida do hamster?','Quando ele está acordado','No meio do sono dele','Nunca']],
+    outras:[['O que o hamster sente quando se molha?','Muito frio','Muita fome','Vontade de voar'],
+      ['Por que não usar pó fininho no hamster?','Porque faz mal para ele','Porque muda a cor do pelo','Porque é azul'],
+      ['O que fazer se o hamster está dormindo?','Esperar ele acordar','Sacudir a casinha','Acender uma luz forte']]},
+  chinchila:{nome:'Chinchilas',porque:'O pelo mais cheio de todos. O banho é de pó!',preco:180,dias:2,aula:[
+    ['A água faz mal: o pelo dela é tão cheio que não seca direito.','Por que a chinchila não toma banho de água?','Porque o pelo não seca direito','Porque a água é azul','Porque a água acaba'],
+    ['O banho dela é de pó próprio, por até 10 minutos.','Como é o banho da chinchila?','Com pó próprio para ela','Com shampoo','Com areia da praia'],
+    ['Nunca puxe o pelo nem a cauda. Ela gosta de lugar fresco e seco.','O que a gente nunca puxa na chinchila?','O pelo e a cauda','O pote de comida','A casinha']],
+    outras:[['Como é o pelo da chinchila?','Muito cheio','Duro como espinho','Ela tem escamas'],
+      ['Quanto tempo dura o banho de pó?','Até 10 minutos','O dia inteiro','Uma semana'],
+      ['Qual lugar é bom para a chinchila?','Fresco e seco','Muito quente','Todo molhado']]},
+  gestao:{nome:'Cuidar do dinheiro',porque:'Para prever a semana e pagar menos ao fornecedor.',preco:300,dias:2,aula:[
+    ['Antes de gastar, olhe as contas que vêm na sexta-feira.','O que olhar antes de gastar?','As contas que vão chegar','A cor da parede','O tempo lá fora'],
+    ['Compare os preços e converse com o fornecedor: dá para ter desconto.','Como pagar menos ao fornecedor?','Comparando e conversando','Comprando sem olhar','Deixando de pagar'],
+    ['Guarde uma parte do que sobra, para os dias ruins.','O que fazer com uma parte do que sobra?','Guardar para os dias ruins','Gastar tudo no mesmo dia','Jogar fora']],
+    outras:[['Quando vencem as contas da clínica?','Na sexta-feira','No domingo','Nunca'],
+      ['O que uma boa conversa com o fornecedor traz?','Desconto','Uma multa','Um pet novo'],
+      ['Para que serve o dinheiro guardado?','Para os dias ruins','Para enfeitar a gaveta','Para nada']]}
 };
 const EXAMES={ // chance: parte dos cães e gatos que vem por isso; faixa: preço da região; min: tempo fixo de preparo
   cirurgia:{nome:'Cirurgia',curso:'cirurgia',chance:.12,faixa:[500,800],material:80,min:40,quanto:'a cirurgia',valor:'da cirurgia',conta:'Material de cirurgia'},
@@ -901,12 +931,17 @@ const estudando=()=>Object.keys(CURSOS).find(i=>curso(i)&&!curso(i).ok&&!curso(i
 const matricula=(id,antes=curso(id))=>({pronto:jogo.dia+(antes?.volta?PROVA.estudo:CURSOS[id].dias),k:0,erros:0,rever:[],perg:[0,1,2].map(i=>antes?.perg?1-antes.perg[i]:+(Math.random()<.5)),gira:Math.floor(Math.random()*3)});
 const pergunta=(id,i)=>curso(id).perg?.[i]?CURSOS[id].outras[i]:CURSOS[id].aula[i].slice(1);
 const provaHoje=()=>{const i=estudando();return i&&curso(i).pronto<=jogo.dia?i:null};
-// O cuidado de cada exótico. ritmo: quanto a limpeza é mais rápida que a de um cão; nao: ferramentas que assustam ou machucam, com a explicação.
+// O cuidado de cada exótico (e do gato sem pelo). ferr: a ferramenta própria; sozinho: não precisa secar; areia: o banho é a seco; alegre: o que a família nota. ritmo: quanto a limpeza é mais rápida que a de um cão; nao: ferramentas que assustam ou machucam, com a explicação.
+const tratoDe=r=>TRATOS[r.trato||r.esp];
 const TRATOS={
   coelho:{mesa:true,estresse:{},nao:{agua:['nao-coelho-agua','Coelho não toma banho de chuveiro! Use o paninho úmido.'],shampoo:['nao-coelho-shampoo','Shampoo não é para coelho. Use o paninho úmido.'],secador:['nao-coelho-secador','O barulho do secador assusta o coelho. Use a escova.']}},
   porquinho:{espuma:true,ritmo:1.8,estresse:{agua:.2},nao:{secador:['nao-porquinho-secador','O barulho do secador assusta o porquinho-da-índia. Use o paninho.']}},
-  pato:{onde:'nas penas',estresse:{},nao:{shampoo:['nao-pato-shampoo','Shampoo tira o óleo das penas. Use água e escova.'],secador:['nao-pato-secar','O pato se seca sozinho! Não precisa secar.'],pano:['nao-pato-secar','O pato se seca sozinho! Não precisa secar.']}},
-  cobra:{onde:'nas escamas',estresse:{},nao:{shampoo:['nao-cobra-escamas','As escamas são delicadas. Use água morna e o paninho.'],escova:['nao-cobra-escamas','As escamas são delicadas. Use água morna e o paninho.'],secador:['nao-cobra-secador','O ar quente queima a pele da cobra. Use o paninho.']}}
+  pato:{onde:'nas penas',sozinho:true,alegre:'Brincou feliz na água.',estresse:{},nao:{shampoo:['nao-pato-shampoo','Shampoo tira o óleo das penas. Use água e escova.'],secador:['nao-pato-secar','O pato se seca sozinho! Não precisa secar.'],pano:['nao-pato-secar','O pato se seca sozinho! Não precisa secar.']}},
+  cobra:{onde:'nas escamas',estresse:{},nao:{shampoo:['nao-cobra-escamas','As escamas são delicadas. Use água morna e o paninho.'],escova:['nao-cobra-escamas','As escamas são delicadas. Use água morna e o paninho.'],secador:['nao-cobra-secador','O ar quente queima a pele da cobra. Use o paninho.']}},
+  sphynx:{espuma:true,ritmo:1.7,onde:'na pele',estresse:{},nao:{escova:['nao-sphynx-escova','A escova arranha a pele. Use o paninho.'],secador:['nao-sphynx-secador','O ar quente resseca a pele. Seque com o paninho.']}},
+  ave:{mesa:true,onde:'nas penas',ferr:'borrifo',sozinho:true,alegre:'Adorou a chuvinha de água morna.',estresse:{borrifo:.2},nao:{agua:['nao-ave-agua','O jato do chuveiro é forte demais para uma ave. Use o borrifador.'],shampoo:['nao-ave-shampoo','Shampoo não é para aves. Use só água morna.'],escova:['nao-ave-escova','A escova amassa as penas. Use o borrifador.'],secador:['nao-ave-secador','O vento do secador faz mal para a ave. Ela se seca sozinha.']}},
+  hamster:{mesa:true,ferr:'areia',areia:true,ritmo:1.4,estresse:{},nao:{agua:['nao-hamster-agua','Hamster não toma banho de água! Ele sente muito frio. Use a areia.'],shampoo:['nao-hamster-shampoo','Shampoo não é para hamster. Use a areia própria.'],secador:['nao-hamster-secador','O barulho do secador assusta o hamster.']}},
+  chinchila:{mesa:true,ferr:'areia',areia:true,sozinho:true,alegre:'Rolou no pó e se sacudiu toda.',estresse:{},nao:{agua:['nao-chinchila-agua','A água faz mal: o pelo da chinchila não seca direito. Use o pó.'],shampoo:['nao-chinchila-shampoo','Shampoo não é para chinchila. Use o pó próprio.'],escova:['nao-chinchila-escova','Não puxe o pelo da chinchila. Use o pó.'],secador:['nao-chinchila-secador','A chinchila gosta de lugar fresco. Nada de secador!']}}
 };
 // ================= loja e decoração (valores do jogo, para equilibrar aqui) =================
 const LOJA={
@@ -1221,6 +1256,21 @@ const RACAS=[
     cores:[{nome:'laranja',base:'#e0913d',belly:'#f6d6a8',ear:'#c4732a'},{nome:'cinza',base:'#8d8f95',belly:'#d2d3d6',ear:'#6e7076'},{nome:'preto',base:'#25211f',belly:'#3a3431',ear:'#1b1816'},{nome:'branco',base:'#f6f4f0',belly:'#ffffff',ear:'#f2b8b8'}]},
   {nome:'Gato persa',esp:'gato',porte:'pequeno',s:.68,pelo:'longo',flat:true,cortes:['pontas','higienica'],peso:2,
     cores:[{nome:'branco',base:'#f7f5f1',belly:'#ffffff',ear:'#efe9e0'},{nome:'creme',base:'#ecd3a8',belly:'#f8ead2',ear:'#dcbd8a'},{nome:'cinza',base:'#9a9ca3',belly:'#c9cace',ear:'#85878e'}]},
+  {nome:'Bulldog Francês',esp:'cao',porte:'pequeno',s:.68,pelo:'curto',ear:'em-pe',snout:16,tail:'reto',legL:.85,peso:2,
+    cores:[{nome:'tigrado',base:'#4a3a30',belly:'#7a6250',ear:'#3a2c24'},{nome:'creme',base:'#ecd6b0',belly:'#f8ebd4',ear:'#dcc096',mask:'#4a3a32'}]},
+  {nome:'Maltês',esp:'cao',porte:'pequeno',s:.6,pelo:'longo',ear:'longa',snout:28,tail:'pom',legL:.85,cortes:['bebe','pontas','higienica'],peso:2,
+    cores:[{nome:'branco',base:'#f8f6f2',belly:'#ffffff',ear:'#efeae2'}]},
+  {nome:'Pit Bull',esp:'cao',porte:'médio',s:1,pelo:'curto',ear:'pequena',snout:40,tail:'reto',peso:2,
+    cores:[{nome:'cinza',base:'#7f8791',belly:'#c4c9cf',ear:'#666e78'},{nome:'caramelo e branco',base:'#c98a4c',belly:'#fff7ec',ear:'#b0733a'}]},
+  {nome:'Border Collie',esp:'cao',porte:'médio',s:1,pelo:'longo',ear:'em-pe',snout:44,tail:'reto',cortes:['pontas','higienica'],peso:2,
+    cores:[{nome:'preto e branco',base:'#2b2725',belly:'#f7f4ef',ear:'#221e1c'},{nome:'marrom e branco',base:'#7a4a2a',belly:'#f7f1e8',ear:'#643a20'}]},
+  {nome:'Gato siamês',esp:'gato',porte:'pequeno',s:.66,pelo:'curto',peso:2,
+    cores:[{nome:'creme e marrom',base:'#ecdcc2',belly:'#f8f0e2',ear:'#5a4032'}]},
+  {nome:'Gato Maine Coon',esp:'gato',porte:'médio',s:.82,pelo:'longo',cortes:['pontas','higienica'],peso:2,
+    cores:[{nome:'marrom rajado',base:'#8a6a4c',belly:'#d8c0a0',ear:'#6a4e36'},{nome:'laranja',base:'#d98a3c',belly:'#f6dcb4',ear:'#c07428'}]},
+  // Sem pelo: o cuidado é outro (trato), com espuma suave e paninho; nunca tem pulga, carrapato nem lama grossa.
+  {nome:'Gato Sphynx',esp:'gato',trato:'sphynx',detalhe:'sem pelo',porte:'pequeno',s:.66,pelo:'curto',peso:2,
+    cores:[{nome:'rosado',base:'#eec3b2',belly:'#f8dcd0',ear:'#e0a896'},{nome:'cinza',base:'#a39a98',belly:'#cfc6c2',ear:'#8c8280'}]},
   // Exóticos: só chegam depois do curso. valor: quanto o serviço vale perto do banho de um cão pequeno; caixa: x0, x1 e topo do desenho.
   {nome:'Coelho',esp:'coelho',curso:'coelho',bicho:['coelho','coelha'],detalhe:'orelhas compridas',porte:'pequeno',s:1,pelo:'curto',valor:1.6,peso:2,caixa:[200,610,20],
     cores:[{nome:'branco',base:'#f4efe8',belly:'#ffffff',ear:'#efe7dd'},{nome:'marrom',base:'#b07a4c',belly:'#ecd5b8',ear:'#9a673c'},{nome:'cinza',base:'#9a9da5',belly:'#dfe0e4',ear:'#868992'}]},
@@ -1228,8 +1278,16 @@ const RACAS=[
     cores:[{nome:'caramelo e branco',base:'#d08f4c',belly:'#fff6ea',ear:'#b87838',patch:'#d08f4c'},{nome:'três cores',base:'#d99a56',belly:'#fff6ea',ear:'#4a3a33',patch:'#4a3a33'}]},
   {nome:'Pato',esp:'pato',curso:'pato',bicho:['pato','pata'],detalhe:'tem penas',porte:'pequeno',s:1,pelo:'curto',valor:1.7,peso:2,caixa:[188,632,80],
     cores:[{nome:'branco',base:'#f6f3ec',belly:'#ffffff',ear:'#e9e4d8',wing:'#ebe6da'},{nome:'marrom de cabeça verde',base:'#b9a58c',belly:'#a06a44',ear:'#8a7258',wing:'#8f7a62',head:'#1f7a55',neck:'#1f7a55',ring:'#ffffff'}]},
-  {nome:'Cobra',esp:'cobra',curso:'cobra',bicho:['cobra','cobra'],detalhe:'jiboia mansinha, sem veneno',porte:'pequeno',s:1,pelo:'curto',valor:2.2,peso:2,caixa:[186,668,80],
-    cores:[{nome:'marrom',base:'#c79a62',belly:'#f2dfba',ear:'#7d4b2a'},{nome:'dourada',base:'#efc65a',belly:'#fff3cf',ear:'#d98a2b'}]}
+  {nome:'Cobra',esp:'cobra',curso:'cobra',bicho:['cobra','cobra'],art:'a',detalhe:'jiboia mansinha, sem veneno',porte:'pequeno',s:1,pelo:'curto',valor:2.2,peso:2,caixa:[186,668,80],
+    cores:[{nome:'marrom',base:'#c79a62',belly:'#f2dfba',ear:'#7d4b2a'},{nome:'dourada',base:'#efc65a',belly:'#fff3cf',ear:'#d98a2b'}]},
+  {nome:'Calopsita',esp:'ave',curso:'aves',bicho:['calopsita','calopsita'],art:'a',detalhe:'tem um topete',porte:'pequeno',s:1,pelo:'curto',valor:1.7,peso:1,caixa:[250,600,60],
+    cores:[{nome:'amarela',base:'#f6e38a',belly:'#fdf5cf',ear:'#f0a45a',topete:'#f3d24e'},{nome:'cinza',base:'#a3a8ae',belly:'#c9cdd2',ear:'#f0a45a',topete:'#f3d24e'}]},
+  {nome:'Periquito-australiano',esp:'ave',curso:'aves',bicho:['periquito','periquita'],detalhe:'tem penas',porte:'pequeno',s:1,pelo:'curto',valor:1.7,peso:1,caixa:[250,600,60],
+    cores:[{nome:'verde',base:'#7cc84a',belly:'#a8dc74',ear:'#3a6fd0',head:'#f6e05a'},{nome:'azul',base:'#6db6ea',belly:'#a4d4f4',ear:'#3a4fb0',head:'#f6f6f2'}]},
+  {nome:'Hamster',esp:'hamster',curso:'hamster',bicho:['hamster','hamster'],detalhe:'rabinho curto',porte:'pequeno',s:1,pelo:'curto',valor:1.6,peso:2,caixa:[190,610,150],
+    cores:[{nome:'dourado',base:'#dc9c50',belly:'#fff6ea',ear:'#c08040'},{nome:'cinza',base:'#a0a3aa',belly:'#f4f4f6',ear:'#888b92'}]},
+  {nome:'Chinchila',esp:'chinchila',curso:'chinchila',bicho:['chinchila','chinchila'],art:'a',detalhe:'pelo muito cheio',porte:'pequeno',s:1,pelo:'curto',valor:1.8,peso:2,caixa:[190,640,110],
+    cores:[{nome:'cinza',base:'#9da3ad',belly:'#eceef2',ear:'#c9a8a8'}]}
 ];
 
 const PELO={curto:0,longo:30,cacheado:28,volumoso:38};
@@ -1273,11 +1331,11 @@ function sortearJeito(q){ // nos testes automáticos, só com &jeito=
 }
 const tipoBanho=f=>BANHOS[f.banho]?f.banho:'rotina',banhoDe=f=>BANHOS[tipoBanho(f)]; // ficha antiga, sem o tipo, é rotina
 function sortearBanho(raca,q){ // nos testes automáticos vem sempre rotina, a não ser com &banho=
-  if(!['cao','gato'].includes(raca.esp))return null;const b=q.get('banho');if(BANHOS[b])return b;if(q.has('teste')&&b!=='todos')return 'rotina';
+  if(!['cao','gato'].includes(raca.esp))return null;if(raca.trato)return 'rotina';const b=q.get('banho');if(BANHOS[b])return b;if(q.has('teste')&&b!=='todos')return 'rotina';
   let u=Math.random()*Object.values(BANHOS).reduce((a,x)=>a+x.peso,0);return Object.keys(BANHOS).find(k=>(u-=BANHOS[k].peso)<0)||'rotina';
 }
 // Textos falados (iguais ao catálogo de tools/gerar_vozes.py)
-const MOTIVOS={'sujeira-igual':'Voltou com a mesma sujeira.',exigente:'Eu reparo em cada detalhe.',apressado:'Eu estava com pressa.',economico:'O preço pesou no meu bolso.',pulga:'Ainda ficou pulga no pelo.',carrapato:'Ainda ficou carrapato no pelo.',consulta:'Demorou um pouco para descobrir o problema.',sujeira:'Ainda ficou sujeira no pelo.',espuma:'Sobrou espuma de shampoo no pelo.',molhado:'Foi embora com o pelo molhado.','susto-m':'O gato se assustou com a água.','susto-f':'A gata se assustou com a água.','corte-pouco':'O corte ficou um pouco diferente.',corte:'O corte ficou diferente.','corte-muito':'O corte ficou bem diferente.',demora:'O atendimento demorou bastante.',caro:'Achei o preço um pouco alto.',espera:'Esperei muito na sala de espera.','sujeira-geral':'Ainda ficou um pouco de sujeira.','molhado-geral':'Faltou secar direitinho.','susto-geral':'Levou um susto na limpeza.',exame:'O resultado do exame demorou a sair.',cirurgia:'A mão tremeu um pouco na cirurgia.',hotel:'Faltou seguir o bilhete em alguma noite.',adestra:'Alguns petiscos vieram fora de hora.'};
+const MOTIVOS={'sujeira-igual':'Voltou com a mesma sujeira.',exigente:'Eu reparo em cada detalhe.',apressado:'Eu estava com pressa.',economico:'O preço pesou no meu bolso.',pulga:'Ainda ficou pulga no pelo.',carrapato:'Ainda ficou carrapato no pelo.',consulta:'Demorou um pouco para descobrir o problema.',sujeira:'Ainda ficou sujeira no pelo.',espuma:'Sobrou espuma de shampoo no pelo.',molhado:'Foi embora com o pelo molhado.','susto-m':'O gato se assustou com a água.','susto-f':'A gata se assustou com a água.','corte-pouco':'O corte ficou um pouco diferente.',corte:'O corte ficou diferente.','corte-muito':'O corte ficou bem diferente.',demora:'O atendimento demorou bastante.',caro:'Achei o preço um pouco alto.',espera:'Esperei muito na sala de espera.','sujeira-geral':'Ainda ficou um pouco de sujeira.','molhado-geral':'Faltou secar direitinho.','susto-geral':'Levou um susto na limpeza.',exame:'O resultado do exame demorou a sair.',cirurgia:'A mão tremeu um pouco na cirurgia.',hotel:'Faltou seguir o bilhete em alguma noite.',adestra:'Alguns petiscos vieram fora de hora.',areia:'Sobrou areia no pelo.'};
 const AVAL={otima:'Voltou para casa feliz! Recomendo muito.',boa:'Gostei do atendimento.',media:'Foi mais ou menos.',ruim:'Não gostei.'};
 const NOTAS={0:'zero estrelas',0.5:'meia estrela',1:'uma estrela',1.5:'uma estrela e meia',2:'duas estrelas',2.5:'duas estrelas e meia',3:'três estrelas',3.5:'três estrelas e meia',4:'quatro estrelas',4.5:'quatro estrelas e meia',5:'cinco estrelas'};
 const NOMES_M=['Thor','Bob','Paçoca','Café','Toddy','Zeus','Fred','Pingo','Simba','Tom','Billy'];
@@ -1370,6 +1428,26 @@ function olhinho(c,x,y,r,t,happy){
 }
 const curva=(c,cor,w,x,y,...p)=>{c.strokeStyle=cor;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(x,y);for(let i=0;i<p.length;i+=4)c.quadraticCurveTo(...p.slice(i,i+4));c.stroke()};
 const EXOTICOS={
+  ave(c,L,t,h){ // calopsita (com topete) e periquito
+    c.fillStyle='#a9682a';c.fillRect(300,380,220,12);tracos(c,'#d98a6a',9,[400,356,396,382],[436,356,440,382]);
+    c.save();c.translate(520,330);c.rotate(.5);vol(c,tom(L.base,-.15),20,0,104,17);c.restore();
+    vol(c,L.base,430,268,92,104,.35);vol(c,L.belly,388,282,58,80,.2);vol(c,tom(L.base,-.1),474,272,46,86,.4);for(const y of [246,276,306])curva(c,tom(L.base,-.28),5,446,y,476,y+20,502,y+6);
+    if(L.topete)for(const [a,b] of [[-6,0],[8,6],[20,14]])curva(c,L.topete,11,372+a,126+b,392+a,86+b,420+a,72+b);
+    vol(c,L.head||L.base,366,166,62,58);if(L.head)for(const y of [146,160,174])curva(c,'#4a4a52',4,396,y,410,y+4,424,y+2);
+    bola(c,L.ear,372,190,13,12);vol(c,'#cbb7a2',306,174,16,13);curva(c,'#a58e78',7,298,176,290,186,298,192);olhinho(c,342,154,11,t,h);
+  },
+  hamster(c,L,t,h){
+    for(const x of [330,370,500,530])vol(c,'#eab0a4',x,382,18,10);vol(c,'#eab0a4',592,350,12,8);
+    vol(c,L.base,450,290,142,100);vol(c,L.belly,410,326,112,62);vol(c,L.base,306,284,92,84);vol(c,L.belly,268,318,52,42);
+    for(const [x,y] of [[290,206],[356,212]]){vol(c,L.ear,x,y,24,25);bola(c,'#eaa79c',x,y+3,13,14)}
+    bola(c,'rgba(255,140,140,.35)',292,318,18,11);olhinho(c,268,272,14,t,h);vol(c,'#ee9c9c',214,294,11,9);curva(c,'#7a4b45',3,216,304,222,316,238,312);tracos(c,'rgba(90,75,70,.5)',1.6,[240,300,196,286],[240,308,190,310]);
+  },
+  chinchila(c,L,t,h){
+    c.lineCap='round';curva(c,tom(L.base,-.12),38,570,330,650,300,622,210);
+    for(const x of [340,380,520])vol(c,'#e6b4ac',x,382,24,10);vol(c,L.base,470,276,140,112);vol(c,L.belly,430,336,104,50);vol(c,L.base,322,268,88,80);vol(c,L.belly,288,306,48,38);
+    for(const [x,y] of [[316,170],[376,176]]){vol(c,L.base,x,y,34,44,.15);bola(c,L.ear,x,y+4,21,30)}
+    olhinho(c,284,254,16,t,h);vol(c,'#d99aa0',234,284,11,9);curva(c,'#7a4b45',3,236,294,242,306,258,303);tracos(c,'rgba(70,70,80,.55)',1.6,[262,290,196,270],[262,297,190,300],[262,304,200,328]);
+  },
   coelho(c,L,t,h){
     vol(c,L.belly,574,322,27);vol(c,L.base,455,300,132,90);
     vol(c,tom(L.base,-.06),392,122,20,76,.42);c.save();c.translate(390,126);c.rotate(.42);bola(c,'#f2b3b3',0,0,9,54);c.restore();
@@ -1552,8 +1630,8 @@ const NIV={c:0,m:1,l:2},visivel=(nv,lay)=>lay===0||nv>=lay;
 const presInicial=A=>A.spr?new Uint8Array(A.fur.length).fill(2):new Uint8Array(A.fur.map(f=>f.p0));
 // enquadra o pet (todos os portes) dentro de uma área de cw x ch
 function vista(A,cw,ch,pad,max=9){
-  const s=A.raca.s,y1=CHAO+22,cx=A.raca.caixa,b=cx&&A.spr&&A.spr.box;
-  const [x0,x1,y0]=b?[b.x0-10,b.x1+10,b.y0-8]:cx||[400+(110-400)*s,400+(650-400)*s,CHAO+(-20-CHAO)*s];
+  const s=A.raca.s,y1=CHAO+22,cx=A.raca.caixa,b=A.spr&&A.spr.box,D=cx||[400+(110-400)*s,400+(650-400)*s,CHAO+(-20-CHAO)*s];
+  const [x0,x1,y0]=!b?D:cx?[b.x0-10,b.x1+10,b.y0-8]:[Math.min(D[0],b.x0-10),Math.max(D[1],b.x1+10),Math.min(D[2],b.y0-8)]; // a imagem pode ser maior que o desenho
   const sc=Math.min(max,(cw-pad*2)/(x1-x0),(ch-pad*2)/(y1-y0));
   return {sc,ox:cw/2-sc*(x0+x1)/2,oy:ch/2-sc*(y0+y1)/2};
 }
@@ -1598,7 +1676,7 @@ function prepararCliente(A){
   sctx.clearRect(0,0,W,H);drawPet(sctx,A,0,{mask:true});
   sdata=sctx.getImageData(0,0,W,H).data;
   cells=[];
-  const fundo=TRATOS[A.raca.esp]?.mesa?CHAO-10:TUB; // na mesa, o pet aparece inteiro
+  const fundo=tratoDe(A.raca)?.mesa?CHAO-10:TUB; // na mesa, o pet aparece inteiro
   for(let y=G8/2;y<fundo;y+=G8)for(let x=G8/2;x<W;x+=G8)
     if(sdata[(y*W+x)*4+3]>200)cells.push({x,y,j:rnd(-2.5,2.5),k:rnd(-2.5,2.5),r:rnd(.8,1.25),d:0,w:0,s:0});
   if(A.spr)prepararPeloSprite(A);else prepararPelo(A);
@@ -1618,19 +1696,19 @@ function prepararCliente(A){
   fxDirty=true;
 }
 // Ficha do cliente: só dados simples, para poder salvar. montar() transforma a ficha no pet desenhado.
-const casosDe=esp=>Object.keys(CONSULTAS).filter(k=>CONSULTAS[k].esp.includes(esp));
+const casosDe=r=>Object.keys(CONSULTAS).filter(k=>CONSULTAS[k].esp.includes(r.esp)&&!(r.trato&&CONSULTAS[k].achou.pelo));
 function sortearFicha(outras=[],estreia=null,{serv=null,volta=null}={}){ // estreia: o curso que acabou de dar diploma traz um cliente certo; serv: o serviço do anúncio; volta: a ficha de um cliente antigo
   if(EXAMES[serv])estreia=serv;
   const q=new URLSearchParams(location.search),S=jogo.clinica.servicos,livres=(l,ok)=>{const r=l.filter(ok);return r.length?r:l};
   const raca=RACAS.find(r=>norm(r.nome).startsWith(norm(q.get('raca')||'~')))||volta&&RACAS.find(r=>r.nome===volta.raca)||RACAS.find(r=>r.curso&&r.curso===estreia)
-    ||pick(RACAS.filter(r=>CONSULTAS[q.get('caso')]?CONSULTAS[q.get('caso')].esp.includes(r.esp):r.curso?feito(r.curso)&&!estreia&&!serv:serv==='tosa'&&!r.cortes?false:r.esp==='cao'||S.gatos&&estreia!=='adestra'&&q.get('exame')!=='adestra').flatMap(r=>Array(r.peso).fill(r)));
+    ||pick(RACAS.filter(r=>CONSULTAS[q.get('caso')]?!r.curso&&casosDe(r).includes(q.get('caso')):r.curso?feito(r.curso)&&!estreia&&!serv&&!(q.get('exame') in EXAMES):serv==='tosa'&&!r.cortes?false:r.esp==='cao'||S.gatos&&estreia!=='adestra'&&q.get('exame')!=='adestra').flatMap(r=>Array(r.peso).fill(r)));
   if(volta?.raca!==raca.nome)volta=null;
   const macho=volta?volta.macho:Math.random()<.5,nome=volta?volta.nome:pick(livres(macho?NOMES_M:NOMES_F,n=>!outras.some(o=>o.nome===n)));
   const [tutor,fem]=volta?[volta.tutor,volta.fem]:pick(livres(TUTORES,x=>!outras.some(o=>o.tutor===x[0])));
   const E=EXAMES,est=estreia==='ultrassom'?'ultra':estreia,pode={cirurgia:feito('cirurgia')&&equipado('cirurgia')&&temKit(outras),consulta:S.consulta&&!quebrou('consultorio'),ultra:feito('ultrassom')&&equipado('ultra'),hotel:vagasHotel(outras)>0,adestra:feito('adestra')&&raca.esp==='cao'};
   const chance=k=>E[k].chance*(proprio(k)?PROPRIO.chance:1),ids=Object.keys(E).filter(k=>pode[k]),aperta=Math.min(1,PEDIDOS/ids.reduce((a,k)=>a+chance(k),0));let u=Math.random();
-  const exame=raca.curso?null:CONSULTAS[q.get('caso')]?.esp.includes(raca.esp)?'consulta':q.get('exame') in E&&(q.get('exame')!=='hotel'||pode.hotel)?q.get('exame'):E[est]&&pode[est]?est:serv?null:ids.find(k=>(u-=chance(k)*aperta)<0)||null;
-  const caso=!exame?null:exame==='hotel'?String(pick(noitesDe(jogo.dia+1))):exame==='adestra'?'comandos':exame==='consulta'?(casosDe(raca.esp).find(k=>k===q.get('caso'))||pick(livres(casosDe(raca.esp),k=>!outras.some(o=>o.caso===k)&&!jogo.casos?.includes(k)))):exame==='ultra'?(!macho&&Math.random()<.65?'filhotes':'engoliu'):Math.random()<.5?'caroco':'engoliu';
+  const exame=raca.curso?null:CONSULTAS[q.get('caso')]&&casosDe(raca).includes(q.get('caso'))?'consulta':q.get('exame') in E&&(q.get('exame')!=='hotel'||pode.hotel)?q.get('exame'):E[est]&&pode[est]?est:serv?null:ids.find(k=>(u-=chance(k)*aperta)<0)||null;
+  const caso=!exame?null:exame==='hotel'?String(pick(noitesDe(jogo.dia+1))):exame==='adestra'?'comandos':exame==='consulta'?(casosDe(raca).find(k=>k===q.get('caso'))||pick(livres(casosDe(raca),k=>!outras.some(o=>o.caso===k)&&!jogo.casos?.includes(k)))):exame==='ultra'?(!macho&&Math.random()<.65?'filhotes':'engoliu'):Math.random()<.5?'caroco':'engoliu';
   const corte=!exame&&raca.cortes&&(q.has('raca')||S.tosa&&!quebrou('maquina')&&serv!=='banho'&&(serv==='tosa'||Math.random()<.85))?pick(raca.cortes):null;
   const jeito=!q.has('jeito')&&volta?.jeito||sortearJeito(q); // o cliente antigo continua com o mesmo jeito
   return {sem:Math.floor(Math.random()*2**31),jeito,raca:raca.nome,cor:(raca.cores.find(c=>slug(c.nome)===q.get('cor'))||volta&&raca.cores.find(c=>c.nome===volta.cor)||pick(raca.cores)).nome,suj:pick(SUJ).nome,nome,macho,tutor,fem:!!fem,corte,sugeriu:false,aceitou:false,exame,banho:exame?null:sortearBanho(raca,q),caso,n:caso==='filhotes'?2+Math.floor(Math.random()*3):1,obj:caso==='engoliu'?pick(Object.keys(OBJETOS)):null,
@@ -1685,7 +1763,9 @@ function renderFx(){
   lwc.putImageData(iw,0,0);pintarMancha();
   fctx.imageSmoothingEnabled=true;fctx.imageSmoothingQuality='high';
   fctx.drawImage(lw,0,0,W,H);fctx.drawImage(mancha,0,0,W,H);
-  for(const c of cells)if(c.s>.08){fctx.fillStyle='rgba(255,255,255,.92)';fctx.beginPath();fctx.arc(c.x+c.k,c.y+c.j,2.5+c.s*5*c.r,0,7);fctx.fill();fctx.strokeStyle='rgba(150,170,210,.6)';fctx.lineWidth=1;fctx.stroke()}
+  const grao=tratoDe(cli.raca)?.areia;
+  if(grao){for(const c of cells)if(c.s>.05){fctx.fillStyle=`rgba(${c.r>1?'232,207,154':'214,182,122'},${.35+.6*c.s})`;for(const [a,b] of [[c.k,c.j],[c.j-3,c.k+3],[c.k+3,-c.j]]){fctx.beginPath();fctx.arc(c.x+a,c.y+b,1.6+1.6*c.s*c.r,0,7);fctx.fill()}}}
+  else for(const c of cells)if(c.s>.08){fctx.fillStyle='rgba(255,255,255,.92)';fctx.beginPath();fctx.arc(c.x+c.k,c.y+c.j,2.5+c.s*5*c.r,0,7);fctx.fill();fctx.strokeStyle='rgba(150,170,210,.6)';fctx.lineWidth=1;fctx.stroke()}
   fctx.globalCompositeOperation='destination-in';fctx.drawImage(sil,0,0);
   fxDirty=false;
 }
@@ -1694,7 +1774,7 @@ const frac=(k,lim)=>cells.filter(c=>c[k]>lim).length/cells.length;
 
 // ================= tela inicial =================
 const cS=$('cStart').getContext('2d');
-function drawStart(t){const m=cli.exame||TRATOS[cli.raca.esp]?.mesa;if(m){drawGroomRoom(cS);drawTable(cS)}else drawRoom(cS);drawPet(cS,cli,t,{fur:cli.pres});cS.drawImage(fx,0,0);if(!m)drawTubFront(cS)}
+function drawStart(t){const m=cli.exame||tratoDe(cli.raca)?.mesa;if(m){drawGroomRoom(cS);drawTable(cS)}else drawRoom(cS);drawPet(cS,cli,t,{fur:cli.pres});cS.drawImage(fx,0,0);if(!m)drawTubFront(cS)}
 
 // ================= o dia: relógio, fila e fechamento =================
 const especieRaca=f=>{const b=RACAS.find(r=>r.nome===f.raca)?.bicho;return b?b[f.macho?0:1].replace(/^./,x=>x.toUpperCase()):f.macho?f.raca:f.raca.replace(/^Gato /,'Gata ')};
@@ -1967,6 +2047,9 @@ function mov(cat,v){
   if(!x){E.unshift(x={dia:d,m:{}});E.length=Math.min(DIAS_EXTRATO,E.length)}
   const l=x.m[MOVS[cat]?cat:'outros']??=[0,0];l[v>0?0:1]=r2(l[v>0?0:1]+Math.abs(v));
 }
+const DESCONTO=.1,noFornecedor=v=>feito('gestao')?Math.round(v*(1-DESCONTO)):v; // com o curso de gestão, a loja e os remédios saem mais baratos
+// Previsão para sexta: o que sobra por dia, em média, nos últimos 5 dias úteis, menos as contas que vencem.
+function previsao(){const S=somaExtrato(d=>d>=jogo.dia-5&&d<jogo.dia),n=Math.max(1,Math.min(5,jogo.dia-Math.max(1,jogo.clinica.inaugurou))),dia=r2(['atende','loja','creche','ajuda','tosador','material','extra','equipe','estoque'].reduce((a,k)=>a+(S[k]?S[k][0]-S[k][1]:0),0)/n),dias=vencimento()-jogo.dia;return {dia,dias,fim:r2(jogo.caixa+dia*dias-somaContas())}}
 const semanaDe=d=>Math.floor((Math.max(1,d)-1)/5);
 function somaExtrato(filtro){const o={};for(const e of jogo.extrato)if(filtro(e.dia))for(const k in e.m){const l=o[k]??=[0,0];l[0]=r2(l[0]+e.m[k][0]);l[1]=r2(l[1]+e.m[k][1])}return o}
 let extVer='hoje';
@@ -2228,7 +2311,7 @@ function desenharVenda(antes=[]){
 }
 function vender(){ // o dinheiro entra uma vez só: a compra acaba aqui
   const C=jogo.compra,L=jogo.loja,V=jogo.hoje.loja??={n:0,entrou:0,custo:0};jogo.compra=null;
-  for(const x of C.itens){const i=L.lugares.indexOf(x.id);if(i>=0)L.lugares[i]=null;V.custo+=PRODUTOS[x.id].custo}
+  for(const x of C.itens){const i=L.lugares.indexOf(x.id);if(i>=0)L.lugares[i]=null;V.custo+=noFornecedor(PRODUTOS[x.id].custo)}
   V.n+=C.itens.length;V.entrou=r2(V.entrou+C.total);mov('loja',C.total);
   passar(REGRAS.pagamento);showStats();salvar();
 }
@@ -2283,7 +2366,7 @@ const PAINEIS={
       if(x)return item({nome:E.nome,porque:E.porque},true,`✓ Alugado: ${brl(E.aluguel)} por semana. Se quebrar, a locadora conserta.`,...(perguntar(dev,'Devolver? Sem o aparelho, não chegam novos pedidos.',()=>fazer(()=>delete c.equip[id]))||[...compra,confirma!==al&&el('button',{class:'alt',onclick:()=>{confirma=dev;desenharObra()}},'Devolver')]));
       return item({nome:E.nome,porque:E.porque},false,'A primeira semana é paga agora; depois, toda sexta-feira.',...(confirma===al?[]:botaoPagar('Alugar por',E.aluguel,()=>{c.equip[id]={modo:'aluguel',desde:jogo.dia};conferirEstreia()},[equipado(E.serve)?N('equip-pronto','Tudo pronto! Amanhã já pode chegar um cliente.'):N('equip-alugou','Aparelho alugado! O aluguel vence toda sexta-feira.')],'locacao')),...compra)};
     const grupo=(tit,cu,ex)=>{const l=equipDe(ex),n=l.filter(temEquip).length;return !feito(cu)&&!n?[]:[el('div',{class:'sub rot'},tit+(l.length>1?`: ${n} de ${l.length} aparelhos`:'')),proprio(ex)&&el('div',{class:'sub ok'},'Tudo é da clínica: mais famílias procuram, e pagam mais!'),el('div',{class:'itens'},l.map(cartao),
-      ex==='cirurgia'&&item({nome:'Caixa de remédios e materiais',porque:`Dá para ${KIT.vem} cirurgias. Sem ela, não chegam novos pedidos de cirurgia.`},false,`Tem material para ${c.kits} ${c.kits===1?'cirurgia':'cirurgias'}`,...botaoPagar('Comprar por',KIT.preco,()=>c.kits+=KIT.vem,[N('kit-chegou','A caixa de remédios chegou!')],'material')))]};
+      ex==='cirurgia'&&item({nome:'Caixa de remédios e materiais',porque:`Dá para ${KIT.vem} cirurgias. Sem ela, não chegam novos pedidos de cirurgia.`},false,`Tem material para ${c.kits} ${c.kits===1?'cirurgia':'cirurgias'}`,...botaoPagar('Comprar por',noFornecedor(KIT.preco),()=>c.kits+=KIT.vem,[N('kit-chegou','A caixa de remédios chegou!')],'material')))]};
     const basicos=Object.keys(EQUIPAMENTOS).filter(i=>!caro(i)&&temEquip(i));
     return [...grupo('Ultrassom','ultrassom','ultra'),...grupo('Sala de cirurgia','cirurgia','cirurgia'),!feito('ultrassom')&&el('div',{class:'sub'},'Com os cursos de ultrassom e de cirurgia, dá para ter mais aparelhos.'),
       el('div',{class:'sub rot'},'Do dia a dia'),el('div',{class:'itens'},basicos.map(i=>item({nome:EQUIPAMENTOS[i].nome,porque:EQUIPAMENTOS[i].porque},false,quebrou(i)?(EQUIPAMENTOS[i].serve==='banho'?'O banho demora mais até consertar.':'Até consertar, não chegam novos pedidos.'):c.forte[i]?'Modelo que dura o dobro':'',...cuida(i))))].filter(Boolean);
@@ -2340,11 +2423,14 @@ const PAINEIS={
     const lista=(l,i,vazio)=>l.length?l.map(([k,v])=>el('div',{class:'mov'},el('span',{style:'display:contents',html:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MOVS[k][2]}" fill="none" stroke="${MOVS[k][1]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}),
       el('div',{},el('div',{class:'linha'},el('span',{},MOVS[k][0]),el('b',{},brl(v[i]))),el('div',{class:'trilho',style:'margin-top:4px'},el('i',{style:`width:${Math.max(3,v[i]/maior*100)}%;background:${MOVS[k][1]}`}))))):[el('div',{class:'tip'},vazio)];
     const sobra=r2(E-D),contas=contasSemana();
+    const pv=feito('gestao')&&jogo.clinica.aberta&&jogo.dia>jogo.clinica.inaugurou?previsao():null;
     return [el('div',{class:'bar'},[['hoje','Hoje'],['semana','Esta semana'],['passada','Semana passada']].map(([k,n])=>el('button',{class:'alt','aria-pressed':String(extVer===k),onclick:()=>{extVer=k;desenharObra()}},n))),
       el('div',{class:'movs'},el('div',{class:'item'},el('h3',{},'Entrou: '+brl(E)),lista(ent,0,'Ainda não entrou dinheiro.')),el('div',{class:'item'},el('h3',{},'Saiu: '+brl(D)),lista(sai,1,'Ainda não saiu dinheiro.'))),
       el('div',{class:'sub '+(sobra<0?'warn':'ok')},sobra<0?`Saiu mais do que entrou: ${brl(-sobra)} a mais.`:`Entrou mais do que saiu: sobraram ${brl(sobra)}.`),
       jogo.clinica.aberta&&contas.length>0&&el('div',{class:'itens'},el('div',{class:'item',style:'display:grid'},el('h3',{},`Contas ${vencimento()===jogo.dia?'de hoje':'que vencem '+quando(vencimento())}`),contas.map(([a,v])=>linhaDe(a,brl(v))),
-        el('div',{class:jogo.caixa<somaContas()?'warn':'rot'},jogo.caixa<somaContas()?`Ainda falta ${brl(somaContas()-jogo.caixa)} no caixa.`:'O caixa já dá para pagar.')))].filter(Boolean);
+        el('div',{class:jogo.caixa<somaContas()?'warn':'rot'},jogo.caixa<somaContas()?`Ainda falta ${brl(somaContas()-jogo.caixa)} no caixa.`:'O caixa já dá para pagar.'))),
+      pv&&el('div',{class:'itens'},el('div',{class:'item',style:'display:grid'},el('h3',{},'Previsão para sexta-feira'),linhaDe('Hoje, no caixa',brl(jogo.caixa)),pv.dias>0&&linhaDe(`Sobra perto de ${brl(pv.dia)} por dia. Faltam ${pv.dias} ${pv.dias===1?'dia':'dias'}`,brl(pv.dia*pv.dias)),linhaDe('Contas da semana','− '+brl(somaContas())),
+        el('div',{class:pv.fim<0?'warn':'ok'},pv.fim<0?`Vão faltar ${brl(-pv.fim)}. Melhor não gastar agora.`:`Vão sobrar perto de ${brl(pv.fim)}.`),el('div',{class:'tip'},'É uma previsão: o certo só se sabe na sexta.')))].filter(Boolean);
   },
   hotel(){
     const H=jogo.hotel;
@@ -2387,7 +2473,7 @@ const PAINEIS={
       dep.length>0&&el('div',{class:'sub rot',style:'padding-bottom:6px'},'Depósito'),
       dep.length>0&&el('div',{class:'deposito'},dep.map(id=>el('button',{'aria-pressed':String(naMao===id),onclick:()=>{naMao=naMao===id?null:id;desenharObra()}},telaProduto(id),PRODUTOS[id].nome,el('b',{},`Tem ${noDep(id)}`)))),
       dep.length>0&&vagos&&el('div',{class:'bar',style:'padding-top:0'},el('button',{class:'alt',onclick:muda(encherPrat)},'Encher a prateleira')),
-      el('div',{class:'itens'},ids.map(id=>{const x=PRODUTOS[id],p=precoDe(id),g=p-x.custo,tem=noDep(id)+naPrat(id),cheio=tem+x.caixa>LOJA.maximo,poe=v=>muda(()=>L.preco[id]=clamp(p+v,5,300));
+      el('div',{class:'itens'},ids.map(id=>{const x={...PRODUTOS[id],custo:noFornecedor(PRODUTOS[id].custo)},p=precoDe(id),g=p-x.custo,tem=noDep(id)+naPrat(id),cheio=tem+x.caixa>LOJA.maximo,poe=v=>muda(()=>L.preco[id]=clamp(p+v,5,300));
         return el('div',{class:'item'},el('div',{class:'prod'},telaProduto(id),el('div',{},el('h3',{},x.nome),el('div',{class:'tip'},x.desc),el('div',{class:'rot'},`Você tem ${tem}`))),
           el('div',{},el('div',{class:'rot'},'Seu preço'),el('div',{class:'price'},el('button',{class:'alt','aria-label':'Diminuir o preço: '+x.nome,disabled:p<=5,onclick:poe(-5)},'−'),el('output',{style:'font:800 28px "Baloo 2",sans-serif;min-width:92px;text-align:center'},brl(p)),el('button',{class:'alt','aria-label':'Aumentar o preço: '+x.nome,disabled:p>=300,onclick:poe(5)},'+')),
             el('div',{class:'tip'},`Na região: de ${brl(x.faixa[0])} a ${brl(x.faixa[1])}.`),
@@ -2540,11 +2626,11 @@ const PAINEIS={
     if(!C||!s)return [el('div',{class:'bar'},el('button',{class:'hot',onclick:()=>abrirObra('cursos')},'Ver os cursos'))];
     const fig=el('div',{class:'pic'},telaFoto(fichaAula(id),3,500));
     if(s.ok)return [el('div',{class:'aula'},fig,el('div',{class:'diploma'},el('small',{},'Diploma'),el('b',{},C.nome),el('div',{},nomeClinica()),el('div',{class:'ok'},'Aprovado com carinho!'))),
-      el('div',{class:'bar'},el('div',{class:'hint',role:'status'},faltaAparelho().some(x=>x[0]===id)?'Parabéns! Agora falta o aparelho.':'Parabéns! Amanhã já pode chegar um cliente.'),el('button',{class:'hot',onclick:()=>abrirObra(faltaAparelho().some(x=>x[0]===id)?'equip':'hub')},'Que bom!'))];
+      el('div',{class:'bar'},el('div',{class:'hint',role:'status'},faltaAparelho().some(x=>x[0]===id)?'Parabéns! Agora falta o aparelho.':id==='gestao'?'Agora você vê a previsão da semana e paga menos ao fornecedor!':'Parabéns! Amanhã já pode chegar um cliente.'),el('button',{class:'hot',onclick:()=>abrirObra(faltaAparelho().some(x=>x[0]===id)?'equip':id==='gestao'?'dinheiro':'hub')},'Que bom!'))];
     if(s.volta)return [el('div',{class:'aula'},fig,el('div',{style:'display:grid;gap:10px;align-content:center'},el('h3',{},'Desta vez, não passou.'),el('div',{class:'tip'},`Você errou ${s.erros} de 3 perguntas. Acontece! Leia de novo:`),...s.rever.map(i=>el('div',{class:'item'},C.aula[i][0])),
       el('div',{class:'rot'},`A matrícula reabre ${quando(s.volta)}, pela metade do preço.`))),el('div',{class:'bar'},el('button',{class:'hot',onclick:()=>abrirObra('cursos')},'Entendi'))];
     const k=s.k,i=k%3,cuidado=C.aula[i][0],[perg,certa,...erradas]=pergunta(id,i),parte=k<3?`Aula ${i+1} de 3`:`Pergunta ${i+1} de 3`,ops=[certa,...erradas],g=(s.gira||0)+i+id.length;
-    const vai=falas=>{s.k++;s.resp=null;if(s.k>=6){if((s.erros||0)>=PROVA.erros){s.volta=jogo.dia+PROVA.espera;falas=[N('curso-reprovou','Desta vez, não passou. Leia de novo e tente outra vez!')]}else{s.ok=true;if(id==='ultrassom'||id==='cirurgia')conferirEstreia();else jogo.clinica.estreia.push(id);falas=[N('curso-diploma','Parabéns! Você ganhou o diploma!'),...(faltaAparelho().some(x=>x[0]===id)?[N('falta-aparelho','Agora falta o aparelho! Veja em Equipamentos.')]:[])]}}
+    const vai=falas=>{s.k++;s.resp=null;if(s.k>=6){if((s.erros||0)>=PROVA.erros){s.volta=jogo.dia+PROVA.espera;falas=[N('curso-reprovou','Desta vez, não passou. Leia de novo e tente outra vez!')]}else{s.ok=true;if(id==='ultrassom'||id==='cirurgia')conferirEstreia();else if(id!=='gestao')jogo.clinica.estreia.push(id);falas=[N('curso-diploma','Parabéns! Você ganhou o diploma!'),...(id==='gestao'?[N('gestao-ok','Agora você vê a previsão da semana e paga menos ao fornecedor!')]:[]),...(faltaAparelho().some(x=>x[0]===id)?[N('falta-aparelho','Agora falta o aparelho! Veja em Equipamentos.')]:[])]}}
       salvar();desenharObra();falas?dizer(falas):falarAula()};
     const responde=x=>{if(s.resp!=null)return;s.resp=ops.indexOf(x);if(s.resp){s.erros=(s.erros||0)+1;(s.rever??=[]).push(i)}salvar();desenharObra();dizer(s.resp?[N(`curso-${id}-${i+1}`,cuidado)]:[N('curso-certo','Isso mesmo!')])};
     return [el('div',{class:'aula'},fig,el('div',{style:'display:grid;gap:12px;align-content:center'},el('div',{class:'rot'},`${C.nome} · ${parte}`),el('div',{class:'hint',style:'flex:none'},k<3?cuidado:perg),
@@ -2600,7 +2686,7 @@ const PAINEIS={
   }
 };
 // ---- cursos: aula e prova ----
-const FIGURA={coelho:['Coelho','marrom'],porquinho:['Porquinho-da-índia','três cores'],pato:['Pato','branco'],cobra:['Cobra','dourada'],ultrassom:['Pug','bege'],cirurgia:['Gato vira-lata','laranja'],adestra:['Golden Retriever','dourado']};
+const FIGURA={coelho:['Coelho','marrom'],porquinho:['Porquinho-da-índia','três cores'],pato:['Pato','branco'],cobra:['Cobra','dourada'],ultrassom:['Pug','bege'],cirurgia:['Gato vira-lata','laranja'],adestra:['Golden Retriever','dourado'],aves:['Calopsita','amarela'],hamster:['Hamster','dourado'],chinchila:['Chinchila','cinza'],gestao:['Border Collie','preto e branco']};
 const fichaAula=id=>({sem:7,raca:FIGURA[id][0],cor:FIGURA[id][1],suj:'poeira',nome:CURSOS[id].nome,macho:true,tutor:'',fem:true,corte:null,folga:1,chegou:0,spots:[]});
 function falaAula(){const id=jogo.aula,k=curso(id).k,i=k%3,a=CURSOS[id].aula[i];if(curso(id).volta)return N('curso-reprovou','Desta vez, não passou. Leia de novo e tente outra vez!');return k<3?N(`curso-${id}-${i+1}`,a[0]):N(`prova-${id}-${i+1}${curso(id).perg?.[i]?'b':''}`,pergunta(id,i)[0])}
 const falarAula=()=>dizer([falaAula()]);
@@ -2773,7 +2859,7 @@ function desenharPet(c,cw,ch,t){
 const artigo=()=>cli.macho?'o':'a';
 const sexo=()=>cli.macho?'m':'f'; // final dos ids de fala que mudam com o pet
 function especie(){const b=cli.raca.bicho;if(b)return b[cli.macho?0:1];const g=cli.raca.esp==='gato';return g?(cli.macho?'gato':'gata'):(cli.macho?'cachorro':'cachorra')}
-const artEsp=()=>cli.raca.esp==='cobra'?'a':artigo(); // "a cobra", mesmo quando é macho
+const artEsp=()=>cli.raca.art||artigo(); // "a cobra", mesmo quando é macho
 function abrirRecepcao(retomar=false){
   const B=cli.raca,pron=cli.macho?'Ele':'Ela';
   $('rTitle').textContent=cli.tutor+' chegou';marcaNoTopo();
@@ -2851,9 +2937,9 @@ function iniciarBanho(retomar=false){
   if(!retomar){minutos=agua=shampoo=energia=estresse=sustos=0;for(const c of cells){c.w=0;c.s=0}ficha().tirou=[]}
   ficha().tirou??=[];soltos=[];const pin=banhoDe(ficha()).bicho==='carrapato';
   passoAtual='';parts=[];pausa=0;
-  const X=TRATOS[cli.raca.esp],gato=cli.raca.esp==='gato'||!!X;$('mEbox').classList.toggle('hide',!gato);$('mTbox').classList.toggle('hide',gato||!!jogo.atual?.abrigo);faltou=false;
-  $('tPano').classList.toggle('hide',!X);$('tPano').parentNode.classList.toggle('t5',!!X||pin);$('tPinca').classList.toggle('hide',!pin);$('mSbox').classList.toggle('hide',!!X&&!X.espuma);$('bFim').textContent=X?'Terminar limpeza':'Terminar banho';
-  if(!X&&tool==='pano'||tool==='pinca')usar('agua');if(pin&&!retomar)usar('pinca');$('mEt').textContent=`Estresse d${artEsp()} ${especie().replace(/-da-índia/,'')}`;
+  const X=tratoDe(cli.raca),ferr=X?X.ferr||'pano':pin?'pinca':'',gato=cli.raca.esp==='gato'||!!X;$('mEbox').classList.toggle('hide',!gato);$('mTbox').classList.toggle('hide',gato||!!jogo.atual?.abrigo);faltou=false;
+  for(const b of document.querySelectorAll('[data-t].hide,[data-t].extra')){b.classList.add('extra');b.classList.toggle('hide',b.dataset.t!==ferr)}$('tPano').parentNode.classList.toggle('t5',!!ferr);$('tAreiaN').textContent=cli.raca.esp==='chinchila'?'Pó':'Areia';$('mSbox').classList.toggle('hide',!!X&&!X.espuma);$('bFim').textContent=X?'Terminar limpeza':'Terminar banho';
+  if(['pano','pinca','borrifo','areia'].includes(tool)&&tool!==ferr||tool==='pinca')usar('agua');if(pin&&!retomar)usar('pinca');$('mEt').textContent=`Estresse d${artEsp()} ${especie().replace(/-da-índia/,'')}`;
   fxDirty=true;irPara('banho');
 }
 // A cena encolhe até sobrar lugar para os botões. Em tela baixa (celular deitado), a conta é sem o cabeçalho.
@@ -2916,7 +3002,7 @@ function desenharSoltos(c){ // na frente da banheira: o ralo, o potinho e quem j
 }
 function pincaNaMao(c){c.save();c.translate(px,py);c.rotate(.5);const a=down?3:9;curva(c,'#7c8a92',6,-a,0,-14,-40,-6,-92);curva(c,'#a9b6bc',6,a,0,14,-40,6,-92);tracos(c,'#ff6b57',10,[-6,-92,6,-92]);c.restore()}
 function aplicar(dt){
-  const esp=cli.raca.esp,X=TRATOS[esp],nao=X?.nao[tool];
+  const X=tratoDe(cli.raca),esp=cli.raca.trato||cli.raca.esp,nao=X?.nao[tool],esfrega=esp==='sphynx'&&sujo(),falta=X?.areia&&avg('d')>.02;
   if(nao){if(cells.some(c=>Math.hypot(c.x-px,c.y-py)<R)){estresse+=.5*dt;toast(...nao)}return}
   if(tool==='pinca')return;
   const tough=cli.suj.duro*banhoDe(ficha()).duro;let molhe=0,mudou=false,seco=0,ensab=0,semShampoo=0;
@@ -2924,8 +3010,11 @@ function aplicar(dt){
     const d=Math.hypot(c.x-px,c.y-py);if(d>R)continue;const f=(1-d/R)*(X?.ritmo||1);mudou=true;
     if(tool==='agua'){c.w=clamp(c.w+6*dt*f);c.s=clamp(c.s-3.5*dt*f);if(c.d>0&&c.s>0)c.d=clamp(c.d-.6*dt*f*tough)}
     else if(tool==='shampoo'){if(c.w>.3)c.s=clamp(c.s+5.5*dt*f);else seco++}
+    else if(tool==='borrifo'){c.w=clamp(c.w+2.6*dt*f);if(c.w>.3)c.d=clamp(c.d-2*dt*f*tough)}
+    else if(tool==='areia'){c.s=clamp(c.s+4*dt*f);if(c.s>.3)c.d=clamp(c.d-2.2*dt*f*tough)}
     else if(tool==='escova'){
-      if(esp==='coelho'){if(c.d>.1)molhe++;c.w=clamp(c.w-4*dt*f)}
+      if(X?.areia){if(falta&&c.d>.1)molhe++;else c.s=clamp(c.s-5*dt*f)}
+      else if(esp==='coelho'){if(c.d>.1)molhe++;c.w=clamp(c.w-4*dt*f)}
       else if(esp==='pato'){if(c.w>.3)c.d=clamp(c.d-3.2*dt*f*tough);else if(c.d>.05)molhe++}
       else if(c.s>.15){c.d=clamp(c.d-3.2*dt*f*tough);c.s=clamp(c.s+.4*dt*f)}
       else if(c.d>c.d0*.45){c.d=clamp(c.d-.6*dt*f*tough);semShampoo++}
@@ -2935,13 +3024,14 @@ function aplicar(dt){
     else if(tool==='pano'){
       if(esp==='coelho'){c.d=clamp(c.d-2.8*dt*f*tough);c.w=Math.max(c.w,Math.min(.35,c.w+3*dt*f))}
       else if(esp==='cobra'&&c.d>.03){if(c.w>.3)c.d=clamp(c.d-3*dt*f*tough);else molhe++}
-      else if(c.s<.2)c.w=clamp(c.w-7*dt*f);else ensab++;
+      else if(esfrega&&c.d>.03){if(c.s>.15)c.d=clamp(c.d-3.2*dt*f*tough);else if(c.w>.3)semShampoo++;else seco++}
+      else if(c.s<.2)c.w=clamp(c.w-7*dt*f);else if(!esfrega)ensab++;
     }
   }
-  if(tool==='agua')agua+=2*dt;if(tool==='shampoo')shampoo+=1.5*dt;if(tool==='secador')energia+=dt;
-  if(cli.raca.esp==='gato'&&mudou){if(tool==='agua')estresse+=.42*dt;if(tool==='secador')estresse+=.22*dt}
+  if(tool==='agua')agua+=2*dt;if(tool==='borrifo')agua+=.2*dt;if(tool==='shampoo')shampoo+=1.5*dt;if(tool==='secador')energia+=dt;
+  if(cli.raca.esp==='gato'&&mudou){if(tool==='agua')estresse+=(X?.25:.42)*dt;if(tool==='secador')estresse+=.22*dt}
   if(X&&mudou)estresse+=(X.estresse[tool]||0)*dt;
-  if(molhe>3)toast(...(esp==='coelho'?['aviso-pano','Primeiro, passe o paninho na sujeira.']:['aviso-molhe','Molhe antes, para soltar a sujeira.']));
+  if(molhe>3)toast(...(esp==='coelho'?['aviso-pano','Primeiro, passe o paninho na sujeira.']:X?.areia?['aviso-areia','Primeiro, espalhe a areia na sujeira.']:['aviso-molhe','Molhe antes, para soltar a sujeira.']));
   if(seco>3)toast('aviso-seco','Molhe o pelo antes! No pelo seco o shampoo não espalha.');
   if(semShampoo>3)toast('aviso-sem-shampoo','Sem shampoo a sujeira não sai toda.');
   if(ensab>3)toast('aviso-espuma','Ainda tem espuma! Enxágue antes de secar.');
@@ -2949,6 +3039,8 @@ function aplicar(dt){
   if(parts.length<220){
     if(tool==='agua')for(let i=0;i<4;i++)parts.push({x:px+rnd(-20,20),y:py-30,vx:rnd(-30,30),vy:rnd(220,320),l:.35,c:'#5fb6ee',r:3});
     if(tool==='shampoo')parts.push({x:px+rnd(-14,14),y:py+rnd(-14,14),vx:rnd(-20,20),vy:rnd(-60,-20),l:.8,c:'#ffffff',r:rnd(3,7)});
+    if(tool==='borrifo')for(let i=0;i<2;i++)parts.push({x:px+rnd(-26,26),y:py+rnd(-30,10),vx:rnd(-14,14),vy:rnd(20,70),l:.5,c:'rgba(120,195,240,.75)',r:rnd(1.5,3)});
+    if(tool==='areia')for(let i=0;i<3;i++)parts.push({x:px+rnd(-26,26),y:py-24,vx:rnd(-20,20),vy:rnd(80,190),l:.35,c:'#e3c78f',r:rnd(1.5,3)});
     if(tool==='escova'&&Math.random()<.5)parts.push({x:px+rnd(-16,16),y:py,vx:rnd(-60,60),vy:rnd(-80,-20),l:.5,c:'#ffffff',r:rnd(2,4)});
     if(tool==='secador')for(let i=0;i<2;i++)parts.push({x:px+50,y:py+rnd(-18,18),vx:-260,vy:rnd(-20,20),l:.25,c:'rgba(180,220,255,.8)',r:2});
   }
@@ -2957,12 +3049,19 @@ const LIMPO=.03; // até aqui conta como limpo, na orientação e na nota: as du
 // Num banho rápido há poucas manchas, e a média não as mostra: aí conta se ainda dá para ver alguma.
 const sujo=()=>tipoBanho(ficha())==='rapido'?frac('d',.12)>.004:avg('d')>LIMPO;
 function passo(){
-  const tb=tipoBanho(ficha()),bn=faltam().length,sj=sujo(),d=avg('d'),wetOk=frac('w',.5),esp=cli.raca.esp,gato=esp==='gato',X=TRATOS[esp];
+  const tb=tipoBanho(ficha()),bn=faltam().length,sj=sujo(),d=avg('d'),wetOk=frac('w',.5),X=tratoDe(cli.raca),esp=cli.raca.trato||cli.raca.esp,gato=cli.raca.esp==='gato';
   if(X){
     const suj=cells.filter(c=>c.d>.05),seco=suj.filter(c=>c.w<=.3).length>suj.length*.2,umido=frac('w',.15)>.05;
     if(esp==='coelho'){if(d>.02)return ['passo-coelho-pano','Limpe a sujeira com o paninho úmido.'];if(umido)return ['passo-coelho-escova','Agora penteie com a escova até secar.']}
     if(esp==='pato'&&d>.02)return seco?['passo-pato-agua','O pato adora água! Molhe bem as penas.']:['passo-pato-escova','Passe a escova macia nas penas sujas.'];
     if(esp==='cobra'){if(d>.02)return seco?['passo-cobra-agua','Molhe a cobra com água morna.']:['passo-cobra-pano','Passe o paninho nas escamas sujas.'];if(umido)return ['passo-pano-secar','Seque bem com o paninho.']}
+    if(esp==='ave'&&d>.02)return ['passo-ave-borrifo','Borrife água morna, bem de leve.'];
+    if(X.areia){if(d>.02)return esp==='hamster'?['passo-hamster-areia','Espalhe a areia própria onde tem sujeira.']:['passo-chinchila-po','Espalhe o pó próprio onde tem sujeira.'];
+      if(frac('s',.05)>.01)return esp==='hamster'?['passo-hamster-escova','Agora, tire a areia com a escova macia.']:['passo-chinchila-espera','Solte e espere: a chinchila sacode o pó sozinha!']}
+    if(esp==='sphynx'){
+      if(sj&&suj.length){const sem=suj.filter(c=>c.s<=.15);return sem.length>suj.length*.3?sem.filter(c=>c.w<=.3).length>sem.length/2?['passo-porquinho-agua','Molhe aos pouquinhos, com água morna.']:['passo-shampoo-suave','Ponha um pouquinho de shampoo suave.']:['passo-sphynx-pano','Esfregue com o paninho, com cuidado nas dobrinhas.']}
+      if(frac('s',.05)>.03)return ['passo-enxaguar','Enxágue com o chuveiro até sair toda a espuma.'];if(umido)return ['passo-pano-secar','Seque bem com o paninho.'];
+      return ['passo-pronto-limpeza','Prontinho! Toque em Terminar limpeza.']}
     if(esp==='porquinho'){
       if(d>LIMPO&&avg('s')<.05&&wetOk<.8)return ['passo-porquinho-agua','Molhe aos pouquinhos, com água morna.'];
       if(d<=LIMPO&&frac('s',.05)<=.03&&umido)return ['passo-pano-secar','Seque bem com o paninho.'];
@@ -3937,13 +4036,14 @@ function loop(now){
     if(!cli.exame&&pausa<=0)mexerBichos(dt); // antes de aplicar: o aviso dos bichinhos vale mais que o do shampoo
     if(pausa>0){pausa-=dt;down=false}
     else if(down)aplicar(dt);
-    const X=TRATOS[cli.raca.esp];
+    const X=tratoDe(cli.raca),rola=X?.areia&&X.sozinho&&!down&&pausa<=0&&avg('d')<=.02&&avg('s')>.004; // a chinchila tira o pó sozinha
+    if(rola){for(const c of cells)if(c.s>0)c.s=c.s<.04?0:clamp(c.s-.45*dt);fxDirty=true;if(parts.length<200)for(let i=0;i<3;i++){const c=cells[Math.random()*cells.length|0];parts.push({x:c.x,y:c.y,vx:rnd(-160,160),vy:rnd(-120,30),l:.5,c:'#e3c78f',r:rnd(1.5,3)})}}
     if(!(down&&(tool==='agua'||tool==='secador'||X?.nao[tool])))estresse=Math.max(0,estresse-.3*dt);
     if(estresse>=1){sustos++;pausa=2.2;estresse=.6;down=false;toastT=0;toast(...(X?['aviso-susto','Que susto! Espere um pouquinho.']:['aviso-susto-'+sexo(),cli.macho?'O gato se assustou! Espere ele se acalmar.':'A gata se assustou! Espere ela se acalmar.']))}
     if(fxDirty)renderFx();
     const happy=clamp(1-avg('d')*6)*clamp(1-avg('s')*4)*clamp(1-avg('w')*1.5);
     if(X?.mesa){drawGroomRoom(cb);drawTable(cb)}else drawRoom(cb);
-    drawPet(cb,cli,t,{fur:cli.pres,happy,shake:pausa>0});cb.drawImage(fx,0,0);desenharBichos(cb);if(!X?.mesa)drawTubFront(cb);desenharSoltos(cb);
+    drawPet(cb,cli,t,{fur:cli.pres,happy,shake:pausa>0||rola});cb.drawImage(fx,0,0);desenharBichos(cb);if(!X?.mesa)drawTubFront(cb);desenharSoltos(cb);
     stepParts(cb,dt);
     if(tool==='pinca')pincaNaMao(cb);else cursor(cb,R);
     if((mTick+=dt)>.25){mTick=0;medidores();showStats();const p=passo();if(p[0]!==passoAtual){passoAtual=p[0];$('passo').textContent=p[1];dizer([N(p[0],p[1])])}}
@@ -3997,7 +4097,7 @@ function starsHTML(v){
 function avaliar(){
   const f=jogo.atual,ex=cli.exame;if(ex!=='hotel'){passar(REGRAS.pagamento);jogo.media=clamp(jogo.media*.7+(jogo.min-f.inicio)*.3,60,300)} // buscar o hóspede não gasta relógio
   const d=avg('d'),w=frac('w',.2);let nota=5;const why=[],bom=[],mk=[];const ruim=(k,t)=>{why.push(t);mk.push(k)};
-  const X=TRATOS[cli.raca.esp],onde=X?.onde||'no pelo';
+  const X=tratoDe(cli.raca),onde=X?.onde||'no pelo';
   if(ex==='consulta'){
     bom.push('Descobriu o que era: '+DIAG[cli.caso][0].toLowerCase()+'.','Explicou como cuidar em casa.');
     if(f.cons.erros){nota-=Math.min(1,.5*f.cons.erros);ruim('consulta','Demorou um pouco para descobrir o problema.')}
@@ -4018,8 +4118,8 @@ function avaliar(){
   if(sujo()&&resta>.9){nota=0;ruim('sujeira-igual','Voltou com a mesma sujeira.')}
   else if(sujo()){nota-=tipoBanho(f)==='rapido'?1.5:Math.min(3.5,.5+3.5*resta);ruim(X?.onde?'sujeira-geral':'sujeira',`Ainda ficou sujeira ${onde}.`)}else bom.push(`Ficou bem limpinh${artigo()}.`);
   if(nb){nota-=Math.min(2,.5+.5*nb);ruim(BN.bicho,BN.bicho==='pulga'?'Ainda ficou pulga no pelo.':'Ainda ficou carrapato no pelo.')}else if(BN.ok)bom.push(BN.ok);
-  if(frac('s',.08)>(tipoBanho(f)==='rapido'?.008:.03)){nota-=Math.min(1.5,.5+avg('s')*6);ruim('espuma','Sobrou espuma de shampoo no pelo.')}
-  if(cli.raca.esp==='pato')bom.push('Brincou feliz na água.');
+  if(frac('s',.08)>(tipoBanho(f)==='rapido'?.008:.03)){nota-=Math.min(1.5,.5+avg('s')*6);X?.areia?ruim('areia','Sobrou areia no pelo.'):ruim('espuma','Sobrou espuma de shampoo no pelo.')}
+  if(X?.alegre)bom.push(X.alegre);if(X?.sozinho);
   else if(w>(tipoBanho(f)==='rapido'?.02:.1)){nota-=Math.max(.5,Math.min(1,w*1.5));ruim(X?.onde?'molhado-geral':'molhado',X?.onde?'Faltou secar direitinho.':'Foi embora com o pelo molhado.')}else if(!sujo())bom.push(`Saiu sequinh${artigo()} e cheiros${artigo()}.`);
   if(sustos){nota-=Math.min(1,.5*sustos);ruim(X?'susto-geral':'susto-'+sexo(),X?`Levou ${sustos===1?'um susto':sustos+' sustos'} na limpeza.`:`${cli.macho?'O gato':'A gata'} se assustou ${sustos===1?'uma vez':sustos+' vezes'} com a água.`)}
   else if(X)bom.push('Você cuidou do jeito certo, sem dar susto.');
@@ -4054,7 +4154,7 @@ function avaliar(){
   const nivelAv=nota>=4.5?'otima':nota>=3.5?'boa':nota>=2.5?'media':'ruim',mot=mk[0]&&nivelAv!=='otima'?MOTIVOS[mk[0]]:'';
   jogo.av={tutor:cli.tutor,nota,frase:nivelAv==='otima'?`${cli.macho?'O':'A'} ${cli.nome} voltou para casa feliz! Recomendo muito.`:`${AVAL[nivelAv]} ${mot}`.trim(),
     motivos:[...bom.map(x=>'+ '+x),...why.map(x=>'− '+x)],dica:cli.troco===false,depois:ex?'':banhoDe(f).depois||'',ajuda:custos.equipe?`${aj.apelido} ajudou e ganhou ${brl(parte)}. O dinheiro vai para o jogo de ${aj.apelido}.`:'',
-    contas:[[ex?`Valor ${EXAMES[ex].valor}`:X?'Valor da limpeza':cli.corte?'Valor do banho e da tosa':'Valor do banho',brl(preco)],...(ex?[[EXAMES[ex].conta,'− '+brl(custos.material)]]:[[!X||shampoo>0,'Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],[!X||agua>0,'Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],[!X,'Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)]].filter(l=>l[0]).map(l=>l.slice(1))),
+    contas:[[ex?`Valor ${EXAMES[ex].valor}`:ehExotico(f)?'Valor da limpeza':cli.corte?'Valor do banho e da tosa':'Valor do banho',brl(preco)],...(ex?[[EXAMES[ex].conta,'− '+brl(custos.material)]]:[[!X||shampoo>0,'Shampoo ('+Math.round(shampoo)+' ml)','− '+brl(custos.shampoo)],[!X||agua>0,'Água ('+Math.round(agua)+' litros)','− '+brl(custos.agua)],[!X,'Energia do secador ('+Math.round(energia)+' min)','− '+brl(custos.energia)]].filter(l=>l[0]).map(l=>l.slice(1))),
       ...(cli.corte?[['Desgaste da lâmina','− '+brl(custos.lamina)]]:[]),...(custos.equipe?[['Parte de '+aj.apelido,'− '+brl(parte)]]:[]),[lucro<0?'Prejuízo do atendimento':'Lucro do atendimento',brl(Math.abs(lucro)),1]]};
   const M=jogo.mkt,an=anuncioDe(f.camp)||anuncioDe(f.indicou?.camp);if(an)an.entrou=r2(an.entrou+preco);
   if(nota>=4.5){M.indica.unshift({tutor:cli.tutor,pet:cli.nome,macho:cli.macho,camp:f.camp||null});M.indica.length=Math.min(12,M.indica.length)} // quem gostou pode indicar
@@ -4237,7 +4337,7 @@ async function continuar(){
   abrirSala();
 }
 $('bAbrir').onclick=()=>entrar();
-if(new URLSearchParams(location.search).has('teste'))window.__vdv={PUBLICOS,sugestao,partes,sortearOrigem,fichaDoDia,contarOrigem,textoOrigem,porNoAr,impede,EQUIPAMENTOS,FINANCIA,KIT,IMPREVISTOS,FUNCIONARIOS,DIREITOS,AMPLIACOES,JUSTICA,PROVAS,equipado,proprio,quebrou,gasto,gastarEquip,lento,lucroSemana,financiar,contaLuz,problema,custoImprev,forca,candidatos,direitosDe,julgar,creditoLivre,fecharDiaEquipe,calma,amp,get faixa(){return faixa},BANHOS,JEITOS_CLIENTE,MOVS,PROVA,mov,pergunta,somaExtrato,contasSemana,get estresse(){return estresse},faltam,sujo,get soltos(){return soltos},HOTEL,CRECHE,JEITOS,bilhete,noitesDe,voltaEm,vagasHotel,semBoaNoite,get Y(){return Y},LOJA,PRODUTOS,ENFEITES,querComprar,precoDe,encherPrat,limiteEspera,paciencia,desenharProduto,CONSULTAS,PARTES,LABS,DIAG,lupa,tomPelo,fotoCaso,IMG_CASO,faltaPista,ONG,QUER,familiasPara,podeAdotar,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
+if(new URLSearchParams(location.search).has('teste'))window.__vdv={tratoDe,casosDe,previsao,noFornecedor,EXOTICOS,PUBLICOS,sugestao,partes,sortearOrigem,fichaDoDia,contarOrigem,textoOrigem,porNoAr,impede,EQUIPAMENTOS,FINANCIA,KIT,IMPREVISTOS,FUNCIONARIOS,DIREITOS,AMPLIACOES,JUSTICA,PROVAS,equipado,proprio,quebrou,gasto,gastarEquip,lento,lucroSemana,financiar,contaLuz,problema,custoImprev,forca,candidatos,direitosDe,julgar,creditoLivre,fecharDiaEquipe,calma,amp,get faixa(){return faixa},BANHOS,JEITOS_CLIENTE,MOVS,PROVA,mov,pergunta,somaExtrato,contasSemana,get estresse(){return estresse},faltam,sujo,get soltos(){return soltos},HOTEL,CRECHE,JEITOS,bilhete,noitesDe,voltaEm,vagasHotel,semBoaNoite,get Y(){return Y},LOJA,PRODUTOS,ENFEITES,querComprar,precoDe,encherPrat,limiteEspera,paciencia,desenharProduto,CONSULTAS,PARTES,LABS,DIAG,lupa,tomPelo,fotoCaso,IMG_CASO,faltaPista,ONG,QUER,familiasPara,podeAdotar,ET_RESG,CHAMADOS,tipoChamado,abrirObra,get Z(){return Z},get eu(){return eu},get jogadores(){return jogadores},EQUIPE,lerDe,CURSOS,desenharExotico,EXAMES,TRATOS,provaHoje,sortearFicha,get K(){return K},corpo,LINHA,passo,get estresse(){return estresse},get sustos(){return sustos},get cli(){return cli},igualdade,definirAlvo,CORTES,RACAS,get FALAS(){return FALAS},get SPR(){return SPR},get fila(){return fila},get jogo(){return jogo},MARKETING,CAMPANHAS,procura,fama,notaMedia,NEGOCIO,IMOVEIS,REFORMAS,LICENCAS,SERVICOS,PROBLEMAS,proximoPasso,faltaGastar,contasSemana,vencimento,parcelaDe,quitacao,brl,get tela(){return tela},get cells(){return cells},REGRAS,passar,abrirSala,notasPara,horaExtra,drawAnimal,nivel};
 const boot=async d=>{
   jogadores=lerLista();const l=comNome();
   if(l.length&&!guardado(LISTA))salvarLista(); // o jogador criado pelos atalhos de teste

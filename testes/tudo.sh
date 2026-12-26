@@ -45,6 +45,17 @@ coelho exo Coelho
 porquinho exo Porquinho-da-índia
 pato exo Pato
 cobra exo Cobra
+calopsita exo Calopsita
+periquito exo Periquito-australiano
+hamster exo Hamster
+chinchila exo Chinchila
+sphynx exo Gato%20Sphynx
+racas racas
+gestao gestao
+poses-bulldog hotel poses Bulldog tigrado
+poses-maltes hotel poses Malt branco
+poses-pit hotel poses Pit cinza
+poses-border hotel poses Border preto-e-branco
 cirurgia clin cirurgia Labrador amarelo caroco
 ultra clin ultra Pug bege filhotes
 engoliu clin cirurgia Pug bege engoliu
