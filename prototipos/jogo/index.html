@@ -1578,14 +1578,26 @@ function igualdade(A){const b=A.base,r=igualdadeBruta(A,A.pres);return b>=.999?1
 // Se existir sprite da raça e cor, o pet é desenhado com as imagens do Nano Banana; senão, com drawAnimal.
 // Pelo longo: 3 camadas na mesma pose (curto por baixo, médio e comprido por cima, mascarados pela tosa).
 let SPR={};const IMGS={},IMG_CASO={},POSES={}; // POSES: 'vira-lata/caramelo' → {senta:[arquivo,escala],...}
+// A rede pode falhar por um instante: sem tentar de novo, o jogo inteiro ficaria com os desenhos de reserva.
+const TENTAR=[300,900],espera=ms=>new Promise(ok=>setTimeout(ok,ms));
+async function pedirLista(url){
+  for(let i=0;;i++){
+    try{const r=await fetch(url,{cache:'no-cache'});if(r.ok)return await r.json();if(r.status<500)return null}catch(e){}
+    if(i>=TENTAR.length)return null;await espera(TENTAR[i]);
+  }
+}
+const abrirImg=src=>new Promise(ok=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>ok(null);a.src=src});
 function carregarImg(stem){
-  return IMGS[stem]??=new Promise(ok=>{const a=new Image();a.onload=()=>ok(a);
-    a.onerror=()=>{const b=new Image();b.onload=()=>ok(b);b.onerror=()=>ok(null);b.src=ASSETS+'sprites/'+stem+'.png'};
-    a.src=ASSETS+'sprites/web/'+stem+'.webp'});
+  return IMGS[stem]??=(async()=>{
+    for(let i=0;;i++){
+      let im=await abrirImg(ASSETS+'sprites/web/'+stem+'.webp');if(im)return im;
+      if(i>=TENTAR.length){im=await abrirImg(ASSETS+'sprites/'+stem+'.png');if(!im)delete IMGS[stem];return im}await espera(TENTAR[i]); // não guarda a falha: o próximo pet tenta outra vez
+    }
+  })();
 }
 async function carregarRecursos(){
-  try{const r=await fetch(ASSETS+'vozes/falas.json',{cache:'no-cache'});if(r.ok){const j=await r.json();VOZES=j.vozes||{};FALAS=j.falas||null}}catch(e){}
-  try{const r=await fetch(ASSETS+'manifest.json',{cache:'no-cache'});if(r.ok)for(const im of (await r.json()).imagens||[]){
+  const [j,m]=await Promise.all([pedirLista(ASSETS+'vozes/falas.json'),pedirLista(ASSETS+'manifest.json')]);if(j){VOZES=j.vozes||{};FALAS=j.falas||null}
+  try{for(const im of m?.imagens||[]){
     if(im.tipo==='caso'&&im.arquivo&&im.caso)(IMG_CASO[im.caso]??={})[im.tom||'todos']=[im.arquivo.split('/').pop().replace(/\.png$/,''),im.foco||[.5,.5,1]]; // {tipo:'caso',caso:'otite-orelhas',tom:'claro',foco:[x,y,zoom]}
     if(im.tipo==='pose'&&im.arquivo)(POSES[im.raca+'/'+slug(im.cor)]??={})[im.pose]=[im.arquivo.split('/').pop().replace(/\.png$/,''),im.escala||1];
     if(im.tipo==='filhote'&&im.arquivo)(FILHOTE[im.esp]??={})[im.tom]=im.arquivo.split('/').pop().replace(/\.png$/,'');
@@ -1596,7 +1608,7 @@ async function carregarRecursos(){
 const FILHOTE={},FIL={};
 async function filhotesDe(A){
   const m=FILHOTE[A.raca.esp];if(!m)return null;const mae=tomPelo(A.cor.base),tons=comSemente(A.ficha.sem+31,()=>Array.from({length:A.ficha.n},(_,i)=>!i||sorte()<.65?mae:pick(Object.keys(m))));
-  const l=await Promise.all(tons.map(t=>FIL[m[t]]??=carregarImg(m[t]).then(im=>{if(!im)return null;
+  const l=await Promise.all(tons.map(t=>FIL[m[t]]??=carregarImg(m[t]).then(im=>{if(!im){delete FIL[m[t]];return null}
     const cv=document.createElement('canvas'),k=300/im.naturalWidth;cv.width=300;cv.height=Math.round(im.naturalHeight*k);const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,cv.width,cv.height);
     const d=x.getImageData(0,0,cv.width,cv.height),D=d.data;for(let i=0;i<D.length;i+=4){const g=90+.55*(.3*D[i]+.59*D[i+1]+.11*D[i+2]);D[i]=g*.93;D[i+1]=g;D[i+2]=g*1.03}x.putImageData(d,0,0);return {im,b:caixaAlfa(im),cz:cv,k}})));
   return l.every(Boolean)?l:null;
@@ -4297,14 +4309,14 @@ function notasPara(v){
 }
 function irPagamento(){
   if(ficha().gratis)return avaliar(); // machucou-se na creche: quem paga é a clínica
-  const {pago,notas}=notasPara(preco),troco=pago-preco,uma=notas.length===1;let certo=false;
+  const {pago,notas}=notasPara(preco),troco=pago-preco,uma=notas.length===1,abriu=performance.now();let certo=false;
   $('pgFala').textContent=`${cli.fem?'Obrigada':'Obrigado'}! Ficou em ${brl(preco)}. Vou pagar com ${uma?'uma nota de '+brl(pago):brl(pago)+', em '+notas.length+' notas'}.`;
   $('pgNota').replaceChildren(...notas.map(n=>{const d=document.createElement('div');d.className='note';d.textContent=brl(n);return d}));
   $('pgPerg').textContent=`Quanto de troco você devolve? (${brl(pago)} − ${brl(preco)})`;
   $('pgOpts').innerHTML='';$('pgMsg').textContent='';
   tresValores(troco).forEach(v=>{const b=document.createElement('button');b.className='alt';b.textContent=brl(v);
-    b.onclick=()=>{
-      if(certo)return;
+    b.onclick=ev=>{
+      if(certo||ev.isTrusted&&performance.now()-abriu<700)return; // o toque que sobrou da tela anterior (ouvir o coração) não vale como resposta
       if(v===troco){certo=true;$('pgMsg').textContent=`Troco certinho! ${cli.fem?'A cliente ficou impressionada.':'O cliente ficou impressionado.'}`;$('pgMsg').style.color='#1f8a4c';dizer([N('troco-certo','Troco certinho!')]);cli.troco=cli.troco!==false;setTimeout(()=>{if(tela==='pag')avaliar()},1300)}
       else{$('pgMsg').textContent=`Hmm, confira de novo: ${brl(pago)} menos ${brl(preco)}.`;$('pgMsg').style.color='var(--coral)';dizer([N('troco-errado','Confira de novo a conta.')]);cli.troco=false;b.disabled=true;salvar()}
     };$('pgOpts').append(b)});

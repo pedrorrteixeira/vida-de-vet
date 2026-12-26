@@ -57,6 +57,7 @@ dentes medicina dentes Pit%20Bull caramelo%20e%20branco
 curativo medicina curativo Vira-lata preto
 pontos medicina pontos Maltês branco
 socorro medicina socorro Bulldog%20Francês creme
+rede rede
 briga briga
 vivo vivo
 gestao gestao
