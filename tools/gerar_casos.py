@@ -32,6 +32,9 @@ PASTA = RAIZ / "assets" / "casos"
 MODELOS_COM_TRANSPARENCIA = {"gemini-nano-banana-3"}
 
 # caso: (pista, {tom: pet do jogo usado como referência}, o que aparece)
+CAES = {"claro": "poodle-branco-comprido-01", "caramelo": "vira-lata-caramelo-natural-03", "escuro": "vira-lata-preto-natural-01"}
+GATOS = {"claro": "gato-vira-lata-branco-natural-01", "caramelo": "gato-vira-lata-laranja-natural-01",
+         "escuro": "gato-vira-lata-preto-natural-01"}
 REAIS = {
     "otite": ("orelhas", {"claro": "vira-lata-branco-com-manchas-natural-01", "caramelo": "vira-lata-caramelo-natural-03",
                           "escuro": "vira-lata-preto-natural-01"},
@@ -51,6 +54,35 @@ REAIS = {
         "cerca de um terço da largura da imagem. Ali o pelo caiu, com alguns fios curtos e quebrados; a pele aparece "
         "rosada, com a borda um pouco mais avermelhada e irregular e casquinhas claras e secas. O pelo em volta vai "
         "ficando ralo até a falha: ela faz parte da pele, não é um círculo perfeito nem um objeto colado"),
+    "acaro": ("orelhas", GATOS,
+        "A imagem anexada mostra o gato do jogo. Mostre um gato de verdade com a MESMA cor de pelo, em uma foto bem de "
+        "perto, durante um exame: o lado de dentro da orelha dele, em pé, segurada de leve por dedos com luva azul de "
+        "veterinário, que aparecem só na beirada. A parte de dentro da orelha ocupa quase a imagem toda e a entrada do "
+        "ouvido fica exatamente no centro. A orelha tem anatomia correta de gato: pelo por fora e nas bordas, pele rosada "
+        "por dentro. Na entrada do ouvido há muita sujeira seca, marrom-escura quase preta, em grãozinhos, igual a pó de "
+        "café, tão fácil de ver que uma criança percebe na hora. Nenhum bichinho aparece"),
+    "espinho": ("patas", CAES,
+        "A imagem anexada mostra o cachorro do jogo. Mostre um cachorro de verdade com a MESMA cor de pelo, em uma foto bem "
+        "de perto, durante um exame: a sola de uma pata da frente, segurada de leve por dedos com luva azul de veterinário, "
+        "que aparecem só na beirada. A pata tem anatomia correta: uma almofadinha grande no meio, quatro menores em cima, "
+        "unhas curtas e pelo entre elas. Bem no centro da almofadinha grande está espetado um espinho de planta, "
+        "marrom-esverdeado, comprido e fácil de ver, com a pele só um pouco avermelhada em volta"),
+    "dente": ("boca", CAES,
+        "A imagem anexada mostra o cachorro do jogo. Mostre um cachorro de verdade com a MESMA cor de pelo, em uma foto bem "
+        "de perto, durante um exame: a boca vista de lado, com o lábio de cima levantado de leve por um dedo com luva azul de "
+        "veterinário. Os dentes têm anatomia correta de cachorro, com o canino e os dentes de trás no centro da imagem. Junto "
+        "da gengiva há uma camada grossa de tártaro, amarela e marrom, grudada nos dentes, e a borda da gengiva está bem "
+        "vermelha e inchada. O cachorro está calmo"),
+    "pulgas": ("pelo", CAES,
+        "A imagem anexada mostra o cachorro do jogo. Mostre um cachorro de verdade com a MESMA cor de pelo, em uma foto bem "
+        "de perto, durante um exame: o pelo das costas aberto com cuidado por dois dedos com luva azul de veterinário, que "
+        "aparecem só na beirada, deixando ver a pele no centro da imagem. Na pele e entre os fios há umas quatro pulgas "
+        "pequenas, marrom-escuras e brilhantes, e muitos pontinhos pretos de sujeira de pulga, fáceis de ver"),
+    "carrapato": ("pelo", CAES,
+        "A imagem anexada mostra o cachorro do jogo. Mostre um cachorro de verdade com a MESMA cor de pelo, em uma foto bem "
+        "de perto, durante um exame: o pelo do pescoço aberto com cuidado por dois dedos com luva azul de veterinário, que "
+        "aparecem só na beirada. Exatamente no centro, um único carrapato marrom, oval e liso, do tamanho de um feijão, está "
+        "grudado na pele, fácil de ver. A pele em volta está só um pouco rosada"),
 }
 REAL = ("Acabamento realista: pelo com fios de verdade, de vários tamanhos e direções, pele com textura natural, luz de "
         "consultório e fundo claro e desfocado. Sem coleira.")
@@ -58,32 +90,15 @@ REAL = ("Acabamento realista: pelo com fios de verdade, de vários tamanhos e di
 # Pedidos antigos, de desenho. caso: (pista, o que aparece). Os casos e as pistas são os de CONSULTAS, em prototipos/jogo/index.html;
 # a imagem precisa mostrar o mesmo que o texto da pista diz.
 CASOS = {
-    "acaro": ("orelhas",
-        "O lado de dentro da orelha de um gato, visto bem de perto, ocupando a imagem inteira. A pele é cor-de-rosa e "
-        "tem, no centro, uma sujeira seca marrom-escura em grãozinhos, parecida com pó de café. Só a pele de dentro "
-        "da orelha aparece, sem pelo e sem nenhum bichinho"),
-    "espinho": ("patas",
-        "A almofadinha da pata de um animal de estimação, vista de baixo e bem de perto, ocupando a imagem inteira. A "
-        "almofadinha é marrom-rosada, macia e lisa. No centro, um espinho verde de planta, grande e fácil de ver, "
-        "está espetado de leve, com a pele só um pouquinho rosada em volta"),
-    "dente": ("boca",
-        "Os dentes de um animal de estimação, vistos de lado e bem de perto, ocupando a imagem inteira: um canino "
-        "grande no centro e dentes menores dos lados. Perto da gengiva, os dentes têm uma sujeira amarela grudada. A "
-        "gengiva está vermelha e inchadinha. Só dentes e gengiva aparecem, sem pelo e sem focinho"),
-    "pulgas": ("pelo",
-        "Um pente fino de metal com cabo azul, inclinado, visto de cima. Entre os dentes do pente há muitos pontinhos "
-        "pretos bem pequenos, como grãos de pimenta, e uma única pulga marrom, simpática, em estilo de desenho"),
-    "carrapato": ("pelo",
-        "Um carrapato marrom, visto de cima, no centro: corpo oval, liso e arredondado, cabeça pequena e oito patinhas "
-        "curtas. Estilo de desenho, sem cara de monstro"),
     "vermes": ("coco",
         "O que se vê no microscópio, em um exame: cinco ovinhos redondos, espalhados, de casca grossa e "
         "marrom-dourada, com uma bolinha mais escura por dentro. O fundo é bege-claro, liso, com alguns grãozinhos "
         "claros. A imagem inteira é a visão do microscópio, sem o aparelho e sem moldura"),
     "tosse": ("raiox",
-        "Uma radiografia do peito de um cachorro, visto de frente, ocupando a imagem inteira, em tons de azul-escuro e "
-        "branco-azulado: a coluna no meio, as costelas dos dois lados, a sombra suave do coração e os dois pulmões "
-        "escuros e bem limpos, sem nenhuma mancha. Desenho simples e bonito"),
+              "uma chapa de raio-X do peito de um cachorro VISTO DE LADO, deitado de lado, como na clínica veterinária: "
+              "o tronco comprido na horizontal, a coluna reta em cima, as costelas de cachorro finas e curvas descendo da coluna, "
+              "o coração no meio, embaixo, os pulmões em volta escuros e bem limpos, sem nenhuma mancha nem pontinho, e as duas patas da frente esticadas para a esquerda. "
+              "É um animal de quatro patas: nada de ombros, braços ou tronco de gente. Tons de azul-escuro e branco, limpo e simples"),
     "barriga": ("conversa",
         "Uma lata de lixo de cozinha tombada no chão, aberta, com restos de comida espalhados na frente: casca de "
         "banana, pedaço de pão, maçã mordida e um guardanapo amassado. Cozinha clara e desfocada ao fundo. Nenhum "
@@ -163,7 +178,7 @@ def main():
     p = argparse.ArgumentParser(description="Gera as imagens das consultas com o Nano Banana.")
     p.add_argument("--caso", choices=list(TODOS), help="gera só este caso")
     p.add_argument("--tom", choices=["claro", "caramelo", "escuro"], help="com --caso: só este tom de pelo")
-    p.add_argument("--todas", action="store_true", help="tudo o que falta nos casos de REAIS")
+    p.add_argument("--todas", action="store_true", help="tudo o que falta")
     p.add_argument("--listar", action="store_true", help="mostra o que existe e o que falta, sem gastar")
     p.add_argument("--simular", action="store_true", help="mostra os pedidos, sem gastar")
     p.add_argument("--modelo", help="usa este modelo em vez do NANO_BANANA_MODEL do .env")
@@ -177,14 +192,14 @@ def main():
     if args.listar or not (args.caso or args.todas or args.simular):
         for caso, tom in tudo:
             estado = existentes(caso, tom)[-1].name if (caso, tom) not in faltam else "--"
-            print(f"{base(caso, tom):24} {estado}{'' if tom else '   (pedido antigo)'}")
+            print(f"{base(caso, tom):24} {estado}{''}")
         print(f"\nFaltam {len(faltam)} imagens.")
         return
 
     if args.caso:
         lista = [(args.caso, t) for t in tons(args.caso) if args.tom in (None, t)]
     else:
-        lista = [x for x in faltam if x[1]]
+        lista = faltam
     if not lista:
         print("Nada a gerar: tudo já existe. Para outra versão, use --caso.")
         return

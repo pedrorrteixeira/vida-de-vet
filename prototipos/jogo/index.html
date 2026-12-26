@@ -1505,13 +1505,14 @@ async function spritesDe(B,cor,comPoses){
   const alto=(CHAO-14)*(B.s>1?1:.88),k=Math.min((B.esp==='gato'?430:480)*B.s/Math.max(1,bb.x1-bb.x0),alto/Math.max(1,bb.y1-bb.y0));
   Object.assign(S,{k,dx:400-k*(bb.x0+bb.x1)/2,dy:CHAO-k*bb.y1,w:base.naturalWidth*k,h:base.naturalHeight*k});
   S.box={x0:S.dx+k*bb.x0,x1:S.dx+k*bb.x1,y0:S.dy+k*bb.y0,y1:CHAO};
-  // Poses (sentado, deitado, dando a pata): só valem se vierem todas. Os pés ficam no mesmo chão do desenho em pé.
+  // Poses: só valem se vierem todas as da espécie (gato não treina: basta deitado e dormindo). Os pés ficam no mesmo chão do desenho em pé.
   const P=POSES[slug(B.nome)+'/'+slug(cor.nome)];
-  if(comPoses&&P&&['senta','deita','pata'].every(n=>P[n])){
-    const l=await Promise.all(['senta','deita','pata',...(P.dorme?['dorme']:[])].map(async n=>{const im=await carregarImg(P[n][0]);if(!im)return null;
+  const quer=B.esp==='gato'?['deita','dorme']:['senta','deita','pata'];
+  if(comPoses&&P&&quer.every(n=>P[n])){
+    const l=await Promise.all([...new Set([...quer,...(P.dorme?['dorme']:[])])].map(async n=>{const im=await carregarImg(P[n][0]);if(!im)return null;
       const b=caixaAlfa(im),e=k*P[n][1]*base.naturalWidth/im.naturalWidth;
       return [n,{im,x:400-e*im.naturalWidth/2+(S.dx+S.w/2-400),y:CHAO-e*b.y1,w:im.naturalWidth*e,h:im.naturalHeight*e,topo:CHAO-e*(b.y1-b.y0),ponta:n==='pata'?pontaEsq(im,b,e):null}]}));
-    if(l.every(Boolean)){S.poses=Object.fromEntries(l);const q=S.poses.pata;q.ponta=[q.x+q.ponta[0],q.y+q.ponta[1]]}
+    if(l.every(Boolean)){S.poses=Object.fromEntries(l);const q=S.poses.pata;if(q)q.ponta=[q.x+q.ponta[0],q.y+q.ponta[1]]}
   }
   return S;
 }
