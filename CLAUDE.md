@@ -23,6 +23,9 @@ O que o protótipo tem hoje (até a etapa 9.3):
   - Só chegam gatos e pedidos de tosa se a clínica tiver esses serviços.
 - Reputação e marketing, no escritório (painéis `avaliacoes`, `rede`, `campanhas`, `video`; estado em `jogo.mkt`; valores em `MARKETING` e `CAMPANHAS`).
   - `procura()` (0,7 a 1,5; 1 é o normal) junta as últimas notas, os seguidores e as campanhas no ar. Ela divide o intervalo de chegada e, por `fama()`, aumenta a faixa de preço: sem o preço, a campanha não compensaria para quem joga devagar.
+  - Campanhas (plano e fontes em `docs/plano-marketing.md`): BuscaPet, Instapet e PetTube pedem serviço e público (`alvo`, `PUBLICOS`; rascunho em `mkt.anuncio`); errar o público só explica. No máximo `NO_AR` (2) pagas de cada vez, fora o vídeo. `impede(id)` diz por que ainda não dá; toda campanha entra no ar por `porNoAr()`.
+  - De onde veio o cliente: `partes()` lista o que soma à procura, e `sortearOrigem()` usa os mesmos pesos. Fica na ficha (`origem`, `camp`, `indicou`). `contarOrigem()` conta uma vez, na entrada da sala; o dinheiro soma em `avaliar()`. Os resultados ficam em `mkt.result` e `mkt.veio`.
+  - `sugestao()` escolhe a campanha conforme a necessidade; os textos são fixos, para ter voz (`sug-…`).
   - A rede é toda de mentira: nada é publicado e não há conversa com outras pessoas. Foto só com autorização da família; legenda com dado pessoal nunca é aceita, e o jogo explica por quê.
   - Fotos com `telaFoto(ficha, cena)`: passam por `emVez`, porque usam os mesmos rascunhos do banho.
 - Cursos, no escritório (painéis `cursos` e `aula`; estado em `jogo.clinica.cursos`; dados em `CURSOS`): um por vez, com prazo em dias úteis, aula de 3 cuidados e prova de 3 perguntas. Quem erra ouve o cuidado de novo. O diploma traz um cliente certo no dia seguinte (`estreia`).
@@ -72,7 +75,7 @@ O que o protótipo tem hoje (até a etapa 9.3):
 ## Regras do projeto
 
 - **Público de 6 anos:** frases curtas, contas simples, nada assustador. Cirurgia sem sangue explícito.
-- **Marcas:** todos os produtos (shampoo, ração etc.) têm nomes inventados, sem semelhança com marcas reais.
+- **Marcas:** todos os produtos (shampoo, ração etc.) têm nomes inventados, sem semelhança com marcas reais. Exceção aprovada pelo Pedro em 26/12/2026: as redes das campanhas (Instapet, PetTube, BuscaPet, MapaPet, ZapPet) lembram as reais, só no nome; nunca copiar logo nem cores. Pesquisar os nomes no INPI antes de lançar.
 - **Personagens e arte originais:** nunca copiar personagens, logos ou visuais de outros jogos ou marcas.
 - **ECA Digital (Lei 15.211/2025):** sem caixas de recompensa, sem publicidade dirigida a crianças, compras só em área dos pais. Monetização está só documentada, não implementar sem pedido explícito.
 - **Segredos:** chaves ficam só no `.env` (ignorado pelo Git). Nunca colocar chave em código que vai para o navegador. Nunca commitar `.env`.

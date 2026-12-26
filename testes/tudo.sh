@@ -13,6 +13,9 @@ resto resto
 obra obra
 obracel obracel
 mkt mkt
+campanhas-fluxo campanhas fluxo
+campanhas-regras campanhas regras
+campanhas-telas campanhas telas
 spr spr
 imagens real2
 alto alto
