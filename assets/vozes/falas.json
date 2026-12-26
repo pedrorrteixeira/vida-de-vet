@@ -1,6 +1,6 @@
 {
   "modelo": "gemini-3.8-flash-tts",
-  "gerado_em": "2026-12-26T12:42:45-03:00",
+  "gerado_em": "2026-12-26T16:02:07-03:00",
   "vozes": {
     "narrador": [
       "sulafat"
@@ -59,6 +59,36 @@
       "texto": "Seque o pelo com o secador.",
       "vozes": {
         "sulafat": "vozes/narrador/sulafat/narrador-passo-secar.mp3"
+      }
+    },
+    "narrador-passo-carrapato": {
+      "texto": "Pegue a pinça. Segure em cada carrapato até ele soltar.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-carrapato.mp3"
+      }
+    },
+    "narrador-passo-pulgas": {
+      "texto": "Escove onde tem pulga. Ela vai pular fora!",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-pulgas.mp3"
+      }
+    },
+    "narrador-passo-rapido-molhar": {
+      "texto": "Quase limpinho! Molhe só onde tem mancha.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-rapido-molhar.mp3"
+      }
+    },
+    "narrador-passo-rapido-shampoo": {
+      "texto": "Ponha shampoo só na mancha.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-passo-rapido-shampoo.mp3"
+      }
+    },
+    "narrador-carrapato-saiu": {
+      "texto": "Saiu inteirinho! Agora, o próximo.",
+      "vozes": {
+        "sulafat": "vozes/narrador/sulafat/narrador-carrapato-saiu.mp3"
       }
     },
     "narrador-passo-pronto": {
