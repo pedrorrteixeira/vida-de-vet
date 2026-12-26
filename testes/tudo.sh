@@ -51,6 +51,14 @@ hamster exo Hamster
 chinchila exo Chinchila
 sphynx exo Gato%20Sphynx
 racas racas
+parto medicina parto Gato%20siamês creme%20e%20marrom
+parto-cadela medicina parto Border%20Collie marrom%20e%20branco
+dentes medicina dentes Pit%20Bull caramelo%20e%20branco
+curativo medicina curativo Vira-lata preto
+pontos medicina pontos Maltês branco
+socorro medicina socorro Bulldog%20Francês creme
+briga briga
+vivo vivo
 gestao gestao
 poses-bulldog hotel poses Bulldog tigrado
 poses-maltes hotel poses Malt branco

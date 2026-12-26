@@ -95,6 +95,8 @@ MOTIVOS = {
     "cirurgia": "A mão tremeu um pouco na cirurgia.",
     "hotel": "Faltou seguir o bilhete em alguma noite.",
     "adestra": "Alguns petiscos vieram fora de hora.",
+    "calma": "Faltou calma na hora do susto.",
+    "briga": "Se machucou na creche.",
     "areia": "Sobrou areia no pelo.",
 }
 NARRADOR = {
@@ -310,6 +312,37 @@ NARRADOR = {
     "passo-sphynx-pano": "Esfregue com o paninho, com cuidado nas dobrinhas.",
     "aviso-areia": "Primeiro, espalhe a areia na sujeira.",
     "gestao-ok": "Agora você vê a previsão da semana e paga menos ao fornecedor!",
+    "cl-nascer": "Tire um filhote de cada vez e ponha na toalha.",
+    "cl-secar": "Seque com a toalha. Comece pela carinha!",
+    "cl-aquecer": "Segure o dedo até o ninho ficar quentinho, de 29 a 32 graus.",
+    "cl-mamar": "Ponha cada filhote pertinho da mãe, para mamar.",
+    "cl-tartaro": "Segure o aparelho em cada mancha, até ela soltar.",
+    "cl-polir": "Agora passe a escovinha em todos os dentes.",
+    "cl-apertar": "Aperte com a gaze limpa e segure, sem espiar.",
+    "cl-lavar": "Lave o machucado com soro, bem de leve.",
+    "cl-gaze": "Ponha a gaze limpa em cima do machucado.",
+    "cl-faixa": "Enrole a faixa: passe o dedo em cada linha.",
+    "cl-calma": "Calma! O que fazer primeiro?",
+    "cl-olhar": "Abra a boca e procure com a luz.",
+    "cl-pinca": "Achou! Tire com a pinça e ponha na bandeja.",
+    "cl-nao-sacode": "Sacudir machuca. Tenha calma.",
+    "cl-nao-agua": "Com a garganta tampada, a água não passa.",
+    "cl-calma-ok": "Isso! Com calma, tudo fica mais fácil.",
+    "cl-dentes-ok": "Acordou! Que dentes limpinhos!",
+    "cl-nasceram": "Nasceram todos! Que lindos!",
+    "cl-carinha": "Comece pela carinha, para respirar melhor.",
+    "cl-chorou": "Chorou! Está respirando bem.",
+    "cl-mamar-ok": "Todos mamando! Que família linda!",
+    "cl-espiar": "Não espie ainda! Segure mais um pouquinho.",
+    "cl-faixa-ok": "Pronto! E nada de lamber o curativo.",
+    "cl-respirou": "Saiu! Agora respira bem.",
+    "briga": "Eles brigaram! Como separar sem se machucar?",
+    "creche-sinais": "Olhe os sinais: corpo duro, olhar parado e rosnado. Troque os grupos, antes que eles briguem!",
+    "briga-mao": "Nunca ponha a mão! Chame um adulto e use uma barreira.",
+    "briga-grito": "Correr e gritar deixa os cães mais nervosos.",
+    "briga-ok": "Isso! Eles se separaram. Um cão machucou a pata: cuide dele na sala de espera.",
+    "vivo-sacode": "Splash! Voou água para todo lado!",
+    "vivo-espirro": "Atchim! A espuma fez cócegas.",
     "nao-coelho-agua": "Coelho não toma banho de chuveiro! Use o paninho úmido.",
     "nao-coelho-shampoo": "Shampoo não é para coelho. Use o paninho úmido.",
     "nao-coelho-secador": "O barulho do secador assusta o coelho. Use a escova.",
@@ -755,6 +788,30 @@ CURSOS = {
         ("Guarde uma parte do que sobra, para os dias ruins.",
          "O que fazer com uma parte do que sobra?"),
     ],
+    "parto": [
+        ("Quando os filhotes não conseguem nascer sozinhos, a cirurgia ajuda.",
+         "Para que serve essa cirurgia?"),
+        ("Seque o filhote com a toalha, começando pela carinha. Nunca balance!",
+         "Como a gente seca o filhote?"),
+        ("O filhote sente frio. Ele precisa de um ninho quentinho e do leite da mãe.",
+         "Do que o filhote precisa logo que nasce?"),
+    ],
+    "dentes": [
+        ("O tártaro é uma sujeira dura que gruda no dente.",
+         "O que é o tártaro?"),
+        ("A limpeza é feita com o pet dormindo: não dói, e ele não se mexe.",
+         "Como o pet fica na limpeza dos dentes?"),
+        ("Em casa, escove os dentes do pet com pasta de bicho, nunca a de gente.",
+         "Qual pasta a gente usa no pet?"),
+    ],
+    "socorro": [
+        ("Na emergência, respire e tenha calma. O pet percebe.",
+         "O que vem primeiro na emergência?"),
+        ("Olhe dentro da boca com uma luz. Só tire o que der para ver.",
+         "O que a gente tira da boca do pet?"),
+        ("Depois do susto, o veterinário sempre examina o pet.",
+         "E depois que o engasgo passa?"),
+    ],
 }
 NOTAS = {"0": "zero estrelas", "0.5": "meia estrela", "1": "uma estrela", "1.5": "uma estrela e meia", "2": "duas estrelas", "2.5": "duas estrelas e meia",
          "3": "três estrelas", "3.5": "três estrelas e meia", "4": "quatro estrelas",
@@ -774,6 +831,9 @@ PROVAS_B = {
     "hamster": ["O que o hamster sente quando se molha?", "Por que não usar pó fininho no hamster?", "O que fazer se o hamster está dormindo?"],
     "chinchila": ["Como é o pelo da chinchila?", "Quanto tempo dura o banho de pó?", "Qual lugar é bom para a chinchila?"],
     "gestao": ["Quando vencem as contas da clínica?", "O que uma boa conversa com o fornecedor traz?", "Para que serve o dinheiro guardado?"],
+    "parto": ["Quem essa cirurgia ajuda?", "Pode balançar o filhote?", "Como é o ninho dos filhotes?"],
+    "dentes": ["Onde o tártaro gruda?", "Por que o pet dorme na limpeza?", "O que ajuda os dentes em casa?"],
+    "socorro": ["Por que a gente tem calma?", "O que ajuda a enxergar dentro da boca?", "Quem examina o pet depois do susto?"],
 }
 
 
@@ -813,6 +873,11 @@ def catalogo():
         f("caso-hotel-2", "Vou viajar por duas noites. Deixei um bilhete com os cuidados.")
         f("caso-hotel-3", "Vou viajar por três noites. Deixei um bilhete com os cuidados.")
         f("caso-adestra-comandos", "Quero que aprenda a sentar, deitar e dar a pata.")
+        f("caso-parto-cesarea", "Os filhotes vão nascer hoje e precisam da sua ajuda!")
+        f("caso-dentes-limpeza", "Está com mau hálito. Quero limpar os dentes.")
+        f("caso-curativo-pata", "Machucou a pata no passeio. Está mancando um pouco.")
+        f("caso-socorro-engasgo", "Socorro! Engasgou com alguma coisa!")
+        f("caso-pontos-briga", "Machucou a pata em uma briga e precisa de pontos.")
         for k, v in CONSULTAS_TUTOR.items():
             f(k, v)
         f("aviso-gato", "Cuidado, que gato não gosta muito de água!")
