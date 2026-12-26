@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vida de Vet: Entrega 9</title>
+<title>Vida de Vet</title>
 <meta name="claude:search" content="Protótipo jogável de um jogo infantil de clínica veterinária e pet shop. O jogador abre a clínica (imóvel, logomarca, serviços, reforma, licenças e banco) e trabalha o dia das 8h às 16h: escolhe quem atender, combina o preço, dá banho e faz tosa em cães e gatos, estuda para cuidar de coelho, porquinho-da-índia, pato e cobra, faz ultrassom e cirurgia, vende na loja, decora a clínica, hospeda pets no hotel, monta os grupos da creche, ensina comandos, calcula o troco e recebe de 1 a 5 estrelas. Salva e continua do mesmo ponto. Parecido com simuladores de negócio e jogos de cuidar de animais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ header h1 small{font:700 14px Nunito,sans-serif;opacity:.8;display:block}
 </style>
 <header><div class="in">
   <span id="hLogo" class="hide" aria-hidden="true"></span>
-  <h1>Vida de Vet <small id="hSub">Entrega 9: loja, hotel, creche e adestramento</small></h1>
+  <h1>Vida de Vet <small id="hSub"></small></h1>
   <div class="stat"><span id="lHora">Hora</span><b id="sHora">8:00</b></div>
   <div class="stat" id="stFila">Na fila<b id="sFila">0</b></div>
   <div class="stat">Caixa<b id="sCaixa">R$ 0</b></div>
@@ -1753,7 +1753,7 @@ function marcaNoTopo(){
   const c=jogo.clinica,tem=c.marcaOk&&c.logo;$('hLogo').classList.toggle('hide',!tem);
   $('hLogo').innerHTML=tem?logoSVG(c.logo):'';
   const d=quem(eu),a=tela!=='start'&&quem((jogo.atual||jogo.compra)?.por);
-  $('hSub').textContent=a?`${a.apelido} ajuda na clínica de ${d?.apelido}`:[d?.apelido,tem&&nomeClinica()].filter(Boolean).join(' · ')||'Entrega 9: loja, hotel, creche e adestramento';
+  $('hSub').textContent=a?`${a.apelido} ajuda na clínica de ${d?.apelido}`:[d?.apelido,tem&&nomeClinica()].filter(Boolean).join(' · ');
 }
 function fachada(tipo,placa=true){
   const c=jogo.clinica,j=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#bfe6f5" stroke="#fff" stroke-width="5"/>`,
