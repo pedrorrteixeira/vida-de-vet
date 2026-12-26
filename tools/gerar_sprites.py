@@ -25,6 +25,7 @@ import argparse
 import base64
 import re
 import sys
+from concurrent.futures import CancelledError, ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # acha o comum.py
@@ -217,11 +218,11 @@ def gerar_poses(args):
     """Confira cada imagem antes de usar: barriga lisa, quatro patas e o tamanho da cabeça igual ao do desenho em pé.
     Se a cabeça sair maior ou menor, acerte "escala" na entrada do manifesto (ex.: 0.91)."""
     pares = [(r, c) for r, d in RACAS.items() if d[0] == "cao" for c in d[3]
-             if args.todas or (r == args.raca and c == args.cor)]
+             if args.todas or (r == args.raca and args.cor in (None, c))]
     if not pares:
-        raise Erro("Informe --raca e --cor de um cão, ou use --todas.")
+        raise Erro("Informe --raca de um cão (com --cor, refaz só aquela), ou use --todas.")
     lista = [(r, c, n) for r, c in pares for n in POSES_CAO
-             if args.pose in (None, n) and (not args.todas or not existentes(r, c, f"pose-{n}"))]
+             if args.pose in (None, n) and (args.cor or not existentes(r, c, f"pose-{n}"))]
     if args.listar or args.simular:
         env = ler_env() if args.simular else {}
         for r, c, n in lista:
@@ -233,21 +234,35 @@ def gerar_poses(args):
     modelo, manifesto = args.modelo or exigir(env, "NANO_BANANA_MODEL"), ler_manifesto()
     if modelo not in MODELOS_COM_TRANSPARENCIA:
         raise Erro(f"O modelo {modelo} não gera fundo transparente.")
-    for r, c, n in lista:
-        ref = (existentes(r, c, niveis_de(RACAS[r][1])[0]) or [None])[-1]
-        if not ref:
-            raise Erro(f"Gere a base de {r} {c} antes das poses.")
-        print(f"Gerando {r} / {c} / {n}...", flush=True)
-        prompt = prompt_pose(n, estilo)
-        dados, arquivo = gerar(chave, modelo, args.tamanho, prompt, ref), proximo(r, c, f"pose-{n}")
-        arquivo.write_bytes(dados)
-        manifesto["imagens"].append({
-            "arquivo": arquivo.relative_to(RAIZ).as_posix(), "tipo": "pose", "raca": r, "cor": c, "pose": n, "escala": 1,
-            "referencia": ref.relative_to(RAIZ).as_posix(), "modelo": modelo, "tamanho": args.tamanho, "proporcao": "4:3",
-            "transparente": True, "gerada_em": agora(), "prompt": prompt,
-        })
-        salvar_json(MANIFESTO, manifesto)
-        print(f"  salva em {arquivo.relative_to(RAIZ)}")
+    refs = {(r, c): (existentes(r, c, niveis_de(RACAS[r][1])[0]) or [None])[-1] for r, c, _ in lista}
+    if None in refs.values():
+        raise Erro("Falta a base (o desenho em pé) de: " + ", ".join(f"{r} {c}" for (r, c), v in refs.items() if not v))
+    falhas = []
+    with ThreadPoolExecutor(3) as grupo:  # três pedidos por vez; só aqui, em ordem, se grava o manifesto
+        pedidos = [(r, c, n, grupo.submit(gerar, chave, modelo, args.tamanho, prompt_pose(n, estilo), refs[r, c]))
+                   for r, c, n in lista]
+        for r, c, n, pedido in pedidos:
+            try:
+                dados = pedido.result()
+            except Erro as e:
+                falhas.append(f"{r} / {c} / {n}: {e}")
+                for p in pedidos:
+                    p[3].cancel()  # não gasta com os que ainda não começaram
+                continue
+            except CancelledError:
+                continue
+            arquivo = proximo(r, c, f"pose-{n}")
+            arquivo.write_bytes(dados)
+            manifesto["imagens"].append({
+                "arquivo": arquivo.relative_to(RAIZ).as_posix(), "tipo": "pose", "raca": r, "cor": c, "pose": n,
+                "escala": 1, "referencia": refs[r, c].relative_to(RAIZ).as_posix(), "modelo": modelo,
+                "tamanho": args.tamanho, "proporcao": "4:3", "transparente": True, "gerada_em": agora(),
+                "prompt": prompt_pose(n, estilo),
+            })
+            salvar_json(MANIFESTO, manifesto)
+            print(f"{r} / {c} / {n}: {arquivo.relative_to(RAIZ)}", flush=True)
+    if falhas:
+        raise Erro("Parei nestas: " + "; ".join(falhas))
     print("Pronto. Depois rode: python3 tools/otimizar_retratos.py")
 
 

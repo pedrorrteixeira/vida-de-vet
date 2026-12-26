@@ -27,7 +27,7 @@ Vem antes da Entrega 10 (carreiras). A equipe e a crise financeira daqui adianta
 
 - **Poses:** sentado, deitado e dando a pata, a partir do desenho aprovado de cada cão. Cada pose troca com uma passagem rápida, no lugar do desenho esticado de hoje. O gato e o cão que dormem no hotel usam a pose deitada.
 - **Lupa:** o animal de perto, com o problema no lugar certo. Como a cor do pelo muda, cada sinal que mostra pelo terá três versões: pelo claro, caramelo e escuro. O jogo escolhe a mais parecida.
-- Uma raça primeiro, para aprovar no jogo; depois, as outras. O vira-lata caramelo já tem as três poses.
+- Uma raça primeiro, para aprovar no jogo; depois, as outras. O vira-lata já tem as quatro poses, com a de dormir, nas 5 cores.
 
 ## Etapa B: pessoas e provas de verdade
 

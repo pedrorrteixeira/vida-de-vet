@@ -54,7 +54,11 @@ hotel-dinheiro hotel dinheiro
 creche hotel creche
 treino hotel treino Labrador
 treino-baixinho hotel treino Dachshund
-treino-poses hotel poses Vira'
+treino-poses hotel poses Vira
+treino-preto hotel poses Vira preto
+treino-branco hotel poses Vira branco-com-manchas
+treino-cinza hotel poses Vira cinza
+treino-marrom hotel poses Vira marrom'
 for c in otite espinho micose carrapato acaro pulgas dente barriga vermes tosse cistite peso;do lista+=$'\n'"consulta-$c consulta casos $c";done
 grep -E -- "${1:-.}" <<<"$lista"|awk '{print 9400+NR,$0}'|xargs -P 10 -L 1 "$S/rodar.sh";c=$?
 [ $c = 0 ]&&echo "== tudo certo"||echo "== há falhas: veja testes/saida/<nome>/log";exit $c
